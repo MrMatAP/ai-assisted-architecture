@@ -304,6 +304,19 @@ claude plugin install aia@aia --scope project
 
 See [ADR-24](docs/adr/0024-skill-catalogue.md) and the [skill specifications](docs/skills/).
 
+## Repository layout
+
+| Path                              | Holds                                                                              |
+|-----------------------------------|------------------------------------------------------------------------------------|
+| `docs/`                           | the methodology: ADRs and skill specifications                                     |
+| `.claude-plugin/marketplace.json` | the marketplace, listing the one plugin `aia`                                      |
+| `plugins/aia/`                    | the plugin: its manifest, skills and the launcher `scripts/aia.mjs`                |
+| `packages/aia/`                   | the tooling package `@mrmatap/aia` with the `aia` command line                     |
+| `.github/workflows/build.yml`     | build, test, validate and release; versions as in [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md) |
+
+`npm install && npm test` runs every test. To try the plugin against a local checkout of the tooling, set
+`AIA_TOOLING_PATH` to `packages/aia`; the launcher then runs it instead of the released package.
+
 ## Open questions
 
 The open questions are tracked on the wayfinder map for this methodology in this repository's issues.

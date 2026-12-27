@@ -1,0 +1,45 @@
+import { readFileSync } from 'node:fs'
+
+/** The tooling's own version, from its package.json. */
+export function toolingVersion() {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    return pkg.version
+}
+
+/**
+ * Subcommands, filled in by later slices. Each takes the remaining arguments and returns an exit code.
+ * @type {Record<string, (args: string[]) => Promise<number> | number>}
+ */
+export const commands = {}
+
+const USAGE = `Usage: aia <command> [options]
+
+Commands:
+${Object.keys(commands).length ? Object.keys(commands).map((c) => `  ${c}`).join('\n') : '  (none yet)'}
+
+Options:
+  --version   print the tooling version
+  --help      print this help`
+
+/**
+ * Run the command line.
+ * @param {string[]} argv arguments after the program name
+ * @returns {Promise<number>} exit code
+ */
+export async function main(argv) {
+    const [command, ...rest] = argv
+    if (command === '--version' || command === 'version') {
+        console.log(toolingVersion())
+        return 0
+    }
+    if (command === undefined || command === '--help' || command === 'help') {
+        console.log(USAGE)
+        return command === undefined ? 2 : 0
+    }
+    const run = commands[command]
+    if (!run) {
+        console.error(`aia: unknown command '${command}'\n\n${USAGE}`)
+        return 2
+    }
+    return await run(rest)
+}

@@ -1,0 +1,109 @@
+#
+# Build, test and release the methodology: the tooling package, the plugin and its marketplace.
+# Versioning follows ADR-23: major.minor below, micro from the run number, a -dev0 suffix outside main.
+# A merge to main stamps the version into the npm package and plugin.json, tags that commit vX.Y.Z (the tag lives off
+# main, so main keeps its placeholder versions), creates the GitHub Release and, once npm publishing is configured,
+# publishes the package.
+
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  NODE_VERSION: 26.15.1
+  CLAUDE_CODE_VERSION: 2.1.352
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+    - name: Version the methodology
+      id: version
+      uses: MrMatAP/mrmat-versioning-action@b7c9f14b889ce587ac5cc8ae51a4d1b38c4a6a8b # 1.0.29
+      with:
+        ecosystem: javascript
+        major: 0
+        minor: 1
+
+  build:
+    runs-on: ubuntu-latest
+    needs: prep
+    permissions:
+      contents: read
+    steps:
+    - name: Check out the code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: npm
+    - name: Install
+      run: npm ci
+    - name: Stamp the version
+      run: npm run stamp -- ${{ needs.prep.outputs.version }} && npm run check-versions -- ${{ needs.prep.outputs.version }}
+    - name: Test
+      run: npm test
+    - name: Validate the marketplace and the plugin
+      run: |
+        npx --yes @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} plugin validate --strict .
+        npx --yes @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} plugin validate --strict plugins/aia
+    - name: Pack the tooling package
+      run: mkdir -p build && npm pack --workspace packages/aia --pack-destination build
+    - name: Keep the package
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: aia-${{ needs.prep.outputs.version }}
+        path: build/*.tgz
+
+  release:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    needs: [ prep, build ]
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.prep.outputs.version }}
+    steps:
+    - name: Check out the code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        registry-url: https://registry.npmjs.org
+    - name: Tag the stamped release commit
+      run: |
+        npm run stamp -- "$VERSION"
+        npm run check-versions -- "$VERSION"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -am "Release v$VERSION"
+        git tag -a "v$VERSION" -m "Release v$VERSION"
+        git push origin "refs/tags/v$VERSION"
+    - name: Create the release
+      uses: MrMatAP/mrmat-release-action@abaf919fe4499c5d96d1fe8b3a9758fe548de21b # 1.0.61
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        release_name: Release v${{ env.VERSION }}
+        release_version: v${{ env.VERSION }}
+        release_description: |
+          Release v${{ env.VERSION }} of the AI-assisted architecture methodology: the `aia` plugin and the
+          `@mrmatap/aia` tooling package.
+        update_latest: false
+    - name: Publish the tooling package
+      if: ${{ vars.NPM_PUBLISH == 'true' }}
+      run: npm publish --workspace packages/aia --provenance --access public
