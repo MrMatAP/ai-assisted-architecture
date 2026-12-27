@@ -1,8 +1,8 @@
 # MrMat :: AI-Assisted Architecture Methodology
 
-This repository documents a reusable **methodology for designing the architecture of a large-scale system 
-collaboratively**, with
-AI help. The methodology is public, its "instantiation" for a specifc system is expected to be private.
+This repository documents a reusable **methodology for designing the architecture of a large-scale system
+collaboratively**, with AI help. The methodology is public, its "instantiation" for a specifc system is expected to be
+private.
 
 ## Goals and Artefacts
 
@@ -14,11 +14,13 @@ Ultimately the results of what is being worked out with this methodology are:
   this documentation includes at least two diagrams in the form of info-graphics. The first diagram is a high-level
   view of the system how it interacts with other systems. The second diagram is a detailed, zoomed-in view of the
   internal systems architecture.
+
 * Architecture as Code in the form of [Finos CALM](https://calm.finos.org)
-* Detailed engineering specs in the form of GitHub issues, describing the requirements and success criteria for
-  engineers to implement the individual
-  components of the system. Every spec contains at least one user-story for the functional requirement, technical
-  requirements and their success criteria. A spec is also required to give the implementing engineer a perspective of
+
+* Detailed engineering specs, describing the requirements and success criteria for engineers to implement the
+  individual components of the system. Their sources are kept in git, and each is published as a GitHub issue when its
+  component is handed off to engineering. Every spec contains at least one user-story for the functional requirement,
+  technical requirements and their success criteria. A spec is also required to give the implementing engineer a perspective of
   how their component participates in the overall system. A spec must always contain an excerpt of the internal systems
   architecture diagram with the spec's component highlighted. Flows the component participates in are highlighted in
   the architecture diagram as well as a detailed interface description of the flow itself. All engineering specs are
@@ -43,44 +45,99 @@ the label is for. It is expected that issues may have more than one flow label.
 the component the label is for. Just like for flow labels, issues may have more than one component label. However, it
 is generally expected that engineering spec issues deal with a single component.
 
-Intermediate and Final artefacts should
-reference the flows and components they are related to. If the artefact is written in Markdown then the applicable
-flows should be rendered as front-matter beyond the description in the main body targeting human readers. If the
-artefact supports metdata such as CALM then the flow labels are encoded as such.
+Intermediate and Final artefacts should reference the flows and components they are related to. If the artefact is 
+written in Markdown then the applicable flows should be rendered as front-matter beyond the description in the main body 
+targeting human readers. If the artefact supports metdata such as CALM then the flow labels are encoded as such.
 
 ## Collaboration & Workflow
 
 Several participants work together on the architecture of a large-scale system. Each brings their own expertise
 (architecture, engineering, compliance, etc.) at varying levels of experience. All participants work in a single git
-repository that holds the current state of the architecture. Its `main` branch always holds a consistent
-architecture.
+repository that holds the current state of the architecture, and in the issues of that repository. Its `main` branch
+always holds a consistent architecture.
 
-Participants work through a small set of skills. The skills make participation simple and keep the architecture
-consistent:
+### Ways to contribute
 
-| Skill         | Run from               | What it does                                                                                                                                                                               |
-|---------------|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `aia-start`   | `main`                 | Creates a short-lived collaboration branch for one topic, named `collab/<participant_name>/<topic>`, and switches to it.                                                                   |
-| `aia-catchup` | a collaboration branch | Rebases the branch onto the latest `main`, then runs `aia-verify` on the result so the participant can resolve any discrepancies introduced.                                               |
-| `aia-verify`  | any branch             | Checks the architecture for consistency and reports discrepancies. Each discrepancy must be resolved, or raised as a follow-up issue, before the change is committed to its target branch. |
-| `aia-preview` | any branch             | Builds a preview of the architecture as it stands on the current branch into `build/preview`                                                                                               |
-| `aia-merge`   | a collaboration branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request to merge the branch into `main`.                                                               |
-| `aia-build`   | `main`                 | Creates a new `integration/date` branch and builds the architecture, engineering specs and CALM from the ADRs. Upon success, it raises a PR to merge this into main                        |
+Every participant can contribute in either or both of two ways, and choose per topic:
 
-1. The participant runs `aia-start` to update the main branch clone and create their collaboration branch for a
-   specific topic to be worked out.
-2. The participant changes the architecture on that branch. At any time they can run `aia-verify` for a consistency
-   report, or `aia-preview` to see the architecture as it stands on their branch.
-3. When time has passed or others have merged into `main`, the participant runs `aia-catchup` to bring their branch up
-   to date, and resolves any discrepancies it reports.
-4. When their contribution is ready, the participant runs `aia-merge`. It checks that the contribution is consistent
-   with the current `main` and raises a pull request. The participant must resolve every discrepancy before the pull
-   request can be merged. `ain-merge` can be executed multiple times to update an existing merge request with such
-   updates.
-5. Once the pull request is approved and merged, `main` has the collaboratos contributions. The collaboration branch
-   ends with the merge. The next topic starts again with `aia-start`. It is important to remind the collaborator that
-   their upstream contributor branch has been deleted and that they must run `aia-start` from main again.
-6. The lead architect will execute `ain-build` on the main branch to re-generate the output artefacts.
+* **Through issues.** Discussing in wayfinder and grilling issues, and reviewing pull requests in the GitHub web
+  interface. This needs no local tooling.
+* **Through git and Claude Code.** Running the `aia-*` skills to work out a decision with AI assistance, propose it
+  in a pull request, and preview the documentation locally.
+
+### AI when writing, deterministic tools when building
+
+AI assists while sources are written: during grilling, and in the skills that draft ADRs, CALM fragments, narrative
+documentation and engineering specs. Every AI-drafted change reaches `main` through a reviewed pull request.
+
+Building the final artefacts from the sources involves no AI. Templates and tooling render them, so building the same
+sources twice produces the same result, and a change to the sources produces a small, reviewable change to the
+outputs.
+
+**Sources** are edited by participants, through pull requests:
+
+* **ADRs** record *why* a decision was made.
+* **CALM fragments** record *what* the architecture is: its nodes, relationships and flows.
+* **Narrative documentation** covers the Arc42 sections that cannot be derived from the model, such as the context,
+  quality goals and risks.
+* **Engineering spec sources** hold one spec per component.
+* **Curated diagrams** are the two headline info-graphics, which are drafted with AI and reviewed like any other
+  source.
+
+**Outputs** are written only by `aia-build`:
+
+* the generated Arc42 sections, such as the building blocks, runtime and deployment views and the index of ADRs
+* the assembled CALM architecture
+* generated diagrams, including the excerpt of the architecture diagram for each engineering spec
+* the rendered engineering specs
+
+### Phases
+
+The work runs in four phases. Each has its own rhythm, and all four run at the same time for different topics.
+
+1. **Discovery** runs continuously, in issues. Wayfinder maps chart the open questions, and grilling issues work them
+   out. Anyone can open an issue or comment on one. The experts an issue concerns are brought in while it is
+   discussed, not only when a pull request is reviewed: once an issue carries component or flow labels, the owners of
+   those components and flows are asked to take part. Discovery of a question ends when its resolution is recorded
+   on the issue.
+2. **Decision** happens once per resolved issue, in a pull request. A participant using git and Claude Code turns the
+   resolution into an ADR, together with the changes to CALM fragments, narrative documentation and engineering spec
+   sources that it implies. Review by the owners of the affected components and flows is the sign-off. Merging the
+   pull request closes the issue.
+3. **Publication** follows every merge to `main`. `aia-build` regenerates the outputs. Before that, any participant
+   can preview the complete documentation with their own contribution included: locally with `aia-preview`, or,
+   for participants who contribute only through issues, as a preview that CI renders for every pull request.
+4. **Hand-off** happens once per component, when its architecture is stable enough to implement. The component's
+   rendered engineering spec is published as an issue labelled `eng-spec`, linked to the source file and commit it was
+   rendered from. Engineers discuss the spec on that issue. Later changes to the component go through a new decision,
+   and the published issue is updated from its source.
+
+### Skills
+
+| Skill         | Run from        | What it does                                                                                                                                                         |
+|---------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `aia-start`   | any branch      | Takes a resolved issue, updates the local `main` and creates a branch for that issue from it. Cleans up a previous branch that has been merged and deleted.          |
+| `aia-catchup` | an issue branch | Brings the branch up to date with the latest `main`, then runs `aia-verify` on the result so the participant can resolve any discrepancies introduced.               |
+| `aia-verify`  | any branch      | Checks the architecture for consistency and reports discrepancies. Each discrepancy must be resolved, or raised as a follow-up issue, before the change is merged.   |
+| `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
+| `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
+| `aia-build`   | `main`, in CI   | Regenerates the outputs after every merge and commits them to `main`.                                                                                                |
+| `aia-handoff` | `main`          | Publishes the rendered engineering spec of a component as an `eng-spec` issue, or updates the issue from its source.                                                 |
+
+### An issue's way through the workflow
+
+1. Someone opens an issue, or picks one from a wayfinder map. Participants discuss it until its resolution is
+   recorded (Discovery).
+2. A participant runs `aia-start` for the resolved issue and, with AI assistance, drafts the ADR and the changes to the
+   other sources. They can run `aia-verify` for a consistency report, and `aia-preview` to see the complete
+   documentation with their changes, at any time.
+3. When others have merged into `main` in the meantime, the participant runs `aia-catchup` and resolves any
+   discrepancies it reports.
+4. The participant runs `aia-merge` to raise the pull request (Decision). Reviewers comment in the web interface, and
+   the participant runs `aia-merge` again to update the pull request with their changes.
+5. Merging the pull request closes the issue and deletes the branch. The participant's next `aia-start` cleans up
+   their local copy of it.
+6. CI runs `aia-build` and commits the regenerated outputs to `main` (Publication).
 
 ### Avoiding merge conflicts
 
@@ -88,11 +145,10 @@ The architecture is committed to the repository, but many participants change it
 two branches change the same lines, so the repository is laid out so that every file has a single writer, or two
 contributions never touch the same lines.
 
-1. **Participants edit sources; only CI writes outputs.** On collaboration branches, participants change only the
-   sources: the ADRs in `docs/ADR` and the CALM model fragments. `aia-preview` builds into a directory ignored by git.
-   After each merge, a CI job regenerates the outputs, `docs/Architecture` and `docs/Calm`, and commits them to `main`.
-   The outputs stay committed and browsable, but they have one writer and cannot conflict. A CI check rejects any pull
-   request that edits them by hand.
+1. **Participants edit sources; only `aia-build` writes outputs.** On issue branches, participants change only the
+   sources. `aia-preview` builds into a directory ignored by git. After each merge, CI regenerates the outputs and
+   commits them to `main`. The outputs stay committed and browsable, but they have one writer and cannot conflict. A
+   CI check rejects any pull request that edits them by hand.
 2. **One small file per thing.** Each ADR is its own file, and the CALM model is kept as one fragment per node,
    relationship or flow rather than a single large document. Tooling assembles the fragments into the full CALM
    architecture. Two participants adding different nodes therefore add different files.
@@ -102,17 +158,14 @@ contributions never touch the same lines.
 4. **Accepted ADRs are immutable.** A change of mind is a new ADR that supersedes the old one, so existing files are
    not edited.
 5. **Generation is deterministic.** Outputs are produced with sorted keys, a stable order and a formatter, so
-   regenerating unchanged input produces no diff.
+   regenerating unchanged sources produces no diff.
 6. **Branches are verified up to date before merging.** Branch protection requires a pull request to contain the
    latest `main`, and `aia-verify` runs in CI as a required check. This catches what git cannot: two changes that are
    each consistent on their own but contradict each other once combined. It also means consistency does not rely on
    participants remembering to run the skills.
-7. **Branches are short-lived.** One branch per topic, merged and ended, keeps the distance from `main` small, which
+7. **Branches are short-lived.** One branch per issue, merged and ended, keeps the distance from `main` small, which
    keeps both textual conflicts and discrepancies small.
 
 ## Open questions
 
-- **What exactly do participants edit?** ADRs only, CALM fragments only, or both? If both, how do ADRs and CALM
-  fragments relate to each other, and which one wins when they disagree?
-- **How are CALM fragments laid out and assembled?** The file layout, and the tooling that assembles the fragments
-  into a single CALM architecture.
+The open questions are tracked on the wayfinder map for this methodology in this repository's issues.
