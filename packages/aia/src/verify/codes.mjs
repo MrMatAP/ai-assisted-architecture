@@ -1,0 +1,38 @@
+// Finding codes (ADR-7). Codes are stable: never reuse or renumber one. docs/findings.md is generated from this list.
+export const CODES = {
+    'AIA-E001': { severity: 'error', deferrable: false, adr: 'ADR-5', title: 'The model does not assemble or does not validate with the CALM CLI' },
+    'AIA-E002': { severity: 'error', deferrable: false, adr: 'ADR-8', title: 'Outputs under docs/architecture/ edited on a branch other than integration/*' },
+    'AIA-E003': { severity: 'error', deferrable: false, adr: 'ADR-3', title: 'A structural change to the model without an ADR in the same change' },
+    'AIA-E004': { severity: 'error', deferrable: false, adr: 'ADR-10', title: 'An internal node that does not belong to exactly one component' },
+    'AIA-E005': { severity: 'error', deferrable: false, adr: 'ADR-10', title: 'A derived label name that is not unique or longer than 50 characters' },
+    'AIA-E006': { severity: 'error', deferrable: true, adr: 'ADR-3', title: 'An ADR names an element that does not exist and that no ADR removes' },
+    'AIA-E007': { severity: 'error', deferrable: true, adr: 'ADR-5', title: 'A fragment not named after its kebab-case unique-id, or not in canonical form' },
+    'AIA-E008': { severity: 'error', deferrable: true, adr: 'ADR-6', title: 'A component or flow without a spec source' },
+    'AIA-E009': { severity: 'error', deferrable: true, adr: 'ADR-6', title: 'A spec trace that does not resolve' },
+    'AIA-E010': { severity: 'error', deferrable: true, adr: 'ADR-23', title: "version in aia.json lower than the latest release's major.minor" },
+    'AIA-E011': { severity: 'error', deferrable: true, adr: 'ADR-9', title: 'A discipline that is not on the roster in aia.json' },
+    'AIA-E012': { severity: 'error', deferrable: true, adr: 'ADR-13', title: 'An unknown aia: directive, or a directive naming a view that does not exist' },
+    'AIA-E013': { severity: 'error', deferrable: true, adr: 'ADR-13', title: 'A view naming an element that does not exist' },
+    'AIA-E014': { severity: 'error', deferrable: false, adr: 'ADR-12', title: 'A hand-off readiness criterion that does not hold' },
+    'AIA-E015': { severity: 'error', deferrable: false, adr: 'ADR-23', title: 'aia.json is missing or malformed' },
+    'AIA-W001': { severity: 'warning', deferrable: true, adr: 'ADR-6', title: 'A flow requirement that no component requirement satisfies' },
+    'AIA-W002': { severity: 'warning', deferrable: false, adr: 'ADR-7', title: 'A deferral whose finding no longer occurs' },
+    'AIA-W003': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A view that selects nothing' },
+    'AIA-W004': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A missing or empty Arc42 narrative' }
+}
+
+/** Make a finding. ids are the element ids or other identifiers the finding concerns; they form its fingerprint. */
+export function finding(code, ids, message, file) {
+    const c = CODES[code]
+    if (!c) throw new Error(`unknown finding code ${code}`)
+    const list = (Array.isArray(ids) ? ids : [ids]).filter((x) => x !== undefined && x !== null).map(String)
+    return {
+        code,
+        severity: c.severity,
+        deferrable: c.deferrable,
+        ids: list,
+        fingerprint: [code, ...list].join(' '),
+        message,
+        ...(file ? { file } : {})
+    }
+}

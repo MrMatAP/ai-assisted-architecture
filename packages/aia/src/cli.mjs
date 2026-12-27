@@ -11,7 +11,8 @@ export function toolingVersion() {
  * @type {Record<string, (args: string[]) => Promise<number> | number>}
  */
 export const commands = {
-    assemble: (args) => import('./commands/assemble.mjs').then((m) => m.run(args))
+    assemble: (args) => import('./commands/assemble.mjs').then((m) => m.run(args)),
+    verify: (args) => import('./commands/verify.mjs').then((m) => m.run(args))
 }
 
 const USAGE = `Usage: aia <command> [options]

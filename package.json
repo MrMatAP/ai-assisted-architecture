@@ -10,6 +10,7 @@
     "test": "node --test test/ && npm test --workspaces",
     "stamp": "node scripts/stamp-version.mjs",
     "check-versions": "node scripts/check-versions.mjs",
-    "shrinkwrap": "cd packages/aia && npm install --package-lock-only --no-workspaces --ignore-scripts --no-audit --no-fund"
+    "shrinkwrap": "cd packages/aia && npm install --package-lock-only --no-workspaces --ignore-scripts --no-audit --no-fund",
+    "findings-doc": "node scripts/findings-doc.mjs"
   }
 }

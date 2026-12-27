@@ -1,4 +1,17 @@
 {
+  "version": "1.0",
   "methodology": "0.1.0",
-  "version": "1.0"
+  "roles": {
+    "lead_architect": "lead-login",
+    "disciplines": {
+      "privacy": [
+        "privacy-login"
+      ]
+    }
+  },
+  "runtime_defaults": {
+    "ops_team": "Library operations",
+    "ops_head": "Head of operations",
+    "hotline": "+00 000 000"
+  }
 }

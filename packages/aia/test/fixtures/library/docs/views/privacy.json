@@ -1,0 +1,10 @@
+{
+  "title": "Personal data",
+  "subtitle": "Where personal data lives and who reads it",
+  "select": {
+    "labels": [
+      "discipline::privacy"
+    ]
+  },
+  "depth": 1
+}

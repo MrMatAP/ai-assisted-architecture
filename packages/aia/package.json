@@ -23,6 +23,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@finos/calm-cli": "1.78.0"
+    "@finos/calm-cli": "1.78.0",
+    "yaml": "2.9.1"
   }
 }

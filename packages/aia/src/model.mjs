@@ -78,10 +78,10 @@ export function loadFragments(root) {
                 continue
             }
             if (basename(name, '.json') !== id) {
-                problems.push({ file: rel, message: `the file name must match the unique-id '${id}'` })
+                problems.push({ file: rel, naming: true, id, message: `the file name must match the unique-id '${id}'` })
             }
             if (!KEBAB.test(id)) {
-                problems.push({ file: rel, message: `the unique-id '${id}' is not kebab-case` })
+                problems.push({ file: rel, naming: true, id, message: `the unique-id '${id}' is not kebab-case` })
             }
             if (files.has(id)) {
                 problems.push({ file: rel, message: `the unique-id '${id}' is already used by ${files.get(id)}` })
