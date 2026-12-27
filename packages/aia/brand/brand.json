@@ -1,0 +1,52 @@
+{
+  "font": {
+    "family": "DejaVu Sans",
+    "regular": "dejavu:DejaVuSans.ttf",
+    "bold": "dejavu:DejaVuSans-Bold.ttf",
+    "titleSize": 22,
+    "subtitleSize": 12,
+    "nodeTitleSize": 13,
+    "textSize": 11,
+    "edgeLabelSize": 10
+  },
+  "colours": {
+    "background": "#ffffff",
+    "text": "#1f2933",
+    "muted": "#5f6b7a",
+    "edge": "#7b8794",
+    "highlight": "#d9480f",
+    "dimOpacity": 0.2,
+    "container": "#f2f4f7",
+    "containerStroke": "#a3acb9",
+    "system": "#334e68",
+    "systemText": "#ffffff",
+    "systemSubtext": "#d9e2ec",
+    "labelBackground": "#ffffff"
+  },
+  "logo": null,
+  "spacing": { "node": 36, "layer": 64, "margin": 32 },
+  "canvas": "16:9",
+  "legend": true,
+  "directions": { "context": "RIGHT", "overview": "DOWN", "flow": "DOWN", "view": "RIGHT" },
+  "labelColours": {
+    "component": "1f6feb",
+    "flow": "8250df",
+    "external": "6e7781",
+    "actor": "bf8700",
+    "discipline": "1a7f37",
+    "proposed": "fbca04",
+    "retired": "d0d7de"
+  },
+  "nodeTypes": {
+    "actor": { "fill": "#fff4e6", "stroke": "#b35c00", "icon": "icons/actor.svg", "label": "Person" },
+    "webclient": { "fill": "#eaf1fb", "stroke": "#2f5c8a", "icon": "icons/webclient.svg", "label": "Web client" },
+    "service": { "fill": "#eaf1fb", "stroke": "#2f5c8a", "icon": "icons/service.svg", "label": "Service" },
+    "database": { "fill": "#ebf7ee", "stroke": "#2b7a3d", "icon": "icons/database.svg", "label": "Database" },
+    "data-asset": { "fill": "#ebf7ee", "stroke": "#2b7a3d", "icon": "icons/data-asset.svg", "label": "Data asset" },
+    "network": { "fill": "#f3f0fa", "stroke": "#5b4a8a", "icon": "icons/network.svg", "label": "Network" },
+    "ldap": { "fill": "#eaf1fb", "stroke": "#2f5c8a", "icon": "icons/ldap.svg", "label": "Directory" },
+    "ecosystem": { "fill": "#f2f4f7", "stroke": "#52606d", "icon": "icons/ecosystem.svg", "label": "Ecosystem" },
+    "system": { "fill": "#f2f4f7", "stroke": "#52606d", "icon": "icons/system.svg", "label": "System" }
+  },
+  "external": { "fill": "#f5f5f6", "stroke": "#9aa5b1", "dash": "6 4", "label": "External system" }
+}

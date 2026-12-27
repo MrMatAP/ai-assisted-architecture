@@ -4,9 +4,9 @@ This repository documents a reusable **methodology for designing the architectur
 collaboratively**, with AI help. The methodology is public, its "instantiation" for a specifc system is expected to be
 private.
 
-> **Status:** the methodology is specified, but not yet built. The `aia` plugin, its tooling and the reusable
-> workflows described below do not exist yet, so the installation steps in [Getting started](#getting-started) do not
-> work yet.
+> **Status:** the methodology is built, but not yet released. The `aia` plugin, its tooling and the reusable workflows
+> exist in this repository; the first release, the npm package and an end-to-end run on a test instance are still to
+> come, so the installation steps in [Getting started](#getting-started) do not work yet.
 
 ## Goals and Artefacts
 
@@ -313,6 +313,8 @@ See [ADR-24](docs/adr/0024-skill-catalogue.md) and the [skill specifications](do
 | `plugins/aia/`                    | the plugin: its manifest, skills and the launcher `scripts/aia.mjs`                |
 | `packages/aia/`                   | the tooling package `@mrmatap/aia` with the `aia` command line                     |
 | `.github/workflows/build.yml`     | build, test, validate and release; versions as in [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md) |
+| `.github/workflows/aia-*.yml`     | the reusable workflows instances call: `aia-pr` (verify), `aia-main` (build, release, sync), `aia-notify` (mentions) |
+| `packages/aia/templates/`         | what `aia bootstrap` writes into an instance: workflow stubs, issue form, agent docs |
 
 `npm install && npm test` runs every test. To try the plugin against a local checkout of the tooling, set
 `AIA_TOOLING_PATH` to `packages/aia`; the launcher then runs it instead of the released package.

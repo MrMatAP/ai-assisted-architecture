@@ -11,6 +11,16 @@ export function read(file) {
     return JSON.parse(readFileSync(file, 'utf8')).version
 }
 
+export const SHRINKWRAP = new URL('../packages/aia/npm-shrinkwrap.json', import.meta.url)
+
+/** The shrinkwrap names the package's own version twice; keep both in step with package.json. */
+export function writeShrinkwrap(version) {
+    const json = JSON.parse(readFileSync(SHRINKWRAP, 'utf8'))
+    json.version = version
+    json.packages[''].version = version
+    writeFileSync(SHRINKWRAP, JSON.stringify(json, null, 2) + '\n')
+}
+
 export function write(file, version) {
     const json = JSON.parse(readFileSync(file, 'utf8'))
     json.version = version

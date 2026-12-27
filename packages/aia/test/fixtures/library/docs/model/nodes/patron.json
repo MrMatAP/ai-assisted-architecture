@@ -1,0 +1,6 @@
+{
+  "unique-id": "patron",
+  "node-type": "actor",
+  "name": "Patron",
+  "description": "A library member"
+}

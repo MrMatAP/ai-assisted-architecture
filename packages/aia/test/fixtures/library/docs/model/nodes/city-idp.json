@@ -1,0 +1,9 @@
+{
+  "unique-id": "city-idp",
+  "node-type": "system",
+  "name": "City identity provider",
+  "description": "External: signs users in",
+  "metadata": {
+    "external": true
+  }
+}

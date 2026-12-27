@@ -10,12 +10,30 @@ export function toolingVersion() {
  * Subcommands, filled in by later slices. Each takes the remaining arguments and returns an exit code.
  * @type {Record<string, (args: string[]) => Promise<number> | number>}
  */
-export const commands = {}
+export const commands = {
+    assemble: (args) => import('./commands/assemble.mjs').then((m) => m.run(args)),
+    verify: (args) => import('./commands/verify.mjs').then((m) => m.run(args)),
+    diagram: (args) => import('./commands/diagram.mjs').then((m) => m.run(args)),
+    render: (args) => import('./commands/render.mjs').then((m) => m.run(args)),
+    sync: (args) => import('./commands/sync.mjs').then((m) => m.run(args)),
+    'leak-check': (args) => import('./commands/leak-check.mjs').then((m) => m.run(args)),
+    notify: (args) => import('./commands/notify.mjs').then((m) => m.run(args)),
+    bootstrap: (args) => import('./commands/bootstrap.mjs').then((m) => m.run(args)),
+    resolution: (args) => import('./commands/resolution.mjs').then((m) => m.run(args)),
+    'adr-draft': (args) => import('./commands/adr-draft.mjs').then((m) => m.run(args)),
+    'pr-body': (args) => import('./commands/pr-body.mjs').then((m) => m.run(args)),
+    handoff: (args) => import('./commands/handoff.mjs').then((m) => m.run(args)),
+    'version-bump': (args) => import('./commands/version-bump.mjs').then((m) => m.run(args))
+}
 
 const USAGE = `Usage: aia <command> [options]
 
 Commands:
-${Object.keys(commands).length ? Object.keys(commands).map((c) => `  ${c}`).join('\n') : '  (none yet)'}
+${Object.keys(commands)
+    .map((c) => `  ${c}`)
+    .join('\n')}
+
+Run 'aia <command> --help' for a command's options.
 
 Options:
   --version   print the tooling version

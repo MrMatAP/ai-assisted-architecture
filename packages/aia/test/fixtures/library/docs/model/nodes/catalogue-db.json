@@ -1,0 +1,6 @@
+{
+  "unique-id": "catalogue-db",
+  "node-type": "database",
+  "name": "Catalogue database",
+  "description": "Titles and copies"
+}

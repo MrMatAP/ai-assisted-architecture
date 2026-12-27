@@ -1,0 +1,14 @@
+# managed by aia-bootstrap: calls the methodology's reusable workflow; /aia:bootstrap and /aia:version-bump update it.
+name: aia-notify
+
+on:
+  issues:
+    types: [ labeled ]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  aia:
+    uses: MrMatAP/ai-assisted-architecture/.github/workflows/aia-notify.yml@__AIA_SHA__ # __AIA_VERSION__

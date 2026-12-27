@@ -1,0 +1,6 @@
+{
+  "unique-id": "loans-db",
+  "node-type": "database",
+  "name": "Loans database",
+  "description": "Loan records"
+}

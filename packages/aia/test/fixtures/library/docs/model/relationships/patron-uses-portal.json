@@ -1,0 +1,12 @@
+{
+  "unique-id": "patron-uses-portal",
+  "relationship-type": {
+    "interacts": {
+      "actor": "patron",
+      "nodes": [
+        "portal"
+      ]
+    }
+  },
+  "description": "Borrows books"
+}

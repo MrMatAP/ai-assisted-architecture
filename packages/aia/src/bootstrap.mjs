@@ -1,0 +1,248 @@
+// aia bootstrap (ADR-23): the files of an instance, written from the interview's answers. /aia:bootstrap asks the
+// questions; this writes only its own files, and running it again with the same answers changes nothing.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { SECTIONS, narrativeFile } from './arc42.mjs'
+import { stringify } from './json.mjs'
+import { SCHEMA } from './project.mjs'
+import { slug } from './structure.mjs'
+
+export const METHODOLOGY_REPO = 'MrMatAP/ai-assisted-architecture'
+export const MARKER = '# managed by aia-bootstrap'
+const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url))
+const SECTION_START = '<!-- aia:agent-skills -->'
+const SECTION_END = '<!-- /aia:agent-skills -->'
+
+// The arc42 prompt for each section, kept as a comment in its narrative.
+const PROMPTS = {
+    1: 'Describe the relevant requirements and the driving forces: the essential features, the top three to five quality goals, and the stakeholders with their expectations.',
+    2: 'Any requirement that constrains the design: technical, organisational and political constraints, and conventions. Architecture-wide controls follow from the model.',
+    3: 'Delimit the system from its communication partners. The context diagram and the partner table follow from the model; explain the business context here.',
+    4: 'A short summary of the fundamental decisions and solution strategies that shape the architecture. Name the ADRs (ADR-n) behind them.',
+    5: 'The static decomposition into building blocks. The overview and the black-box table follow from the model; explain the rationale here.',
+    6: 'The behaviour of the building blocks as runtime scenarios. Every flow of the model is drawn below.',
+    7: 'The technical infrastructure and the mapping of building blocks onto it. The deployment view follows from deployed-in relationships.',
+    8: 'Overall principles and solution ideas relevant across several parts of the system. Controls and discipline labels follow from the model.',
+    9: 'The ADR index follows from the ADRs. Add context that spans decisions here, if any.',
+    10: 'Quality requirements as scenarios. Flow budgets follow from the flow specs.',
+    11: 'Known technical risks and technical debt, ordered by priority. Open deferrals follow from docs/deferrals.yml.',
+    12: 'The glossary follows from GLOSSARY.md.'
+}
+
+const DEFAULTS = {
+    version: '0.1',
+    brand: 'docs/brand',
+    roles: { lead_architect: null, disciplines: {} },
+    runtime_defaults: { ops_team: null, ops_head: null, hotline: null },
+    build: { auto_merge: true },
+    review: { enforce: false },
+    labels: { proposed_stale_days: 5 },
+    verify: { ai_advice_in_ci: false },
+    feedback: { repository: METHODOLOGY_REPO }
+}
+
+const LABELS = [
+    { name: 'needs-triage', color: 'd876e3', description: 'Needs triage' },
+    { name: 'needs-info', color: 'fbca04', description: 'Waiting for more information' },
+    { name: 'ready-for-agent', color: '0e8a16', description: 'Ready for an agent to pick up' },
+    { name: 'ready-for-human', color: '1d76db', description: 'Ready for a human to pick up' },
+    { name: 'wontfix', color: 'ffffff', description: 'Will not be worked on' },
+    { name: 'wayfinder:map', color: '5319e7', description: 'A wayfinder map' },
+    { name: 'wayfinder:research', color: 'c5def5', description: 'Wayfinder ticket: research' },
+    { name: 'wayfinder:prototype', color: 'c5def5', description: 'Wayfinder ticket: prototype' },
+    { name: 'wayfinder:grilling', color: 'c5def5', description: 'Wayfinder ticket: grilling' },
+    { name: 'wayfinder:task', color: 'c5def5', description: 'Wayfinder ticket: task' },
+    { name: 'aia:on-issue', color: 'bfdadc', description: 'Grilling happens in the comments of this issue' },
+    { name: 'aia:after-handoff', color: 'bfdadc', description: 'May stay open past hand-off (lead architect only)' }
+]
+
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+function merge(a, b) {
+    if (!isObject(a) || !isObject(b)) return b === undefined ? a : b
+    const out = { ...a }
+    for (const [k, v] of Object.entries(b)) out[k] = isObject(v) && isObject(a[k]) && k !== 'disciplines' ? merge(a[k], v) : v
+    return out
+}
+const readJson = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null)
+const json = (v) => JSON.stringify(v, null, 2) + '\n'
+
+/** x.y.z compared numerically; negative when a < b. */
+export function compareVersions(a, b) {
+    const pa = String(a).split('.').map(Number)
+    const pb = String(b).split('.').map(Number)
+    for (let i = 0; i < 3; i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) - (pb[i] ?? 0)
+    return 0
+}
+
+/** Workflows in .github/workflows that bootstrap does not manage; bootstrap stops when there are any. */
+export function foreignWorkflows(root) {
+    const dir = join(root, '.github', 'workflows')
+    if (!existsSync(dir)) return []
+    return readdirSync(dir)
+        .filter((f) => /\.ya?ml$/.test(f))
+        .filter((f) => !readFileSync(join(dir, f), 'utf8').includes(MARKER))
+        .sort()
+}
+
+/** The current configuration, for the interview's defaults. */
+export function currentAnswers(root) {
+    const config = readJson(join(root, 'aia.json'))
+    const header = readJson(join(root, 'docs', 'model', 'architecture.json'))
+    const brand = readJson(join(root, 'docs', 'brand', 'brand.json'))
+    return {
+        exists: Boolean(config),
+        name: header?.name ?? null,
+        description: header?.description ?? null,
+        ...merge(DEFAULTS, config ?? {}),
+        sha: pinnedSha(root),
+        brandOverrides: brand ?? {}
+    }
+}
+
+function pinnedSha(root) {
+    const stub = join(root, '.github', 'workflows', 'aia-pr.yml')
+    return existsSync(stub) ? (/@([0-9a-f]{40}) #/.exec(readFileSync(stub, 'utf8'))?.[1] ?? null) : null
+}
+
+function stub(name, sha, version) {
+    return readFileSync(join(TEMPLATES, 'workflows', name), 'utf8').replace('__AIA_SHA__', sha).replace('__AIA_VERSION__', `v${version}`)
+}
+
+function settings(existing, version) {
+    const s = existing ?? {}
+    return {
+        ...s,
+        extraKnownMarketplaces: {
+            ...(s.extraKnownMarketplaces ?? {}),
+            aia: { source: { source: 'github', repo: METHODOLOGY_REPO, ref: `v${version}`, sparsePaths: ['.claude-plugin', 'plugins'] }, autoUpdate: false }
+        },
+        enabledPlugins: { ...(s.enabledPlugins ?? {}), 'aia@aia': true }
+    }
+}
+
+/** The issue form: a question with dropdowns for the discipline and the existing component and flow labels (ADR-11). */
+function issueForm(disciplines, elementLabels) {
+    const options = (list) => list.map((o) => `        - ${JSON.stringify(o)}`).join('\n')
+    return `${MARKER}: regenerated when the roster or the model changes
+name: Architecture question
+description: A question or proposal for the architecture; it becomes a decision through grilling.
+labels: [ needs-triage ]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What needs deciding, and why now?
+    validations:
+      required: true
+  - type: dropdown
+    id: discipline
+    attributes:
+      label: Discipline
+      description: The discipline most concerned, if any; its experts are consulted.
+      options:
+${options(['none', ...disciplines])}
+  - type: dropdown
+    id: element
+    attributes:
+      label: Component or flow
+      description: The part of the architecture it concerns. Pick "new" to propose one.
+      multiple: true
+      options:
+${options(['new (propose a label)', ...elementLabels])}
+`
+}
+
+function narrative(s) {
+    return `<!-- arc42 §${s.n} ${s.title}: ${PROMPTS[s.n]} -->\n`
+}
+
+/**
+ * Plan every file bootstrap owns, from the answers. Returns [path, content] for files to write, and mode
+ * 'create' (only when missing) or 'own' (kept in step).
+ */
+export function plan(root, answers, { elementLabels = [] } = {}) {
+    const config = readJson(join(root, 'aia.json'))
+    const next = merge(merge(DEFAULTS, config ?? {}), {
+        version: answers.version,
+        methodology: answers.methodology,
+        brand: 'docs/brand',
+        roles: answers.roles,
+        runtime_defaults: answers.runtime_defaults,
+        build: answers.build,
+        review: answers.review,
+        labels: answers.labels,
+        verify: answers.verify,
+        feedback: answers.feedback
+    })
+    const ordered = { version: next.version, methodology: next.methodology, ...next }
+    const files = []
+    const own = (path, content) => files.push({ path, content, mode: 'own' })
+    const create = (path, content) => files.push({ path, content, mode: 'create' })
+    own('aia.json', json(ordered))
+
+    const header = { $schema: SCHEMA, 'unique-id': slug(answers.name), name: answers.name, description: answers.description }
+    const existingHeader = readJson(join(root, 'docs', 'model', 'architecture.json'))
+    own('docs/model/architecture.json', stringify(existingHeader ? { ...existingHeader, name: answers.name, description: answers.description } : header))
+    for (const d of ['docs/model/nodes', 'docs/model/relationships', 'docs/model/flows', 'docs/adr', 'docs/specs/components', 'docs/specs/flows', 'docs/views', 'docs/arc42/assets']) {
+        if (!existsSync(join(root, d)) || !readdirSync(join(root, d)).length) create(`${d}/.gitkeep`, '')
+    }
+    for (const s of SECTIONS) create(narrativeFile(s), narrative(s))
+    create('GLOSSARY.md', `# Glossary\n\n<!-- Terms of ${answers.name}, one per entry: **Term**: definition. -->\n`)
+    const brand = merge(readJson(join(root, 'docs', 'brand', 'brand.json')) ?? {}, answers.brandOverrides ?? {})
+    own('docs/brand/brand.json', json(brand))
+
+    for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) own(`.github/workflows/${w}`, stub(w, answers.sha, answers.methodology))
+    own('.github/ISSUE_TEMPLATE/aia-question.yml', issueForm(Object.keys(next.roles?.disciplines ?? {}).sort(), elementLabels))
+    own('.claude/settings.json', json(settings(readJson(join(root, '.claude', 'settings.json')), answers.methodology)))
+
+    const ignore = existsSync(join(root, '.gitignore')) ? readFileSync(join(root, '.gitignore'), 'utf8') : ''
+    const missing = ['build/'].filter((l) => !ignore.split('\n').includes(l))
+    if (missing.length) own('.gitignore', `${ignore}${ignore && !ignore.endsWith('\n') ? '\n' : ''}${missing.join('\n')}\n`)
+
+    for (const f of ['issue-tracker.md', 'triage-labels.md', 'domain.md']) create(`docs/agents/${f}`, readFileSync(join(TEMPLATES, 'agents', f), 'utf8'))
+    const agentFile = existsSync(join(root, 'CLAUDE.md')) ? 'CLAUDE.md' : 'AGENTS.md'
+    const section = `${SECTION_START}\n${readFileSync(join(TEMPLATES, 'agent-skills.md'), 'utf8').trim()}\n${SECTION_END}`
+    const text = existsSync(join(root, agentFile)) ? readFileSync(join(root, agentFile), 'utf8') : '# Agents\n'
+    const re = new RegExp(`${SECTION_START}[\\s\\S]*?${SECTION_END}`)
+    own(agentFile, re.test(text) ? text.replace(re, section) : `${text.trimEnd()}\n\n${section}\n`)
+    return files
+}
+
+/** Write a plan; returns the paths written. */
+export function apply(root, files) {
+    const written = []
+    for (const f of files) {
+        const file = join(root, f.path)
+        if (f.mode === 'create' && existsSync(file)) continue
+        if (existsSync(file) && readFileSync(file, 'utf8') === f.content) continue
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, f.content)
+        written.push(f.path)
+    }
+    return written
+}
+
+/** Labels bootstrap creates: triage, wayfinder, the aia: labels, and one per discipline on the roster. */
+export function bootstrapLabels(roles, colours = {}) {
+    return [
+        ...LABELS,
+        ...Object.keys(roles?.disciplines ?? {})
+            .sort()
+            .map((d) => ({ name: `discipline::${d}`, color: colours.discipline ?? '1a7f37', description: `Discipline: ${d}` }))
+    ]
+}
+
+/** Move the three pins together (ADR-23): methodology in aia.json, the stubs' commit hash, the marketplace ref. */
+export function upgrade(root, { version, sha }) {
+    const config = readJson(join(root, 'aia.json'))
+    if (!config) throw new Error('not an instance: aia.json is missing')
+    if (config.methodology && compareVersions(version, config.methodology) < 0) {
+        throw new Error(`v${version} is older than the pinned methodology v${config.methodology}; bootstrap does not downgrade`)
+    }
+    const files = [{ path: 'aia.json', content: json({ ...config, methodology: version }), mode: 'own' }]
+    for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) files.push({ path: `.github/workflows/${w}`, content: stub(w, sha, version), mode: 'own' })
+    files.push({ path: '.claude/settings.json', content: json(settings(readJson(join(root, '.claude', 'settings.json')), version)), mode: 'own' })
+    return apply(root, files)
+}

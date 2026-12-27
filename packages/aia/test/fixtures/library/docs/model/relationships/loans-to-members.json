@@ -1,0 +1,15 @@
+{
+  "unique-id": "loans-to-members",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "loans"
+      },
+      "destination": {
+        "node": "members-api"
+      }
+    }
+  },
+  "description": "Checks membership",
+  "protocol": "HTTPS"
+}

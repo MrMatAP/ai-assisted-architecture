@@ -1,0 +1,15 @@
+{
+  "unique-id": "portal-to-loans",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "portal"
+      },
+      "destination": {
+        "node": "loans"
+      }
+    }
+  },
+  "description": "Requests loans",
+  "protocol": "HTTPS"
+}

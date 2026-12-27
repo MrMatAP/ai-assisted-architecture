@@ -1,0 +1,11 @@
+{
+  "unique-id": "membership",
+  "node-type": "system",
+  "name": "Membership",
+  "description": "Component: members",
+  "metadata": {
+    "labels": [
+      "discipline::privacy"
+    ]
+  }
+}

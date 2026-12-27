@@ -1,0 +1,6 @@
+{
+  "unique-id": "lending",
+  "node-type": "system",
+  "name": "Lending",
+  "description": "Component: loans and the portal"
+}

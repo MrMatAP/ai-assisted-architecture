@@ -1,0 +1,6 @@
+{
+  "unique-id": "portal",
+  "node-type": "webclient",
+  "name": "Library portal",
+  "description": "Web front end"
+}

@@ -1,0 +1,15 @@
+{
+  "unique-id": "portal-to-catalogue",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "portal"
+      },
+      "destination": {
+        "node": "catalogue-api"
+      }
+    }
+  },
+  "description": "Searches books",
+  "protocol": "HTTPS"
+}

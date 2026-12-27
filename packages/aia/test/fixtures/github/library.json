@@ -1,0 +1,19 @@
+{
+  "now": "2026-12-20T12:00:00Z",
+  "users": { "lead-login": true, "privacy-login": true, "eng-login": true, "gone-login": false },
+  "issues": {
+    "3": { "state": "closed", "state_reason": "completed", "labels": ["component::lending", "component::returns", "discipline::privacy"] }
+  },
+  "labels": [
+    { "name": "component::lending", "description": "id: lending · Lending", "createdAt": "2026-11-01T00:00:00Z" },
+    { "name": "component::returns", "description": "Proposed, not yet in the model", "createdAt": "2026-12-01T00:00:00Z" },
+    { "name": "flow::renew-a-loan", "description": "Proposed, not yet in the model", "createdAt": "2026-12-18T00:00:00Z" }
+  ],
+  "openIssuesByLabel": {
+    "component::lending": [
+      { "number": 12, "labels": ["component::lending"] },
+      { "number": 13, "labels": ["component::lending", "aia:after-handoff"] }
+    ]
+  },
+  "pullRequest": { "number": 20, "approvals": [] }
+}

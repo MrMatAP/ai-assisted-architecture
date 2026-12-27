@@ -1,0 +1,9 @@
+{
+  "unique-id": "payments",
+  "node-type": "system",
+  "name": "Payment provider",
+  "description": "External: card payments",
+  "metadata": {
+    "external": true
+  }
+}

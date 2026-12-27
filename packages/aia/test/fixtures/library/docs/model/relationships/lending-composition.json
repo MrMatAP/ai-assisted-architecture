@@ -1,0 +1,13 @@
+{
+  "unique-id": "lending-composition",
+  "relationship-type": {
+    "composed-of": {
+      "container": "lending",
+      "nodes": [
+        "portal",
+        "loans",
+        "loans-db"
+      ]
+    }
+  }
+}

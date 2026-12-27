@@ -1,0 +1,15 @@
+{
+  "unique-id": "portal-to-members",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "portal"
+      },
+      "destination": {
+        "node": "members-api"
+      }
+    }
+  },
+  "description": "Reads profiles",
+  "protocol": "HTTPS"
+}

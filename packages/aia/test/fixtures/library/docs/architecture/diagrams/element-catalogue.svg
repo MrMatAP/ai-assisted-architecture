@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1402" height="1136" viewBox="0 0 1402 1136" font-family="DejaVu Sans">
+<defs>
+<symbol id="icon-actor" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8z" fill="currentColor"/></symbol>
+<symbol id="icon-webclient" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="4" width="20" height="4" fill="currentColor"/></symbol>
+<symbol id="icon-service" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" fill="currentColor"/><path d="M4 7v12c0 1.7 3.6 3 8 3s8-1.3 8-3V7c0 1.7-3.6 3-8 3S4 8.7 4 7z" fill="currentColor"/></symbol>
+<symbol id="icon-data-asset" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" fill="currentColor"/><path d="M4 7v12c0 1.7 3.6 3 8 3s8-1.3 8-3V7c0 1.7-3.6 3-8 3S4 8.7 4 7z" fill="currentColor"/></symbol>
+<symbol id="icon-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3" fill="currentColor"/><circle cx="5" cy="19" r="3" fill="currentColor"/><circle cx="19" cy="19" r="3" fill="currentColor"/><path d="M12 8v4M12 12l-6 5M12 12l6 5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+<symbol id="icon-ldap" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="icon-ecosystem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="icon-system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8794"/></marker>
+<marker id="arrow-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9480f"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="32" y="56" font-size="22" font-weight="bold" fill="#1f2933">Catalogue</text>
+<text x="32" y="78" font-size="12" fill="#5f6b7a">Where it sits in the architecture</text>
+<line x1="32" y1="92" x2="1370" y2="92" stroke="#a3acb9" stroke-width="1"/>
+<g transform="translate(32 104)">
+<g id="n-catalogue"><rect x="264" y="739" width="240.5" height="221" rx="12" fill="#f2f4f7" stroke="#d9480f" stroke-width="3"/>
+<text x="280" y="764" font-size="13" font-weight="bold" fill="#1f2933">Catalogue</text></g>
+<g id="n-catalogue-api">
+<rect x="307" y="777" width="160" height="56" rx="8" fill="#eaf1fb" stroke="#d9480f" stroke-width="3"/>
+<use href="#icon-service" x="319" y="794" width="22" height="22" color="#2f5c8a"/>
+<text x="351" y="802" font-size="13" font-weight="bold" fill="#1f2933">Catalogue API</text>
+<text x="351" y="818" font-size="11" fill="#5f6b7a">Service</text>
+</g>
+<g id="n-catalogue-db">
+<rect x="285.5" y="888" width="203" height="56" rx="8" fill="#ebf7ee" stroke="#d9480f" stroke-width="3"/>
+<use href="#icon-database" x="297.5" y="905" width="22" height="22" color="#2b7a3d"/>
+<text x="329.5" y="913" font-size="13" font-weight="bold" fill="#1f2933">Catalogue database</text>
+<text x="329.5" y="929" font-size="11" fill="#5f6b7a">Database</text>
+</g>
+<g id="n-city-idp" opacity="0.2">
+<rect x="14" y="739" width="214" height="56" rx="8" fill="#f5f5f6" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<use href="#icon-system" x="26" y="756" width="22" height="22" color="#9aa5b1"/>
+<text x="58" y="764" font-size="13" font-weight="bold" fill="#1f2933">City identity provider</text>
+<text x="58" y="780" font-size="11" fill="#5f6b7a">External system</text>
+</g>
+<g id="n-lending"><rect x="602" y="204" width="320.6" height="382" rx="12" fill="#f2f4f7" stroke="#a3acb9" stroke-width="1.2"/>
+<text x="618" y="229" font-size="13" font-weight="bold" fill="#1f2933">Lending</text></g>
+<g id="n-loans">
+<rect x="665.6" y="373" width="156" height="56" rx="8" fill="#eaf1fb" stroke="#2f5c8a" stroke-width="1.5"/>
+<use href="#icon-service" x="677.6" y="390" width="22" height="22" color="#2f5c8a"/>
+<text x="709.6" y="398" font-size="13" font-weight="bold" fill="#1f2933">Loans service</text>
+<text x="709.6" y="414" font-size="11" fill="#5f6b7a">Service</text>
+</g>
+<g id="n-loans-db" opacity="0.2">
+<rect x="709.6" y="514" width="172" height="56" rx="8" fill="#ebf7ee" stroke="#2b7a3d" stroke-width="1.5"/>
+<use href="#icon-database" x="721.6" y="531" width="22" height="22" color="#2b7a3d"/>
+<text x="753.6" y="539" font-size="13" font-weight="bold" fill="#1f2933">Loans database</text>
+<text x="753.6" y="555" font-size="11" fill="#5f6b7a">Database</text>
+</g>
+<g id="n-portal">
+<rect x="618" y="242" width="157" height="56" rx="8" fill="#eaf1fb" stroke="#2f5c8a" stroke-width="1.5"/>
+<use href="#icon-webclient" x="630" y="259" width="22" height="22" color="#2f5c8a"/>
+<text x="662" y="267" font-size="13" font-weight="bold" fill="#1f2933">Library portal</text>
+<text x="662" y="283" font-size="11" fill="#5f6b7a">Web client</text>
+</g>
+<g id="n-librarian" opacity="0.2">
+<rect x="608" y="0" width="123" height="56" rx="8" fill="#fff4e6" stroke="#b35c00" stroke-width="1.5"/>
+<use href="#icon-actor" x="620" y="17" width="22" height="22" color="#b35c00"/>
+<text x="652" y="25" font-size="13" font-weight="bold" fill="#1f2933">Librarian</text>
+<text x="652" y="41" font-size="11" fill="#5f6b7a">Person</text>
+</g>
+<g id="n-membership" opacity="0.4"><rect x="541" y="739" width="260" height="221" rx="12" fill="#f2f4f7" stroke="#a3acb9" stroke-width="1.2"/>
+<text x="557" y="764" font-size="13" font-weight="bold" fill="#1f2933">Membership</text></g>
+<g id="n-members-api" opacity="0.2">
+<rect x="610.5" y="777" width="153" height="56" rx="8" fill="#eaf1fb" stroke="#2f5c8a" stroke-width="1.5"/>
+<use href="#icon-service" x="622.5" y="794" width="22" height="22" color="#2f5c8a"/>
+<text x="654.5" y="802" font-size="13" font-weight="bold" fill="#1f2933">Members API</text>
+<text x="654.5" y="818" font-size="11" fill="#5f6b7a">Service</text>
+</g>
+<g id="n-members-db" opacity="0.2">
+<rect x="589" y="888" width="196" height="56" rx="8" fill="#ebf7ee" stroke="#2b7a3d" stroke-width="1.5"/>
+<use href="#icon-database" x="601" y="905" width="22" height="22" color="#2b7a3d"/>
+<text x="633" y="913" font-size="13" font-weight="bold" fill="#1f2933">Members database</text>
+<text x="633" y="929" font-size="11" fill="#5f6b7a">Database</text>
+</g>
+<g id="n-notifier" opacity="0.2">
+<rect x="873" y="739" width="241" height="56" rx="8" fill="#f5f5f6" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<use href="#icon-system" x="885" y="756" width="22" height="22" color="#9aa5b1"/>
+<text x="917" y="764" font-size="13" font-weight="bold" fill="#1f2933">City notification gateway</text>
+<text x="917" y="780" font-size="11" fill="#5f6b7a">External system</text>
+</g>
+<g id="n-patron" opacity="0.2">
+<rect x="767" y="0" width="106" height="56" rx="8" fill="#fff4e6" stroke="#b35c00" stroke-width="1.5"/>
+<use href="#icon-actor" x="779" y="17" width="22" height="22" color="#b35c00"/>
+<text x="811" y="25" font-size="13" font-weight="bold" fill="#1f2933">Patron</text>
+<text x="811" y="41" font-size="11" fill="#5f6b7a">Person</text>
+</g>
+<g id="n-payments" opacity="0.2">
+<rect x="1150" y="739" width="188" height="56" rx="8" fill="#f5f5f6" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<use href="#icon-system" x="1162" y="756" width="22" height="22" color="#9aa5b1"/>
+<text x="1194" y="764" font-size="13" font-weight="bold" fill="#1f2933">Payment provider</text>
+<text x="1194" y="780" font-size="11" fill="#5f6b7a">External system</text>
+</g>
+<path d="M387 833L387 888" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M670 56L670.33 199L670.33 242" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M691.6 429L691.6 439L643.6 439L644 591L644 629L379 629L379 688L414 688L413.67 734L413.67 777" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M795.6 429L795.6 514" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M717.6 429L717.6 449L676.6 449L677 591L677 688L713 688L712.5 734L712.5 777" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M743.6 429L743.6 459L687.6 459L688 591L688 619L994 619L994 739" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M769.6 429L769.6 469L698.6 469L699 591L699 609L1244 609L1244 739" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M687 833L687 888" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M820 56L820 74L723 74L722.67 199L722.67 242" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M680.8 298L680.8 318L632.6 318L633 591L633 619L360 619L360.33 734L360.33 777" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M649.4 298L649.4 308L621.6 308L622 591L622 609L121 609L121 739" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<path d="M743.6 298L743.6 373" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M712.2 298L712.2 328L654.6 328L655 591L655 609L662 609L661.5 734L661.5 777" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)" opacity="0.2"/>
+<g><rect x="280" y="853" width="105" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="285" y="864" font-size="10" fill="#5f6b7a">Reads titles [JDBC]</text></g>
+<g opacity="0.2"><rect x="581" y="120" width="85" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="586" y="131" font-size="10" fill="#5f6b7a">Manages loans</text></g>
+<g><rect x="384" y="655" width="135" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="389" y="666" font-size="10" fill="#5f6b7a">Reserves copies [HTTPS]</text></g>
+<g opacity="0.2"><rect x="798.6" y="479" width="108" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="803.6" y="490" font-size="10" fill="#5f6b7a">Stores loans [JDBC]</text></g>
+<g opacity="0.2"><rect x="682" y="655" width="156" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="687" y="666" font-size="10" fill="#5f6b7a">Checks membership [HTTPS]</text></g>
+<g opacity="0.2"><rect x="852" y="655" width="138" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="857" y="666" font-size="10" fill="#5f6b7a">Sends reminders [HTTPS]</text></g>
+<g opacity="0.2"><rect x="1099" y="655" width="141" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="1104" y="666" font-size="10" fill="#5f6b7a">Charges late fees [HTTPS]</text></g>
+<g opacity="0.2"><rect x="557" y="853" width="128" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="562" y="864" font-size="10" fill="#5f6b7a">Stores members [JDBC]</text></g>
+<g opacity="0.2"><rect x="728" y="120" width="84" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="733" y="131" font-size="10" fill="#5f6b7a">Borrows books</text></g>
+<g><rect x="224" y="655" width="132" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="229" y="666" font-size="10" fill="#5f6b7a">Searches books [HTTPS]</text></g>
+<g opacity="0.2"><rect x="0" y="655" width="117" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="5" y="666" font-size="10" fill="#5f6b7a">Signs users in [OIDC]</text></g>
+<g><rect x="746.6" y="338" width="130" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="751.6" y="349" font-size="10" fill="#5f6b7a">Requests loans [HTTPS]</text></g>
+<g opacity="0.2"><rect x="533" y="655" width="125" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="538" y="666" font-size="10" fill="#5f6b7a">Reads profiles [HTTPS]</text></g>
+</g>
+<line x1="32" y1="1068" x2="1370" y2="1068" stroke="#a3acb9" stroke-width="1"/>
+<rect x="32" y="1079" width="22" height="14" rx="3" fill="#fff4e6" stroke="#b35c00"/>
+<text x="62" y="1090" font-size="11" fill="#5f6b7a">Person</text>
+<rect x="123.36" y="1079" width="22" height="14" rx="3" fill="#ebf7ee" stroke="#2b7a3d"/>
+<text x="153.36" y="1090" font-size="11" fill="#5f6b7a">Database</text>
+<rect x="229.84" y="1079" width="22" height="14" rx="3" fill="#f5f5f6" stroke="#9aa5b1" stroke-dasharray="4 3"/>
+<text x="259.84" y="1090" font-size="11" fill="#5f6b7a">External system</text>
+<rect x="372.94" y="1079" width="22" height="14" rx="3" fill="#eaf1fb" stroke="#2f5c8a"/>
+<text x="402.94" y="1090" font-size="11" fill="#5f6b7a">Service</text>
+<rect x="467.59" y="1079" width="22" height="14" rx="3" fill="#eaf1fb" stroke="#2f5c8a"/>
+<text x="497.59" y="1090" font-size="11" fill="#5f6b7a">Web client</text>
+<rect x="579.93" y="1079" width="22" height="14" rx="3" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="609.93" y="1090" font-size="11" fill="#5f6b7a">Component</text>
+<rect x="697.79" y="1079" width="22" height="14" rx="3" fill="#fff" stroke="#d9480f" stroke-width="2.5"/>
+<text x="727.79" y="1090" font-size="11" fill="#5f6b7a">This element</text>
+<text x="1370" y="1090" text-anchor="end" font-size="10" fill="#5f6b7a">Generated from the model · v1.0.0</text>
+</svg>

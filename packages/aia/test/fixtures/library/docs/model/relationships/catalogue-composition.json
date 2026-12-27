@@ -1,0 +1,12 @@
+{
+  "unique-id": "catalogue-composition",
+  "relationship-type": {
+    "composed-of": {
+      "container": "catalogue",
+      "nodes": [
+        "catalogue-api",
+        "catalogue-db"
+      ]
+    }
+  }
+}

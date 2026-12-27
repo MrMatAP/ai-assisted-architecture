@@ -1,0 +1,111 @@
+---
+name: discover
+description: Run Discovery for an AI-Assisted Architecture instance. Chart the root map or a sub-map (lead architect), or take a named ticket or the next ticket on the frontier and grill it to a resolution comment, locally or on the issue. Use for "chart the map", "next ticket", "grill issue N", or resuming an interrupted grilling.
+---
+
+# /aia:discover
+
+Specified in `docs/skills/discover.md` of the methodology (ADR-11, ADR-24). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md`
+first. Adapted from Matt Pocock's wayfinder, grilling and domain-modeling skills (MIT, see
+`${CLAUDE_PLUGIN_ROOT}/NOTICE.md`).
+
+This skill changes **no files in the repository**: no ADR, no model change. Those come with `/aia:start`. It writes to
+GitHub and to `build/grilling/<issue>.md`, which git ignores.
+
+## Vocabulary
+
+- **Map**: an issue labelled `wayfinder:map`. The root map is "Map: <system> architecture", with the destination
+  "every component and flow ready for hand-off". A sub-map is a child of the root map, created only when the lead
+  architect decides a component's or flow's questions no longer fit on the root.
+- **Ticket**: a sub-issue of a map, labelled `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` or
+  `wayfinder:task`, plus taxonomy labels (`component::`, `flow::`, `external::`, `actor::`, `discipline::`). Never a
+  triage label.
+- **Frontier**: the open, unassigned tickets of a map whose blockers are all closed.
+- **Resolved**: the ticket has a resolution comment and its line is on the map. **Closed**: later, when the decision's
+  pull request merges.
+
+## GitHub operations
+
+With `{repo}` from `gh repo view --json nameWithOwner --jq .nameWithOwner`:
+
+- A map's tickets: `gh api repos/{repo}/issues/<map>/sub_issues --paginate`.
+- Add a ticket to a map: `gh api repos/{repo}/issues/<map>/sub_issues -F sub_issue_id=<ticket's id, not number>`.
+- A ticket's blockers: `gh api repos/{repo}/issues/<n>/dependencies/blocked_by`. Block a ticket:
+  `gh api repos/{repo}/issues/<n>/dependencies/blocked_by -F issue_id=<blocker's id>`.
+- Claim: `gh issue edit <n> --add-assignee @me`. Labels: `gh issue edit <n> --add-label <label>`.
+
+## Chart a map (lead architect)
+
+1. Refuse unless the current user is `roles.lead_architect` in `aia.json`.
+2. Read the model (`docs/model/`), the ADRs, `GLOSSARY.md` and the roster. Name the **destination** with the lead
+   architect; for the root map it is fixed.
+3. Grill **breadth-first** across the system: the components, flows, external systems and actors in view, and the open
+   questions per discipline. Numbered rounds, a recommendation per question.
+4. Create the map (`gh issue create --label wayfinder:map`) with the sections **Destination**, **Notes**, **Decisions
+   so far** (empty), **Not yet specified** (the fog) and **Out of scope**.
+5. Create the tickets you can phrase sharply now, as sub-issues with their type and taxonomy labels. Propose labels for
+   elements that do not exist yet (`gh label create component::<slug> --color <proposed colour> --description "Proposed, not yet in the model"`).
+   Wire the blocking links in a second pass, once every ticket has an id.
+6. Stop. Charting resolves no ticket.
+
+## Work a ticket (any participant)
+
+1. **Choose.** The ticket the participant names, or the first ticket on the frontier of the map they name (the root
+   map by default). Refuse a ticket assigned to someone else. **Claim it first**: assign the participant.
+2. **Load.** The map body (not every ticket), the ticket, the tickets it names, the elements its labels point to, the
+   ADRs that concern them, `GLOSSARY.md`, the roster.
+3. **Resume** if `build/grilling/<issue>.md` exists: show where it stopped and continue from the next round.
+4. **Resolve by type:**
+   - `wayfinder:grilling`: grill (below).
+   - `wayfinder:research`: investigate primary sources and write findings to a `research/<slug>` branch that is pushed
+     but never merged; link it from the ticket.
+   - `wayfinder:prototype`: build a cheap, throwaway artefact on a `prototype/<slug>` branch and grill on it.
+   - `wayfinder:task`: do it, or give the participant a checklist; record what was done.
+5. **Grill.** Map the questions as a design tree and ask its frontier in **numbered rounds**, each question with a
+   recommendation, worded so that "yes" accepts it. Look facts up yourself; ask only for decisions. Challenge terms
+   against `GLOSSARY.md` and propose precise ones. Invent concrete scenarios at the edges. Check proposed element ids
+   against the model: kebab-case, unique across nodes, relationships and flows. **Never answer your own questions.**
+   After every round, append the questions, the answers and what they settled to `build/grilling/<issue>.md`, so an
+   interrupted grilling can resume.
+6. **On the issue** only when the participant asks for it: add `aia:on-issue`, post each round as a comment, and read
+   the replies since the last round before the next. A reply that starts with `**On behalf of:** <name> (<discipline>)`
+   counts as that person's answer; if the name matches no roster entry, ask the participant who answered. Taxonomy
+   labels added there mention the people concerned through `aia-notify`.
+7. **Confirm** the shared understanding with the participant. Without confirmation, record nothing.
+8. **Record**:
+   - The resolution comment, exactly in this form:
+
+     ```markdown
+     ## Resolution
+     ### Decision
+     1. <point>. <its rationale in one sentence>
+     ### Elements
+     - introduces: <ids, or proposed labels>
+     - changes: <ids>
+     - removes: <ids>
+     - concerns: <ids>
+     ### User stories
+     - As a <role>, I want <capability>, so that <benefit>.
+     ### Alternatives
+     - <alternative>: <why rejected>
+     ### Follow-ups
+     - #<n> <title>
+     ### Contributors
+     - <login>, or { name: <name>, via: <facilitator login> }
+     ```
+
+     Leave a section with "None" rather than dropping it. Terms the grilling settled go into **Decision** as
+     "Term *X*: definition", for `/aia:start` to add to `GLOSSARY.md`. Before posting, write it to
+     `build/grilling/<issue>-resolution.md` and run `aia resolution build/grilling/<issue>-resolution.md`: it must
+     report no problems, because `/aia:start` reads it the same way.
+   - The taxonomy labels of every element in **Elements** on the ticket.
+   - The map line under **Decisions so far**: `- [<ticket title>](<url>): <one-line gist>`. Edit the map body; never
+     restate the decision there.
+   - New tickets the answer surfaced (create, then wire blocking), fog that became specifiable (graduate it into
+     tickets and remove it from **Not yet specified**), and tickets now beyond the destination (close them and add a
+     line under **Out of scope**).
+   - Ask the approvers and experts concerned (ADR-9) to confirm with a 👍 or a reply.
+9. **Clean up**: delete `build/grilling/<issue>.md` and the resolution draft. Leave the ticket **open**; tell the participant that
+   `/aia:start <issue>` drafts the decision.
+
+One ticket per session, except research tickets.

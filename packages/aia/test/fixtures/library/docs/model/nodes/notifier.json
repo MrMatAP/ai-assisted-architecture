@@ -1,0 +1,9 @@
+{
+  "unique-id": "notifier",
+  "node-type": "system",
+  "name": "City notification gateway",
+  "description": "External: e-mail and SMS",
+  "metadata": {
+    "external": true
+  }
+}

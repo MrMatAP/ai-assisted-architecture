@@ -1,0 +1,6 @@
+{
+  "unique-id": "loans",
+  "node-type": "service",
+  "name": "Loans service",
+  "description": "Records loans"
+}

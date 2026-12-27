@@ -1,0 +1,15 @@
+{
+  "unique-id": "portal-to-idp",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "portal"
+      },
+      "destination": {
+        "node": "city-idp"
+      }
+    }
+  },
+  "description": "Signs users in",
+  "protocol": "OIDC"
+}

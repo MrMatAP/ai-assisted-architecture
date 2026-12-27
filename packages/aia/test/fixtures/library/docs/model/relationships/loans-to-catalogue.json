@@ -1,0 +1,15 @@
+{
+  "unique-id": "loans-to-catalogue",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "loans"
+      },
+      "destination": {
+        "node": "catalogue-api"
+      }
+    }
+  },
+  "description": "Reserves copies",
+  "protocol": "HTTPS"
+}

@@ -1,0 +1,180 @@
+# Reusable workflow of the AI-Assisted Architecture methodology (ADR-8, ADR-23): the build of an instance, on main.
+# Called from the instance's .github/workflows/aia-main.yml stub on every push to main (and on a schedule, see below),
+# one run at a time and never cancelled.
+#
+# 1. Release every merged build pull request that has no GitHub Release yet, then run aia sync on the merged outputs.
+# 2. When main has changed outside docs/architecture/ since the last merged build, render the outputs into a new
+#    integration/<timestamp> branch, open "Build vX.Y.Z" (micro = this workflow's run number), report the aia-verify
+#    status on it, close older open build pull requests as superseded, and merge it when build.auto_merge is on.
+#
+# Pull requests and merges made with the default Actions token start no workflow runs, so this workflow reports
+# aia-verify on its own pull requests, releases a build it merged itself in the same run, and catches up on any
+# release a run missed (for example when GitHub replaced a pending run) the next time it runs.
+name: aia-main
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: 26.15.1
+      tooling:
+        description: npm package spec of the tooling; default @mrmatap/aia at the methodology version in aia.json
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: aia-main-${{ github.repository }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - name: Check out main
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: main
+        fetch-depth: 0
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Read aia.json
+      id: config
+      env:
+        TOOLING: ${{ inputs.tooling }}
+      run: |
+        methodology=$(node -p "require('./aia.json').methodology")
+        echo "AIA_PACKAGE=${TOOLING:-@mrmatap/aia@${methodology}}" >> "$GITHUB_ENV"
+        node -e '
+          const c = require("./aia.json")
+          const [major, minor] = String(c.version).split(".")
+          console.log(`major=${major}\nminor=${minor}\nauto_merge=${c.build?.auto_merge !== false}`)' >> "$GITHUB_OUTPUT"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        mkdir -p build
+
+    - name: Plan
+      id: plan
+      run: |
+        head=$(git rev-parse HEAD)
+        gh pr list --state merged --base main --limit 50 --json number,title,headRefName,mergeCommit,mergedAt \
+          --jq '[.[] | select((.headRefName | startswith("integration/")) and (.title | test("^Build v[0-9]+[.][0-9]+[.][0-9]+$")))] | sort_by(.mergedAt)' \
+          > build/merged-builds.json
+        last=$(jq -r 'last | .mergeCommit.oid // empty' build/merged-builds.json)
+        if [ -n "$last" ] && git cat-file -e "$last" 2>/dev/null && git diff --quiet "$last" "$head" -- . ':(exclude)docs/architecture'; then
+          echo "Nothing changed outside docs/architecture since the last build ($last)."
+          echo "build=false" >> "$GITHUB_OUTPUT"
+        elif gh pr list --state open --base main --json body,headRefName \
+               --jq '.[] | select(.headRefName | startswith("integration/")) | .body' | grep -q "Source: ${head}"; then
+          echo "An open build pull request already renders ${head}."
+          echo "build=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "build=true" >> "$GITHUB_OUTPUT"
+        fi
+        echo "head=${head}" >> "$GITHUB_OUTPUT"
+
+    - name: Version the build
+      if: steps.plan.outputs.build == 'true'
+      id: version
+      uses: MrMatAP/mrmat-versioning-action@b7c9f14b889ce587ac5cc8ae51a4d1b38c4a6a8b # 1.0.29
+      with:
+        ecosystem: javascript
+        major: ${{ steps.config.outputs.major }}
+        minor: ${{ steps.config.outputs.minor }}
+
+    - name: Render, open the build pull request and verify it
+      if: steps.plan.outputs.build == 'true'
+      id: build
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+        HEAD_SHA: ${{ steps.plan.outputs.head }}
+        AUTO_MERGE: ${{ steps.config.outputs.auto_merge }}
+      run: |
+        npx --yes "$AIA_PACKAGE" render --out docs/architecture --version "$VERSION"
+        if git diff --quiet && [ -z "$(git status --porcelain docs/architecture)" ]; then
+          echo "The outputs are already current; no build needed."
+          exit 0
+        fi
+        branch="integration/$(date -u +%Y%m%dT%H%M%SZ)"
+        git switch -c "$branch"
+        git add docs/architecture
+        git commit -q -m "Build v${VERSION}"
+        git push -q origin "$branch"
+        sha=$(git rev-parse HEAD)
+        url=$(gh pr create --base main --head "$branch" --title "Build v${VERSION}" --body "$(printf '%s\n\n%s\n' \
+          "Regenerated outputs for v${VERSION}. Created by aia-main; only the build writes under docs/architecture/." \
+          "Source: ${HEAD_SHA}")")
+        number=${url##*/}
+        echo "number=${number}" >> "$GITHUB_OUTPUT"
+
+        # The default token starts no workflow for this pull request, so report aia-verify here.
+        set +e
+        npx --yes "$AIA_PACKAGE" verify --base origin/main --branch "$branch" --out build
+        status=$?
+        set -e
+        if [ "$status" = 0 ]; then state=success; else state=failure; fi
+        gh api "repos/${GITHUB_REPOSITORY}/statuses/${sha}" -f state="$state" -f context=aia-verify \
+          -f description="Verified by aia-main" -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --silent
+        jq -Rs '{body: ("<!-- aia-verify -->\n" + .)}' build/verify.md | gh api "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" --input - --silent
+
+        # Close older open build pull requests as superseded.
+        for old in $(gh pr list --state open --base main --json number,headRefName \
+                       --jq ".[] | select((.headRefName | startswith(\"integration/\")) and .number != ${number}) | .number"); do
+          gh pr close "$old" --comment "Superseded by #${number}." --delete-branch
+        done
+
+        if [ "$AUTO_MERGE" = true ] && [ "$state" = success ]; then
+          # Auto-merge waits for required checks; without branch protection there is nothing to wait for, so merge now.
+          gh pr merge "$number" --auto --squash 2>/dev/null || gh pr merge "$number" --squash --delete-branch
+        fi
+
+    - name: Find merged builds without a release
+      id: releases
+      run: |
+        gh pr list --state merged --base main --limit 50 --json number,title,headRefName,mergeCommit,mergedAt \
+          --jq '[.[] | select((.headRefName | startswith("integration/")) and (.title | test("^Build v[0-9]+[.][0-9]+[.][0-9]+$")))] | sort_by(.mergedAt)' \
+          > build/merged-builds.json
+        : > build/to-release.txt
+        for row in $(jq -r '.[] | "\(.title | ltrimstr("Build "))=\(.mergeCommit.oid)"' build/merged-builds.json); do
+          tag=${row%%=*}; sha=${row#*=}
+          gh release view "$tag" >/dev/null 2>&1 || echo "$tag $sha" >> build/to-release.txt
+        done
+        head_tag=$(awk -v h="$GITHUB_SHA" '$2 == h { print $1 }' build/to-release.txt)
+        echo "head_tag=${head_tag}" >> "$GITHUB_OUTPUT"
+        echo "any=$([ -s build/to-release.txt ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        cat build/to-release.txt
+
+    - name: Release the build this run was started for
+      if: steps.releases.outputs.head_tag != ''
+      uses: MrMatAP/mrmat-release-action@abaf919fe4499c5d96d1fe8b3a9758fe548de21b # 1.0.61
+      with:
+        github_token: ${{ github.token }}
+        release_name: ${{ steps.releases.outputs.head_tag }}
+        release_version: ${{ steps.releases.outputs.head_tag }}
+        update_latest: 'false'
+
+    - name: Release any other merged build
+      if: steps.releases.outputs.any == 'true'
+      env:
+        HEAD_TAG: ${{ steps.releases.outputs.head_tag }}
+      run: |
+        while read -r tag sha; do
+          [ "$tag" = "$HEAD_TAG" ] && continue
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$sha" --title "$tag" --generate-notes
+        done < build/to-release.txt
+
+    - name: Sync GitHub with the merged outputs
+      if: steps.releases.outputs.any == 'true'
+      run: |
+        git fetch -q origin main
+        git switch -q --detach origin/main
+        npx --yes "$AIA_PACKAGE" sync --repo "$GITHUB_REPOSITORY" --sha "$(git rev-parse HEAD)"

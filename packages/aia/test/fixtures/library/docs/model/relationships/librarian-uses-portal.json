@@ -1,0 +1,12 @@
+{
+  "unique-id": "librarian-uses-portal",
+  "relationship-type": {
+    "interacts": {
+      "actor": "librarian",
+      "nodes": [
+        "portal"
+      ]
+    }
+  },
+  "description": "Manages loans"
+}

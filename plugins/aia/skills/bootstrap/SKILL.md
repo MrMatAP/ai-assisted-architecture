@@ -1,0 +1,89 @@
+---
+name: bootstrap
+description: Set up an AI-Assisted Architecture instance in a clone of an existing repository, change its configuration, or upgrade it to a new methodology release. Use when the lead architect wants to start an instance, reconfigure aia.json (roles, disciplines, branding, review, auto-merge), or move to a newer methodology version.
+---
+
+# /aia:bootstrap
+
+Specified in `docs/skills/bootstrap.md` of the methodology (ADR-23, ADR-24). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md`
+first. Below, `aia` means the launcher:
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+
+## 1. Take stock
+
+1. `git rev-parse --show-toplevel` and `gh repo view --json nameWithOwner,defaultBranchRef`: this must be a clone of an
+   existing GitHub repository. Never create a repository or change its visibility, access or settings.
+2. `aia bootstrap defaults` prints the current configuration (`exists`, the values, the pinned `sha`) and
+   `foreignWorkflows`. If `foreignWorkflows` is not empty, **stop**: name the files and ask the participant to move
+   them out of `.github/workflows/` or adopt them by hand; bootstrap only manages files marked
+   `# managed by aia-bootstrap`.
+3. The latest methodology release:
+   `gh release list --repo MrMatAP/ai-assisted-architecture --exclude-drafts --exclude-pre-releases --limit 1 --json tagName`,
+   and its commit: `gh api repos/MrMatAP/ai-assisted-architecture/commits/<tag> --jq .sha` (the full 40-character hash).
+4. The collaborators, to check logins: `gh api repos/{owner}/{repo}/collaborators --paginate --jq '.[].login'`, and the
+   current user: `gh api user --jq .login`.
+
+If the instance exists (`exists: true`), first ask what to change: **configuration** (go to 2) or an **upgrade** of the
+methodology (go to 4).
+
+## 2. Interview
+
+Ask in numbered rounds, each question with its recommendation (the current value on an existing instance):
+
+1. The system's **name** and its **one-line description**. There is no default; insist on both.
+2. The **methodology release**: the latest release from step 1.3.
+3. The **lead architect**: the current user.
+4. The **disciplines** and their **experts**, such as security, privacy or compliance. Check each login against the
+   collaborators; an expert without GitHub is a roster entry `{ "name": "<name>" }` and takes part through a facilitator
+   (ADR-9, ADR-11).
+5. The **runtime-owner defaults**: Ops team, Ops head and hotline, used when a spec leaves them empty.
+6. `build.auto_merge` (on), `review.enforce` (off), `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
+   needs an `ANTHROPIC_API_KEY` repository secret that the instance provides itself).
+7. `feedback.repository`: where methodology issues go, `MrMatAP/ai-assisted-architecture` by default, an
+   organisation's own tracker, or `none`.
+8. **Branding**: the neutral default, or the instance's colours, font files and logo. Overrides go into
+   `docs/brand/brand.json` key by key (`colours`, `font`, `logo`, `canvas`, `labelColours`, `nodeTypes`); file paths
+   are relative to `docs/brand/`, and the logo and fonts are copied there.
+9. For an existing system: open the **baseline issue**? (Recommended when there is a system to bring in.)
+10. Open a **pull request** at the end? (Recommended: yes.)
+
+Repeat the full set of answers back and wait for confirmation.
+
+## 3. Write
+
+1. Branch: on `main`, `git switch -c aia/bootstrap`; on any other branch, stay there.
+2. Write the answers to `build/bootstrap-answers.json` with the keys `name`, `description`, `version` (the
+   architecture's major.minor; `0.1` for a new instance), `methodology` (x.y.z, without `v`), `sha`, `roles`
+   (`lead_architect`, `disciplines`), `runtime_defaults`, `build`, `review`, `labels`, `verify`, `feedback`, and
+   `brandOverrides`.
+3. `aia bootstrap apply --answers build/bootstrap-answers.json`. It writes only its own files: `aia.json`, the model
+   header and empty source folders, the Arc42 narratives with their prompts (only when missing), `GLOSSARY.md` (only
+   when missing), `docs/brand/brand.json`, the three workflow stubs pinned by commit hash, the issue form,
+   `.claude/settings.json` (the marketplace at the release tag, the plugin enabled), `build/` in `.gitignore`, and the
+   "Agent skills" section with `docs/agents/*.md`.
+4. Labels: for each entry of `aia bootstrap labels`,
+   `gh label create "<name>" --color <color> --description "<description>" --force`.
+5. `aia verify --no-validate` must report no errors; warnings about empty narratives are expected.
+6. Commit only the files bootstrap wrote (`git add` them by name), with the message
+   `Bootstrap the instance with methodology v<methodology>`.
+7. If asked: the baseline issue, `gh issue create --title "Baseline: bring in the existing architecture"`, whose body
+   lists the kinds of sources worth linking (never copying): structured specs (CALM, Structurizr, OpenAPI, AsyncAPI,
+   protobuf), service catalogs, infrastructure as code, documents and diagrams, runtime evidence. Then push the branch
+   and, if asked, `gh pr create` with a body that lists what was set up.
+
+## 4. Upgrade
+
+1. The target release and its commit, as in step 1.3. Refuse a release older than `methodology` in `aia.json`.
+2. Branch as in step 3.1, then `aia bootstrap upgrade --to <x.y.z> --sha <commit>`. It moves the three pins together:
+   `methodology` in `aia.json`, the commit hash in every workflow stub, and the marketplace `ref` in
+   `.claude/settings.json`.
+3. `aia verify --base origin/main`; findings a new methodology release adds on existing content are warnings, not
+   errors (ADR-7). Summarise them.
+4. Commit, push and open the pull request as in step 3.
+
+## 5. Leave behind
+
+- Print `aia bootstrap checklist`: the repository settings the instance needs, which bootstrap never changes. Ask the
+  participant to mark any the plan does not support "by convention".
+- Tell every participant to install the plugin once per clone: open the repository in Claude Code and accept the `aia`
+  marketplace and plugin that `.claude/settings.json` offers, or run `/plugin install aia@aia`.
