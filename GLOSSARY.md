@@ -77,6 +77,32 @@ A participant who shaped a decision by commenting on its issue or reviewing its 
 participant names.
 _Avoid_: co-author, reviewer (when meaning the recorded list)
 
+**Lead architect**:
+The participant accountable for the consistency of the whole architecture, and the fallback approver.
+_Avoid_: chief architect, architecture owner
+
+**Discipline expert**:
+A participant consulted on every decision touching their discipline, such as compliance or security.
+_Avoid_: specialist, SME
+
+**Discipline label**:
+A `discipline::<name>` label on an issue or model element naming a discipline it concerns.
+_Avoid_: domain label, team label
+
+**Approver**:
+A participant whose approval a decision needs for a model element: its discipline experts or the lead architect
+before hand-off, its engineering owner after.
+_Avoid_: owner (before hand-off), reviewer
+
 **Owner**:
-The participant assigned an engineering spec, who owns the component or flow it describes.
-_Avoid_: lead, maintainer
+Whoever takes over a component or flow at hand-off, with an engineering and a runtime aspect.
+_Avoid_: lead, maintainer, steward
+
+**Engineering owner**:
+The participant assigned a component's or flow's engineering spec, who builds and changes it.
+_Avoid_: developer, implementer
+
+**Runtime owner**:
+The operations team that runs a component or flow, recorded as an Ops team, Ops head and hotline rather than a
+GitHub login.
+_Avoid_: operator, support

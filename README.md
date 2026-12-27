@@ -59,6 +59,25 @@ always holds a consistent architecture. Access to the repository is limited to t
 participants who only comment on issues are authorized separately. An instance may give several roles, or all of
 them, to one person, for example in a proof of concept.
 
+### Roles
+
+* **Participant** is anyone taking part.
+* The **lead architect** is accountable for the consistency of the whole architecture. They approve deferring a
+  discrepancy, declare a component or flow ready for hand-off, and are notified of the build's pull requests.
+* A **discipline expert**, such as for compliance or security, is consulted on every decision touching their
+  discipline. Issues and model elements carry `discipline::<name>` labels, and the instance config maps each
+  discipline to its experts.
+* An **owner** takes over a component or flow at hand-off. The **engineering owner** builds and changes it and is
+  assigned its engineering spec. The **runtime owner** operates it, and is recorded as an Ops team, an Ops head and a
+  hotline, because segregation of duties may keep them off GitHub.
+* Each issue and ADR also records its **author** (who opened the issue), who **claimed** it, and its **contributors**.
+
+Until hand-off, a component or flow is owned by the discipline experts for its discipline labels, or by the lead
+architect when it has none. These are its **approvers**; after hand-off, its engineering owner is. A decision needs
+the approval of the approvers of every model element its ADR names, plus the experts for its issue's discipline
+labels. `aia-verify` requests these reviews and blocks a merge only when the instance enforces review. Who may merge
+into `main` is managed outside the methodology. See [ADR-9](docs/adr/0009-roles-ownership-and-review.md).
+
 ### Ways to contribute
 
 Every participant can contribute in either or both of two ways, and choose per topic:
@@ -111,12 +130,13 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 
 1. **Discovery** runs continuously, in issues. Wayfinder maps chart the open questions, and grilling issues work them
    out. Anyone can open an issue or comment on one. The experts an issue concerns are brought in while it is
-   discussed, not only when a pull request is reviewed: once an issue carries component or flow labels, the owners of
-   those components and flows are asked to take part. Discovery of a question ends when its resolution is recorded
+   discussed, not only when a pull request is reviewed: once an issue carries component, flow or discipline labels, the
+   approvers of those components and flows and the experts for those disciplines are asked to take part. Discovery of a question ends when its resolution is recorded
    on the issue.
 2. **Decision** happens once per resolved issue, in a pull request. A participant using git and Claude Code turns the
    resolution into an ADR, together with the changes to CALM fragments, narrative documentation and engineering spec
-   sources that it implies. Review by the owners of the affected components and flows is the sign-off. Merging the
+   sources that it implies. Review by the approvers of the affected model elements and the experts for the issue's disciplines is the
+   sign-off. Merging the
    pull request closes the issue.
 3. **Publication** follows every merge to `main`. `aia-build` regenerates the outputs and proposes them in a pull
    request of its own. Before that, any participant
@@ -199,8 +219,10 @@ files. The methodology repository provides everything else, released together un
   instance calls from short workflow files.
 * **The plugin** holding the `aia-*` skills, which run the tooling at the pinned version.
 
-The instance pins the methodology version in `aia.json` at its root, together with the path to its branding. The
-methodology ships a neutral default brand.
+The instance config, `aia.json` at the instance's root, pins the methodology version and holds the path to the
+branding, the lead architect and the discipline roster, defaults for runtime owners, whether the build's pull
+requests open with auto-merge (on by default), and whether review is enforced (off by default). The methodology
+ships a neutral default brand.
 
 ## Open questions
 
