@@ -54,7 +54,7 @@ test('approvers: discipline experts, else the lead architect, after hand-off the
 test('a login that does not exist, and a story from an unresolved issue', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
-        c.roles.disciplines.privacy.push('gone-login', 'Jane Example')
+        c.roles.disciplines.privacy.push('gone-login', { name: 'Jane Example' })
     })
     const data = recorded()
     data.issues['3'] = { ...data.issues['3'], state: 'open', state_reason: null }
@@ -80,4 +80,15 @@ test('without a token the checks are skipped with a notice', () => {
     const r = fetchGitHubData(instance, { repo: 'example/library', env: { PATH: '/nonexistent' } })
     assert.equal(r.data, null)
     assert.match(r.notice, /GitHub checks skipped/)
+})
+
+test('an expert without GitHub approves through a review on their behalf', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.roles.disciplines.privacy = [{ name: 'Jane Example' }]
+    })
+    const data = recorded()
+    assert.ok(fps(run(dir, data)).includes('warning AIA-W005 ADR-3 Jane Example'))
+    data.pullRequest.approvals = ['Jane Example']
+    assert.ok(!run(dir, data).some((f) => f.code === 'AIA-W005'))
 })

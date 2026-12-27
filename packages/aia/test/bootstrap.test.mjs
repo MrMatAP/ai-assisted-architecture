@@ -13,7 +13,7 @@ const ANSWERS = {
     version: '0.1',
     methodology: '0.1.5',
     sha: SHA,
-    roles: { lead_architect: 'lead-login', disciplines: { security: ['sec-login', 'Jane Example'] } },
+    roles: { lead_architect: 'lead-login', disciplines: { security: ['sec-login', { name: 'Jane Example' }] } },
     runtime_defaults: { ops_team: 'Shop operations', ops_head: 'Head of operations', hotline: '+00 000 000' },
     build: { auto_merge: true },
     review: { enforce: false },

@@ -8,12 +8,15 @@ const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
 export const isLogin = (s) => typeof s === 'string' && LOGIN.test(s)
 const DAY = 24 * 60 * 60 * 1000
 
+/** Roster entries are logins, or { name } for experts without GitHub (ADR-11); this gives the login or the name. */
+export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
+
 /** Logins the instance names: the roster and the engineering owners. Roster entries that are names are skipped. */
 export function namedLogins(instance) {
     const out = new Map()
     const roles = instance.config?.roles ?? {}
     if (isLogin(roles.lead_architect)) out.set(roles.lead_architect, 'aia.json roles.lead_architect')
-    for (const [d, people] of Object.entries(roles.disciplines ?? {})) for (const p of people ?? []) if (isLogin(p) && !out.has(p)) out.set(p, `aia.json roles.disciplines.${d}`)
+    for (const [d, people] of Object.entries(roles.disciplines ?? {})) for (const p of rosterPeople(people)) if (isLogin(p) && !out.has(p)) out.set(p, `aia.json roles.disciplines.${d}`)
     for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (isLogin(s.data.owners?.engineering) && !out.has(s.data.owners.engineering)) out.set(s.data.owners.engineering, s.file)
     return out
 }
@@ -33,7 +36,7 @@ export function approversOf(instance, id) {
     if (spec?.data.handed_off && spec.data.owners?.engineering) return [spec.data.owners.engineering]
     const node = (instance.doc.nodes ?? []).find((n) => n['unique-id'] === id) ?? (instance.doc.flows ?? []).find((f) => f['unique-id'] === id)
     const disciplines = (node?.metadata?.labels ?? []).filter((l) => l.startsWith('discipline::')).map((l) => l.slice(12))
-    const experts = disciplines.flatMap((d) => roles.disciplines?.[d] ?? [])
+    const experts = disciplines.flatMap((d) => rosterPeople(roles.disciplines?.[d]))
     return experts.length ? [...new Set(experts)] : roles.lead_architect ? [roles.lead_architect] : []
 }
 
@@ -89,7 +92,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
         // Approvals (ADR-9): the approvers of every element the ADR names, plus the experts for the issue's discipline labels.
         if (!pr) continue
         const want = new Set(named.flatMap((id) => approversOf(instance, id)))
-        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::'))) for (const p of config?.roles?.disciplines?.[l.slice(12)] ?? []) want.add(p)
+        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::'))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
         for (const login of [...want].sort()) {
             if (approved.has(login) || login === a.data.claimed_by) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)

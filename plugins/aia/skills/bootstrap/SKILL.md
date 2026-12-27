@@ -34,7 +34,8 @@ Ask in numbered rounds, each question with its recommendation (the current value
 2. The **methodology release**: the latest release from step 1.3.
 3. The **lead architect**: the current user.
 4. The **disciplines** and their **experts**, such as security, privacy or compliance. Check each login against the
-   collaborators; an expert without GitHub is allowed as a plain name (they approve through a facilitator, ADR-9).
+   collaborators; an expert without GitHub is a roster entry `{ "name": "<name>" }` and takes part through a facilitator
+   (ADR-9, ADR-11).
 5. The **runtime-owner defaults**: Ops team, Ops head and hotline, used when a spec leaves them empty.
 6. `build.auto_merge` (on), `review.enforce` (off), `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
    needs an `ANTHROPIC_API_KEY` repository secret that the instance provides itself).

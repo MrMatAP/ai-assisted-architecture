@@ -52,8 +52,14 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
     let pullRequest = null
     if (pr) {
         const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
+        // An approving review that starts with "**On behalf of:** <name>" counts for that expert, never also for the
+        // facilitator who posted it (ADR-11).
         const latest = new Map()
-        for (const r of reviews) if (r.user && ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) latest.set(r.user.login, r.state)
+        for (const r of reviews) {
+            if (!r.user || !['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) continue
+            const behalf = /^\*\*On behalf of:\*\*\s*([^(,\n]+)/.exec(r.body ?? '')?.[1]?.trim()
+            latest.set(behalf ?? r.user.login, r.state)
+        }
         pullRequest = { number: Number(pr), approvals: [...latest].filter(([, s]) => s === 'APPROVED').map(([l]) => l).sort() }
     }
     return { data: { users, issues, labels, openIssuesByLabel, pullRequest, now: new Date().toISOString() }, notice: null }

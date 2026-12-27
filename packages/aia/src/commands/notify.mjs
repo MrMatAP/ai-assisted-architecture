@@ -4,7 +4,7 @@
 import { takeProject } from '../project.mjs'
 import { derivedLabels } from '../structure.mjs'
 import { loadInstance } from '../verify/checks.mjs'
-import { approversOf, isLogin } from '../verify/github-checks.mjs'
+import { approversOf, isLogin, rosterPeople } from '../verify/github-checks.mjs'
 
 export const MARKER = '<!-- aia-notify -->'
 export const usage = `aia notify --label <name> [--project <dir>] [--except <login,...>]
@@ -14,7 +14,7 @@ export const usage = `aia notify --label <name> [--project <dir>] [--except <log
 /** The people a label concerns. */
 export function concerned(instance, label) {
     const roles = instance.config?.roles ?? {}
-    if (label.startsWith('discipline::')) return roles.disciplines?.[label.slice(12)] ?? []
+    if (label.startsWith('discipline::')) return rosterPeople(roles.disciplines?.[label.slice(12)])
     if (!/^(component|flow|external|actor)::/.test(label)) return []
     const el = derivedLabels(instance.doc, instance.classification).find((l) => l.name === label)
     // A proposed label names no element yet; its approver is the lead architect.

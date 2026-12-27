@@ -19,7 +19,7 @@ test('a taxonomy label mentions the people it concerns, once', () => {
 test('experts without a login are listed by name', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
-        c.roles.disciplines.privacy.push('Jane Example')
+        c.roles.disciplines.privacy.push({ name: 'Jane Example' })
     })
     assert.match(notifyComment(loadInstance(dir, { validateWithCalm: false }), 'discipline::privacy'), /Without a GitHub login: Jane Example/)
 })
