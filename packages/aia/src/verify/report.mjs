@@ -18,6 +18,7 @@ export function markdown(result) {
             ? `**${summary.errors} error${summary.errors === 1 ? '' : 's'}** to resolve or defer before merging; ${summary.warnings} warning${summary.warnings === 1 ? '' : 's'}.`
             : `No errors; ${summary.warnings} warning${summary.warnings === 1 ? '' : 's'}.`
     )
+    for (const n of result.notices ?? []) out.push('', `> ${n}`)
     if (base) out.push('', `Compared with \`${base.ref}\` (merge base \`${base.mergeBase.slice(0, 7)}\`, ${base.changed} changed file${base.changed === 1 ? '' : 's'}).`)
     for (const sev of ['error', 'warning', 'advice']) {
         const list = findings.filter((f) => f.severity === sev)

@@ -1,0 +1,113 @@
+// The verify checks that need live GitHub data (ADR-6, ADR-9, ADR-10, ADR-12). The data is fetched once
+// (github-data.mjs) and passed in, so the checks stay deterministic and are tested with recorded data.
+import { derivedLabels } from '../structure.mjs'
+import { finding } from './codes.mjs'
+
+export const PROPOSED = 'Proposed, not yet in the model'
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
+export const isLogin = (s) => typeof s === 'string' && LOGIN.test(s)
+const DAY = 24 * 60 * 60 * 1000
+
+/** Logins the instance names: the roster and the engineering owners. Roster entries that are names are skipped. */
+export function namedLogins(instance) {
+    const out = new Map()
+    const roles = instance.config?.roles ?? {}
+    if (isLogin(roles.lead_architect)) out.set(roles.lead_architect, 'aia.json roles.lead_architect')
+    for (const [d, people] of Object.entries(roles.disciplines ?? {})) for (const p of people ?? []) if (isLogin(p) && !out.has(p)) out.set(p, `aia.json roles.disciplines.${d}`)
+    for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (isLogin(s.data.owners?.engineering) && !out.has(s.data.owners.engineering)) out.set(s.data.owners.engineering, s.file)
+    return out
+}
+
+/** Issue numbers the checks need: ADR issues and the issues user stories come from. */
+export function referencedIssues(instance) {
+    const n = new Set()
+    for (const a of instance.adrs) if (Number.isInteger(Number(a.data.issue))) n.add(Number(a.data.issue))
+    for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) for (const u of s.stories) for (const f of u.from) if (/^#\d+$/.test(f)) n.add(Number(f.slice(1)))
+    return [...n].sort((a, b) => a - b)
+}
+
+/** The approvers of an element (ADR-9): its engineering owner after hand-off, else its discipline experts, else the lead architect. */
+export function approversOf(instance, id) {
+    const roles = instance.config?.roles ?? {}
+    const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
+    if (spec?.data.handed_off && spec.data.owners?.engineering) return [spec.data.owners.engineering]
+    const node = (instance.doc.nodes ?? []).find((n) => n['unique-id'] === id) ?? (instance.doc.flows ?? []).find((f) => f['unique-id'] === id)
+    const disciplines = (node?.metadata?.labels ?? []).filter((l) => l.startsWith('discipline::')).map((l) => l.slice(12))
+    const experts = disciplines.flatMap((d) => roles.disciplines?.[d] ?? [])
+    return experts.length ? [...new Set(experts)] : roles.lead_architect ? [roles.lead_architect] : []
+}
+
+/**
+ * @param {object} instance from loadInstance
+ * @param {object} data from fetchGitHubData, or recorded: { users, issues, labels, openIssuesByLabel, pullRequest, now }
+ * @param {{changedAdrs?: object[], readiness?: string[]}} context
+ */
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] } = {}) {
+    const findings = []
+    const { config, doc, classification } = instance
+    const users = data.users ?? {}
+    const issues = data.issues ?? {}
+
+    // Logins exist (ADR-9).
+    for (const [login, source] of namedLogins(instance)) {
+        if (users[login] === false) findings.push(finding('AIA-E016', login, `'${login}' is not a GitHub login`, source.startsWith('aia.json') ? 'aia.json' : source))
+    }
+
+    // User stories come from resolved issues (ADR-6).
+    for (const kind of ['components', 'flows']) {
+        for (const [id, s] of instance.specs[kind]) {
+            for (const u of s.stories) {
+                for (const f of u.from.filter((x) => /^#\d+$/.test(x))) {
+                    const i = issues[f.slice(1)]
+                    if (!i) findings.push(finding('AIA-E009', [id, u.id, f], `${id}/${u.id} comes from ${f}, which does not exist`, s.file))
+                    else if (i.state !== 'closed' || i.state_reason === 'not_planned') findings.push(finding('AIA-E009', [id, u.id, f], `${id}/${u.id} comes from ${f}, which is not resolved`, s.file))
+                }
+            }
+        }
+    }
+
+    // Proposed labels (ADR-10).
+    const stale = config?.labels?.proposed_stale_days ?? 5
+    const now = Date.parse(data.now ?? new Date().toISOString())
+    for (const l of data.labels ?? []) {
+        if (l.description !== PROPOSED || !l.createdAt) continue
+        const days = Math.floor((now - Date.parse(l.createdAt)) / DAY)
+        if (days > stale) findings.push(finding('AIA-W007', l.name, `the proposed label '${l.name}' is ${days} days old; adopt it in a decision or retire it`))
+    }
+    const proposed = new Set((data.labels ?? []).filter((l) => l.description === PROPOSED).map((l) => l.name))
+    const labelOf = new Map(derivedLabels(doc, classification).map((l) => [l.id, l.name]))
+    const pr = data.pullRequest ?? null
+    const approved = new Set(pr?.approvals ?? [])
+    for (const a of changedAdrs) {
+        const issue = issues[String(a.data.issue)]
+        const named = ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => a.data[k] ?? [])
+        const matches = new Set(named.map((id) => labelOf.get(id)).filter(Boolean))
+        for (const l of (issue?.labels ?? []).filter((x) => proposed.has(x))) {
+            if (!matches.has(l)) findings.push(finding('AIA-W006', [a.data.id, l], `the proposed label '${l}' on #${a.data.issue} matches no element ${a.data.id} names; rename it to match or retire it`, a.file))
+        }
+
+        // Approvals (ADR-9): the approvers of every element the ADR names, plus the experts for the issue's discipline labels.
+        if (!pr) continue
+        const want = new Set(named.flatMap((id) => approversOf(instance, id)))
+        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::'))) for (const p of config?.roles?.disciplines?.[l.slice(12)] ?? []) want.add(p)
+        for (const login of [...want].sort()) {
+            if (approved.has(login) || login === a.data.claimed_by) continue
+            const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
+            findings.push(config?.review?.enforce ? { ...f, severity: 'error' } : f)
+        }
+    }
+
+    // Readiness criteria 3 and 6 (ADR-12).
+    for (const id of readiness) {
+        const label = labelOf.get(id)
+        for (const i of (label && data.openIssuesByLabel?.[label]) ?? []) {
+            if ((i.labels ?? []).includes('aia:after-handoff')) continue
+            findings.push(finding('AIA-E014', [id, 'criterion-3', `#${i.number}`], `#${i.number} is open and carries ${label}; settle it or have the lead architect label it aia:after-handoff`))
+        }
+        const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
+        const owner = spec?.data.owners?.engineering
+        if (owner && users[owner] === false) findings.push(finding('AIA-E014', [id, 'criterion-6', owner], `the engineering owner '${owner}' of '${id}' is not a GitHub login`, spec.file))
+    }
+    return findings
+}
+

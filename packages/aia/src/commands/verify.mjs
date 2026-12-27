@@ -1,13 +1,17 @@
 // aia verify [--project <dir>] [--base <ref>] [--branch <name>] [--readiness <id,...>] [--out <dir>] [--format text|json|markdown] [--no-validate]
-import { mkdirSync, writeFileSync } from 'node:fs'
+//            [--github [--repo owner/name] [--pr <n>] | --github-data <file>]
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { paths, takeProject } from '../project.mjs'
 import { verify } from '../verify/engine.mjs'
+import { loadInstance } from '../verify/checks.mjs'
+import { fetchGitHubData } from '../verify/github-data.mjs'
 import { markdown } from '../verify/report.mjs'
 import { toolingVersion } from '../cli.mjs'
 
 export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <name>] [--readiness <id,...>]
            [--out <dir>] [--format text|json|markdown] [--no-validate]
+           [--github [--repo owner/name] [--pr <n>] | --github-data <file>]
 
   Check the instance for consistency (ADR-7). Writes verify.json and verify.md
   to build/ (or --out) and exits 1 when there are errors.
@@ -18,6 +22,11 @@ export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <nam
   --readiness <ids>    also check hand-off readiness for these elements (ADR-12)
   --format <f>         what to print: text (default), json or markdown
   --no-validate        skip the CALM CLI
+  --github             also run the checks that need GitHub data (logins, approvals, proposed labels, story
+                       issues, readiness criteria 3 and 6); skipped with a notice without a token
+  --repo <owner/name>  the repository (default: GITHUB_REPOSITORY)
+  --pr <n>             the pull request whose approvals count
+  --github-data <file> use recorded GitHub data instead of fetching it
 
   The deterministic checks only. AI advice is added by /aia:verify, or in CI
   when verify.ai_advice_in_ci is on.`
@@ -31,6 +40,10 @@ export async function run(args) {
     const opts = { readiness: [], validateWithCalm: true }
     let out = paths(project).build
     let format = 'text'
+    let github = false
+    let githubData = null
+    let repo = process.env.GITHUB_REPOSITORY ?? null
+    let pr = null
     for (let i = 0; i < rest.length; i++) {
         const a = rest[i]
         if (a === '--base') opts.base = rest[++i]
@@ -39,12 +52,19 @@ export async function run(args) {
         else if (a === '--out') out = rest[++i]
         else if (a === '--format') format = rest[++i]
         else if (a === '--no-validate') opts.validateWithCalm = false
+        else if (a === '--github') github = true
+        else if (a === '--github-data') githubData = rest[++i]
+        else if (a === '--repo') repo = rest[++i]
+        else if (a === '--pr') pr = rest[++i]
         else {
             console.error(`aia verify: unknown option '${a}'\n\n${usage}`)
             return 2
         }
     }
+    if (githubData) opts.github = { data: JSON.parse(readFileSync(githubData, 'utf8')) }
+    else if (github) opts.github = fetchGitHubData(loadInstance(project, { validateWithCalm: false }), { repo, pr, readiness: opts.readiness })
     const result = { tooling: toolingVersion(), ...verify(project, opts) }
+    for (const n of result.notices ?? []) console.error(`notice: ${n}`)
     mkdirSync(out, { recursive: true })
     writeFileSync(join(out, 'verify.json'), JSON.stringify(result, null, 2) + '\n')
     const md = markdown(result)

@@ -15,10 +15,14 @@ export const CODES = {
     'AIA-E013': { severity: 'error', deferrable: true, adr: 'ADR-13', title: 'A view naming an element that does not exist' },
     'AIA-E014': { severity: 'error', deferrable: false, adr: 'ADR-12', title: 'A hand-off readiness criterion that does not hold' },
     'AIA-E015': { severity: 'error', deferrable: false, adr: 'ADR-23', title: 'aia.json is missing or malformed' },
+    'AIA-E016': { severity: 'error', deferrable: true, adr: 'ADR-9', title: 'A login in aia.json or a spec source that does not exist on GitHub' },
     'AIA-W001': { severity: 'warning', deferrable: true, adr: 'ADR-6', title: 'A flow requirement that no component requirement satisfies' },
     'AIA-W002': { severity: 'warning', deferrable: false, adr: 'ADR-7', title: 'A deferral whose finding no longer occurs' },
     'AIA-W003': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A view that selects nothing' },
-    'AIA-W004': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A missing or empty Arc42 narrative' }
+    'AIA-W004': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A missing or empty Arc42 narrative' },
+    'AIA-W005': { severity: 'warning', deferrable: true, adr: 'ADR-9', title: 'An approval missing from the approvers of a decision (an error with review.enforce)' },
+    'AIA-W006': { severity: 'warning', deferrable: false, adr: 'ADR-10', title: "A proposed label on a decision's issue that no element named in its ADR matches" },
+    'AIA-W007': { severity: 'warning', deferrable: false, adr: 'ADR-10', title: 'A proposed label older than labels.proposed_stale_days' }
 }
 
 /** Make a finding. ids are the element ids or other identifiers the finding concerns; they form its fingerprint. */

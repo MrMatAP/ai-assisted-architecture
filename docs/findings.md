@@ -21,10 +21,14 @@ lists deferred findings by fingerprint.
 | `AIA-E013` | error | yes | ADR-13 | A view naming an element that does not exist |
 | `AIA-E014` | error | no | ADR-12 | A hand-off readiness criterion that does not hold |
 | `AIA-E015` | error | no | ADR-23 | aia.json is missing or malformed |
+| `AIA-E016` | error | yes | ADR-9 | A login in aia.json or a spec source that does not exist on GitHub |
 | `AIA-W001` | warning | yes | ADR-6 | A flow requirement that no component requirement satisfies |
 | `AIA-W002` | warning | no | ADR-7 | A deferral whose finding no longer occurs |
 | `AIA-W003` | warning | no | ADR-13 | A view that selects nothing |
 | `AIA-W004` | warning | no | ADR-13 | A missing or empty Arc42 narrative |
+| `AIA-W005` | warning | yes | ADR-9 | An approval missing from the approvers of a decision (an error with review.enforce) |
+| `AIA-W006` | warning | no | ADR-10 | A proposed label on a decision's issue that no element named in its ADR matches |
+| `AIA-W007` | warning | no | ADR-10 | A proposed label older than labels.proposed_stale_days |
 
 Checks that need live GitHub data (logins on the roster, approvals, proposed labels, the issues user stories come
 from, open issues in the hand-off readiness check) are added with the pull request workflow.

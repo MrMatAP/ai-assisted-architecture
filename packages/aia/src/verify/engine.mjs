@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
+import { checkGitHub } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -29,7 +30,7 @@ function atRef(root, ref, opts) {
  * @param {string} root
  * @param {{base?: string, branch?: string, readiness?: string[], validateWithCalm?: boolean}} options
  */
-export function verify(root, { base, branch, readiness = [], validateWithCalm = true } = {}) {
+export function verify(root, { base, branch, readiness = [], validateWithCalm = true, github = null } = {}) {
     const instance = loadInstance(root, { validateWithCalm })
     let findings = staticFindings(instance)
     const repo = isRepo(root) && realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim()) === realpathSync(root)
@@ -46,6 +47,12 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         baseInfo = { ref: base, mergeBase, branch: b, changed: files.size }
     }
     if (readiness.length) findings.push(...checkReadiness(instance, readiness))
+    const notices = []
+    if (github?.data) {
+        const changed = baseInfo ? changedFiles(root, base).files : new Set()
+        const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
+        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness }))
+    } else if (github?.notice) notices.push(github.notice)
 
     // Deferrals turn deferrable errors into warnings; an entry nothing matches is itself reported.
     const deferred = new Map((instance.deferrals ?? []).map((d) => [String(d.finding ?? '').trim(), d]))
@@ -63,7 +70,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
-    return { base: baseInfo, readiness, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+    return { base: baseInfo, readiness, notices, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
 }
 
 const order = (f) => ({ error: 0, warning: 1, advice: 2 })[f.severity] ?? 3
