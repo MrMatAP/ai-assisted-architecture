@@ -4,6 +4,10 @@ This repository documents a reusable **methodology for designing the architectur
 collaboratively**, with AI help. The methodology is public, its "instantiation" for a specifc system is expected to be
 private.
 
+> **Status:** the methodology is specified, but not yet built. The `aia` plugin, its tooling and the reusable
+> workflows described below do not exist yet, so the installation steps in [Getting started](#getting-started) do not
+> work yet.
+
 ## Goals and Artefacts
 
 ### Final Artefacts
