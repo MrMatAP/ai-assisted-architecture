@@ -1,5 +1,14 @@
 // The little git the tooling needs. Every call runs in the instance's own repository.
 import { spawnSync } from 'node:child_process'
+import { realpathSync } from 'node:fs'
+
+function sameDir(a, b) {
+    try {
+        return realpathSync(a) === realpathSync(b)
+    } catch {
+        return false
+    }
+}
 
 export function git(root, args, { allowFail = false } = {}) {
     const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -9,9 +18,12 @@ export function git(root, args, { allowFail = false } = {}) {
 
 export const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree'], { allowFail: true })?.trim() === 'true'
 
-/** The current branch: GITHUB_HEAD_REF in a pull request build, else the checked-out branch. */
+/**
+ * The current branch: in a pull request build of this very checkout, GITHUB_HEAD_REF (the checkout is a merge
+ * commit there); otherwise the checked-out branch.
+ */
 export function currentBranch(root, env = process.env) {
-    if (env.GITHUB_HEAD_REF) return env.GITHUB_HEAD_REF
+    if (env.GITHUB_HEAD_REF && env.GITHUB_WORKSPACE && sameDir(env.GITHUB_WORKSPACE, root)) return env.GITHUB_HEAD_REF
     return git(root, ['rev-parse', '--abbrev-ref', 'HEAD'], { allowFail: true })?.trim() ?? null
 }
 
