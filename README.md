@@ -34,21 +34,31 @@ There are a number of intermediate artefacts leading towards the final artefacts
 * Wayfinder and Grilling issues, grouped by maps and labels by both humans and agents. In addition to the usual
   wayfinder and grilling labels, the issues have component and flow labels. It is expected that the component and flow
   labels are the result of the grilling, they are not required to be present on an issue from its creation. An issue
-  requires to have an assignment to either a component or flow when it is closed.
+  closed by a decision is labelled with every component and flow its ADR names; issues closed without one need no
+  such label.
 * ADRs are the result of issue grilling, these are committed into the repository.
 
 ### Meaning of Labels
 
-**Flow Labels** take the form of `flow::<name>`. They are assigned to all issues that have some relation to the flow
-the label is for. It is expected that issues may have more than one flow label.
+The model is the master of which components and flows exist, and labels follow it:
 
-**Component Labels** take the form of `component::<name>`. They are assigned to all issues that have some relation to
-the component the label is for. Just like for flow labels, issues may have more than one component label. However, it
-is generally expected that engineering spec issues deal with a single component.
+| Label                 | Groups issues about                                                         |
+|-----------------------|-----------------------------------------------------------------------------|
+| `component::<name>`   | a component: a CALM `system` node and every node it is `composed-of`        |
+| `flow::<name>`        | a CALM flow and the elements its transitions touch                          |
+| `external::<name>`    | an external system                                                          |
+| `actor::<name>`       | an actor                                                                    |
+| `discipline::<name>`  | a discipline on the instance's roster, such as compliance                   |
 
-Intermediate and Final artefacts should reference the flows and components they are related to. If the artefact is 
-written in Markdown then the applicable flows should be rendered as front-matter beyond the description in the main body 
-targeting human readers. If the artefact supports metdata such as CALM then the flow labels are encoded as such.
+An issue may carry several labels of each kind; an engineering spec issue normally concerns a single component. A
+label is named after the slug of its element's name, and its description holds the element's unique id, so a label
+follows its element through renames. Only discipline labels are stored on model elements, in `metadata.labels`;
+`aia-build` derives and syncs all others from the model after every merge.
+
+During Discovery any participant may create a *proposed* label for a component or flow that is not yet in the model,
+so that issues can be grouped by it from the start. The build adopts it once a decision introduces the element. A label
+whose element is removed is retired, never deleted. What remains to be worked out for a flow is an issue filter on its
+label, or a GitHub Project grouped by labels. See [ADR-10](docs/adr/0010-labels-follow-the-model.md).
 
 ## Collaboration & Workflow
 

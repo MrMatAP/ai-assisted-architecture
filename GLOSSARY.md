@@ -37,7 +37,23 @@ _Avoid_: architecture file, CALM document
 
 **Model element**:
 A node, relationship, flow or interface of the model, identified by its unique id.
-_Avoid_: component (which is a label scope), CALM object
+_Avoid_: CALM object
+
+**Component**:
+A part of the system with its own boundary, made up of one or more internal model elements.
+_Avoid_: module, subsystem
+
+**Flow**:
+A sequence of interactions between model elements that achieves something for the business.
+_Avoid_: process, use case, journey
+
+**Proposed label**:
+A component or flow label created during Discovery, before the element it names is in the model.
+_Avoid_: draft label, placeholder label
+
+**Retired label**:
+A label whose element has been removed or whose idea was dropped, kept for the issues that carry it.
+_Avoid_: deleted label, archived label
 
 **Fragment**:
 A source holding one model element, named after its unique id.
