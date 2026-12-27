@@ -11,7 +11,8 @@ private.
 Ultimately the results of what is being worked out with this methodology are:
 
 * Architectural Documentation, written for humans in the form of [Arc42](https://arc42.org/documentation/). Part of
-  this documentation includes at least two diagrams in the form of info-graphics. The first diagram is a high-level
+  this documentation includes at least two diagrams in the form of branded info-graphics fit to present to
+  decision-makers. The first diagram is a high-level
   view of the system how it interacts with other systems. The second diagram is a detailed, zoomed-in view of the
   internal systems architecture.
 
@@ -54,7 +55,9 @@ targeting human readers. If the artefact supports metdata such as CALM then the 
 Several participants work together on the architecture of a large-scale system. Each brings their own expertise
 (architecture, engineering, compliance, etc.) at varying levels of experience. All participants work in a single git
 repository that holds the current state of the architecture, and in the issues of that repository. Its `main` branch
-always holds a consistent architecture.
+always holds a consistent architecture. Access to the repository is limited to the identified participants;
+participants who only comment on issues are authorized separately. An instance may give several roles, or all of
+them, to one person, for example in a proof of concept.
 
 ### Ways to contribute
 
@@ -76,19 +79,21 @@ outputs.
 
 **Sources** are edited by participants, through pull requests:
 
-* **ADRs** record *why* a decision was made.
+* **ADRs** record *why* a decision was made. They are terse narratives written for agents to consume, drafted by AI
+  from the resolution of a grilling issue and reviewed by humans.
 * **CALM fragments** record *what* the architecture is: its nodes, relationships and flows.
-* **Narrative documentation** covers the Arc42 sections that cannot be derived from the model, such as the context,
-  quality goals and risks.
+* **Narrative documentation** is written for human readers. It covers the Arc42 sections that cannot be derived
+  from the model, such as the context, quality goals and risks, and the explanatory prose around the generated
+  sections. AI drafts it from the ADRs and the model, in the same pull request as the decision it explains.
 * **Engineering spec sources** hold one spec per component.
-* **Curated diagrams** are the two headline info-graphics, which are drafted with AI and reviewed like any other
-  source.
+* **Branding** defines the colours, fonts, logos and icons applied to every generated graphic.
 
 **Outputs** are written only by `aia-build`:
 
 * the generated Arc42 sections, such as the building blocks, runtime and deployment views and the index of ADRs
 * the assembled CALM architecture
-* generated diagrams, including the excerpt of the architecture diagram for each engineering spec
+* generated diagrams, laid out with [ELK](https://github.com/kieler/elkjs) and rendered with the branding, including
+  the excerpt of the architecture diagram for each engineering spec. They are meant to be shown to decision-makers.
 * the rendered engineering specs
 
 ### Phases
@@ -104,7 +109,8 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
    resolution into an ADR, together with the changes to CALM fragments, narrative documentation and engineering spec
    sources that it implies. Review by the owners of the affected components and flows is the sign-off. Merging the
    pull request closes the issue.
-3. **Publication** follows every merge to `main`. `aia-build` regenerates the outputs. Before that, any participant
+3. **Publication** follows every merge to `main`. `aia-build` regenerates the outputs and proposes them in a pull
+   request of its own. Before that, any participant
    can preview the complete documentation with their own contribution included: locally with `aia-preview`, or,
    for participants who contribute only through issues, as a preview that CI renders for every pull request.
 4. **Hand-off** happens once per component, when its architecture is stable enough to implement. The component's
@@ -121,7 +127,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 | `aia-verify`  | any branch      | Checks the architecture for consistency and reports discrepancies. Each discrepancy must be resolved, or raised as a follow-up issue, before the change is merged.   |
 | `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
 | `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
-| `aia-build`   | `main`, in CI   | Regenerates the outputs after every merge and commits them to `main`.                                                                                                |
+| `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
 | `aia-handoff` | `main`          | Publishes the rendered engineering spec of a component as an `eng-spec` issue, or updates the issue from its source.                                                 |
 
 ### An issue's way through the workflow
@@ -137,7 +143,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
    the participant runs `aia-merge` again to update the pull request with their changes.
 5. Merging the pull request closes the issue and deletes the branch. The participant's next `aia-start` cleans up
    their local copy of it.
-6. CI runs `aia-build` and commits the regenerated outputs to `main` (Publication).
+6. CI runs `aia-build`, which raises a pull request with the regenerated outputs (Publication).
 
 ### Avoiding merge conflicts
 
@@ -147,7 +153,8 @@ contributions never touch the same lines.
 
 1. **Participants edit sources; only `aia-build` writes outputs.** On issue branches, participants change only the
    sources. `aia-preview` builds into a directory ignored by git. After each merge, CI regenerates the outputs and
-   commits them to `main`. The outputs stay committed and browsable, but they have one writer and cannot conflict. A
+   proposes them to `main` in a pull request of its own. The outputs stay committed and browsable, but they have one
+   writer and cannot conflict. A
    CI check rejects any pull request that edits them by hand.
 2. **One small file per thing.** Each ADR is its own file, and the CALM model is kept as one fragment per node,
    relationship or flow rather than a single large document. Tooling assembles the fragments into the full CALM
@@ -162,7 +169,8 @@ contributions never touch the same lines.
 6. **Branches are verified up to date before merging.** Branch protection requires a pull request to contain the
    latest `main`, and `aia-verify` runs in CI as a required check. This catches what git cannot: two changes that are
    each consistent on their own but contradict each other once combined. It also means consistency does not rely on
-   participants remembering to run the skills.
+   participants remembering to run the skills. Where the repository's GitHub plan does not offer branch protection,
+   these rules hold by convention and `aia-verify` runs as an advisory check.
 7. **Branches are short-lived.** One branch per issue, merged and ended, keeps the distance from `main` small, which
    keeps both textual conflicts and discrepancies small.
 
