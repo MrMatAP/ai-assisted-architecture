@@ -12,7 +12,8 @@ A repository that designs one system's architecture with this methodology.
 _Avoid_: project, installation, sample (except for the proof of concept)
 
 **Instance config**:
-The `aia.json` file at an instance's root, pinning the methodology version and pointing at the instance's branding.
+The `aia.json` file at an instance's root, holding the architecture version's major.minor, the pinned methodology
+version and the instance's settings.
 _Avoid_: settings, manifest
 
 ### Sources and outputs
@@ -53,6 +54,14 @@ _Avoid_: initial import, bootstrap ADR
 **ADR id**:
 The identifier of an ADR, taken from the issue it resolves, such as `ADR-42` or `ADR-42.2`.
 _Avoid_: ADR number (when meaning a sequence)
+
+**Architecture version**:
+The `major.minor.micro` version of an instance's architecture, tagged on `main` by the build.
+_Avoid_: release, methodology version
+
+**Baseline issue**:
+The issue through which an existing system's architecture is brought into an instance.
+_Avoid_: import ticket, migration issue
 
 **Discrepancy**:
 A disagreement between sources that `aia-verify` reports, such as an ADR naming a model element that does not exist.

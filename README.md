@@ -158,6 +158,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 | `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
 | `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
 | `aia-handoff` | `main`          | Publishes the rendered engineering spec of a component as an `eng-spec` issue, or updates the issue from its source.                                                 |
+| `aia-bootstrap` | any branch    | Sets up an instance, or changes its configuration, through a guided interview: writes `aia.json`, the folders, the workflow stubs and the labels, and offers a baseline issue for an existing system. |
 
 ### An issue's way through the workflow
 
@@ -219,10 +220,18 @@ files. The methodology repository provides everything else, released together un
   instance calls from short workflow files.
 * **The plugin** holding the `aia-*` skills, which run the tooling at the pinned version.
 
-The instance config, `aia.json` at the instance's root, pins the methodology version and holds the path to the
+The instance config, `aia.json` at the instance's root, holds the architecture version's major.minor as `version`,
+pins the methodology release as `methodology`, and holds the path to the
 branding, the lead architect and the discipline roster, defaults for runtime owners, whether the build's pull
 requests open with auto-merge (on by default), and whether review is enforced (off by default). The methodology
 ships a neutral default brand.
+
+### Versioning
+
+An instance's architecture is versioned `major.minor.micro`, and git tags `vX.Y.Z` on `main` are the source of truth.
+The lead architect sets major.minor in `aia.json` in a pull request of its own; `aia-build` bumps micro on every run,
+tags `main` once its pull request merges, and writes the version into the outputs. See
+[ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md).
 
 ## Open questions
 

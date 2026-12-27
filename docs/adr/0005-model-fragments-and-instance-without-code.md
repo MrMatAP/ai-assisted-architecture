@@ -35,5 +35,6 @@ from the methodology repository, so an instance holds only sources, outputs, a c
   modelled later.
 - Labels are encoded as `metadata.labels` on nodes, relationships and flows.
 - The methodology repository provides a tooling package (assembler and renderer, with a pinned CALM CLI), reusable
-  GitHub workflows, and the plugin, all released under one `vX.Y.Z` tag. An instance pins that version in `aia.json`
-  at its root, together with the path to its branding in `docs/brand/`. The methodology ships a neutral default brand.
+  GitHub workflows, and the plugin, all released under one `vX.Y.Z` tag. An instance pins that version as
+  `methodology` in `aia.json` at its root, together with the path to its branding in `docs/brand/`. The methodology
+  ships a neutral default brand.

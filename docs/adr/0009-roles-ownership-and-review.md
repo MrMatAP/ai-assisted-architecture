@@ -62,7 +62,8 @@ and requests their reviews; it blocks only when the instance enables enforcement
 
   ```json
   {
-    "version": "1.4.0",
+    "version": "2.1",
+    "methodology": "1.4.0",
     "brand": "docs/brand",
     "roles": { "lead_architect": "alice", "disciplines": { "compliance": ["bob"] } },
     "runtime_defaults": { "ops_team": "Operations", "ops_head": "Jane Example", "hotline": "+00 000 000 000" },
