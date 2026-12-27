@@ -17,7 +17,8 @@ export const commands = {
     render: (args) => import('./commands/render.mjs').then((m) => m.run(args)),
     sync: (args) => import('./commands/sync.mjs').then((m) => m.run(args)),
     'leak-check': (args) => import('./commands/leak-check.mjs').then((m) => m.run(args)),
-    notify: (args) => import('./commands/notify.mjs').then((m) => m.run(args))
+    notify: (args) => import('./commands/notify.mjs').then((m) => m.run(args)),
+    bootstrap: (args) => import('./commands/bootstrap.mjs').then((m) => m.run(args))
 }
 
 const USAGE = `Usage: aia <command> [options]

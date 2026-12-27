@@ -1,0 +1,82 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { apply, currentAnswers, foreignWorkflows, plan, upgrade } from '../src/bootstrap.mjs'
+import { verify } from '../src/verify/engine.mjs'
+
+const SHA = '1'.repeat(40)
+const ANSWERS = {
+    name: 'Bookshop',
+    description: 'Invented example: an online bookshop.',
+    version: '0.1',
+    methodology: '0.1.5',
+    sha: SHA,
+    roles: { lead_architect: 'lead-login', disciplines: { security: ['sec-login', 'Jane Example'] } },
+    runtime_defaults: { ops_team: 'Shop operations', ops_head: 'Head of operations', hotline: '+00 000 000' },
+    build: { auto_merge: true },
+    review: { enforce: false },
+    labels: { proposed_stale_days: 5 },
+    verify: { ai_advice_in_ci: false },
+    feedback: { repository: 'MrMatAP/ai-assisted-architecture' }
+}
+
+function emptyRepo(t) {
+    const dir = mkdtempSync(join(tmpdir(), 'aia-bootstrap-'))
+    t.after(() => rmSync(dir, { recursive: true, force: true }))
+    return dir
+}
+const read = (dir, p) => readFileSync(join(dir, p), 'utf8')
+
+test('an empty repository becomes an instance that verifies without errors', (t) => {
+    const dir = emptyRepo(t)
+    const written = apply(dir, plan(dir, ANSWERS))
+    for (const p of ['aia.json', 'docs/model/architecture.json', 'docs/arc42/01-introduction-and-goals.md', '.github/workflows/aia-pr.yml', '.claude/settings.json', '.github/ISSUE_TEMPLATE/aia-question.yml', 'AGENTS.md', 'docs/agents/domain.md', '.gitignore', 'GLOSSARY.md'])
+        assert.ok(written.includes(p), p)
+    const config = JSON.parse(read(dir, 'aia.json'))
+    assert.equal(config.methodology, '0.1.5')
+    assert.equal(config.version, '0.1')
+    assert.match(read(dir, '.github/workflows/aia-main.yml'), new RegExp(`aia-main.yml@${SHA} # v0.1.5`))
+    assert.match(read(dir, '.github/workflows/aia-main.yml'), /^# managed by aia-bootstrap/)
+    assert.equal(JSON.parse(read(dir, '.claude/settings.json')).extraKnownMarketplaces.aia.source.ref, 'v0.1.5')
+    assert.match(read(dir, '.github/ISSUE_TEMPLATE/aia-question.yml'), /- "security"/)
+    const r = verify(dir, { validateWithCalm: false })
+    assert.equal(r.summary.errors, 0, JSON.stringify(r.findings.filter((f) => f.severity === 'error')))
+})
+
+test('run again, it offers the current values and changes only its own files', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    writeFileSync(join(dir, 'docs/arc42/01-introduction-and-goals.md'), 'Our goals.\n')
+    writeFileSync(join(dir, 'AGENTS.md'), read(dir, 'AGENTS.md') + '\n## Our own section\n')
+    const current = currentAnswers(dir)
+    assert.equal(current.exists, true)
+    assert.equal(current.name, 'Bookshop')
+    assert.equal(current.sha, SHA)
+    assert.deepEqual(current.roles, ANSWERS.roles)
+    assert.deepEqual(apply(dir, plan(dir, { ...ANSWERS, ...current })), [])
+    assert.equal(read(dir, 'docs/arc42/01-introduction-and-goals.md'), 'Our goals.\n')
+    assert.match(read(dir, 'AGENTS.md'), /## Our own section/)
+    const changed = apply(dir, plan(dir, { ...ANSWERS, review: { enforce: true } }))
+    assert.deepEqual(changed, ['aia.json'])
+})
+
+test('bootstrap stops at a workflow it does not manage', (t) => {
+    const dir = emptyRepo(t)
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true })
+    writeFileSync(join(dir, '.github/workflows/ci.yml'), 'name: ci\n')
+    assert.deepEqual(foreignWorkflows(dir), ['ci.yml'])
+})
+
+test('an upgrade moves the three pins together and never downgrades', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    const sha = '2'.repeat(40)
+    const written = upgrade(dir, { version: '0.2.9', sha })
+    assert.deepEqual(written.sort(), ['.claude/settings.json', '.github/workflows/aia-main.yml', '.github/workflows/aia-notify.yml', '.github/workflows/aia-pr.yml', 'aia.json'])
+    assert.equal(JSON.parse(read(dir, 'aia.json')).methodology, '0.2.9')
+    for (const w of ['aia-pr', 'aia-main', 'aia-notify']) assert.match(read(dir, `.github/workflows/${w}.yml`), new RegExp(`@${sha} # v0.2.9`))
+    assert.equal(JSON.parse(read(dir, '.claude/settings.json')).extraKnownMarketplaces.aia.source.ref, 'v0.2.9')
+    assert.throws(() => upgrade(dir, { version: '0.2.1', sha }), /older than the pinned/)
+})

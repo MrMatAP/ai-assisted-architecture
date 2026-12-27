@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
-const TEMPLATES = new URL('../plugins/aia/templates/workflows/', import.meta.url)
+const TEMPLATES = new URL('../packages/aia/templates/workflows/', import.meta.url)
 
 test('every instance stub is managed, pinned by a placeholder, and calls a reusable workflow that exists', () => {
     const stubs = readdirSync(TEMPLATES).filter((f) => f.endsWith('.yml')).sort()
