@@ -1,0 +1,21 @@
+---
+name: verify
+description: Check an AI-Assisted Architecture instance for consistency. Runs aia verify on the branch against the latest main, adds AI advice, and offers to fix each introduced error or to draft a deferral. Use for "verify", "check the architecture", "what is wrong", or before raising a pull request.
+---
+
+# /aia:verify
+
+Specified in `docs/skills/verify.md` of the methodology (ADR-7). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md` first. `aia` means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+
+1. `aia launcher` prints the plugin, pinned and tooling versions; warn when they disagree.
+2. `git fetch origin`, then `aia verify --base origin/main --out build` (add `--readiness auto` on an
+   `aia/handoff-*` branch, and `--github` when `gh auth status` succeeds). It writes `build/verify.json` and
+   `build/verify.md`, and never refuses to run.
+3. Report errors, warnings and advice. Mark each error as introduced or already on `main` (`onBase`), and as
+   deferrable or not. Each code is explained in the methodology's `docs/findings.md`.
+4. **AI advice**, unless the participant passed `--no-ai`: compare the change (`git diff origin/main...HEAD`) with
+   the sources. Check the ADR content against the model, the Arc42 narratives against the model, and each requirement
+   against the ADR it comes from. Report up to ten points as **AIA-A001** advice, naming the file. Advice never blocks.
+5. For each introduced error, offer to fix it, or for a deferrable one to draft an entry in `docs/deferrals.yml`:
+   `- finding: <fingerprint>`, `issue: <follow-up issue>`, `reason: …`. Offer to open the follow-up issue. Change
+   a file only when the participant accepts.

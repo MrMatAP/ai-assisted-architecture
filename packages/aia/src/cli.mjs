@@ -21,7 +21,9 @@ export const commands = {
     bootstrap: (args) => import('./commands/bootstrap.mjs').then((m) => m.run(args)),
     resolution: (args) => import('./commands/resolution.mjs').then((m) => m.run(args)),
     'adr-draft': (args) => import('./commands/adr-draft.mjs').then((m) => m.run(args)),
-    'pr-body': (args) => import('./commands/pr-body.mjs').then((m) => m.run(args))
+    'pr-body': (args) => import('./commands/pr-body.mjs').then((m) => m.run(args)),
+    handoff: (args) => import('./commands/handoff.mjs').then((m) => m.run(args)),
+    'version-bump': (args) => import('./commands/version-bump.mjs').then((m) => m.run(args))
 }
 
 const USAGE = `Usage: aia <command> [options]

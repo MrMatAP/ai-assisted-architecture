@@ -23,3 +23,15 @@ test('the build never cancels a run in progress', () => {
         assert.match(readFileSync(f, 'utf8'), /cancel-in-progress: false/)
     }
 })
+
+test('every skill the methodology specifies is in the plugin, and nothing else', () => {
+    const specified = readdirSync(new URL('../docs/skills/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort()
+    const skills = new URL('../plugins/aia/skills/', import.meta.url)
+    const present = readdirSync(skills, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
+    assert.deepEqual(present, specified)
+    for (const s of present) {
+        const text = readFileSync(new URL(`${s}/SKILL.md`, skills), 'utf8')
+        assert.match(text, new RegExp(`^---\\nname: ${s}\\ndescription: .+\\n---\\n`), s)
+        assert.match(text, /RULES\.md/, `${s} reads the shared rules`)
+    }
+})
