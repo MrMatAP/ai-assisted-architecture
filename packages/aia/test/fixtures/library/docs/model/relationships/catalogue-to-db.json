@@ -1,0 +1,15 @@
+{
+  "unique-id": "catalogue-to-db",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "catalogue-api"
+      },
+      "destination": {
+        "node": "catalogue-db"
+      }
+    }
+  },
+  "description": "Reads titles",
+  "protocol": "JDBC"
+}

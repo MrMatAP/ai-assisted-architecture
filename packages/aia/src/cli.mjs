@@ -10,12 +10,18 @@ export function toolingVersion() {
  * Subcommands, filled in by later slices. Each takes the remaining arguments and returns an exit code.
  * @type {Record<string, (args: string[]) => Promise<number> | number>}
  */
-export const commands = {}
+export const commands = {
+    assemble: (args) => import('./commands/assemble.mjs').then((m) => m.run(args))
+}
 
 const USAGE = `Usage: aia <command> [options]
 
 Commands:
-${Object.keys(commands).length ? Object.keys(commands).map((c) => `  ${c}`).join('\n') : '  (none yet)'}
+${Object.keys(commands)
+    .map((c) => `  ${c}`)
+    .join('\n')}
+
+Run 'aia <command> --help' for a command's options.
 
 Options:
   --version   print the tooling version

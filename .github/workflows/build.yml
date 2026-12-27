@@ -52,6 +52,8 @@ jobs:
         cache: npm
     - name: Install
       run: npm ci
+    - name: Check that the published shrinkwrap is current
+      run: npm run shrinkwrap && git diff --exit-code packages/aia/npm-shrinkwrap.json
     - name: Stamp the version
       run: npm run stamp -- ${{ needs.prep.outputs.version }} && npm run check-versions -- ${{ needs.prep.outputs.version }}
     - name: Test

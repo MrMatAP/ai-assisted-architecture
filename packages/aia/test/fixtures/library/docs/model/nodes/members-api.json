@@ -1,0 +1,11 @@
+{
+  "unique-id": "members-api",
+  "node-type": "service",
+  "name": "Members API",
+  "description": "Member profiles",
+  "metadata": {
+    "labels": [
+      "discipline::privacy"
+    ]
+  }
+}

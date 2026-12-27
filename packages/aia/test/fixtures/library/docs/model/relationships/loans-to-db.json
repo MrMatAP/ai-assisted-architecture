@@ -1,0 +1,15 @@
+{
+  "unique-id": "loans-to-db",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "loans"
+      },
+      "destination": {
+        "node": "loans-db"
+      }
+    }
+  },
+  "description": "Stores loans",
+  "protocol": "JDBC"
+}

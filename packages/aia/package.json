@@ -21,5 +21,8 @@
   },
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "@finos/calm-cli": "1.78.0"
   }
 }

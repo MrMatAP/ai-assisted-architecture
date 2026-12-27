@@ -1,0 +1,6 @@
+{
+  "unique-id": "catalogue",
+  "node-type": "system",
+  "name": "Catalogue",
+  "description": "Component: the books"
+}

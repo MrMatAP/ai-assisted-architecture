@@ -1,0 +1,6 @@
+{
+  "unique-id": "catalogue-api",
+  "node-type": "service",
+  "name": "Catalogue API",
+  "description": "Knows the books"
+}

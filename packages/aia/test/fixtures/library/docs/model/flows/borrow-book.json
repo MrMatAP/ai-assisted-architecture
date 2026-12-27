@@ -1,0 +1,42 @@
+{
+  "unique-id": "borrow-book",
+  "name": "Borrow a book",
+  "description": "A patron borrows an available book",
+  "transitions": [
+    {
+      "description": "Choose a book",
+      "relationship-unique-id": "patron-uses-portal",
+      "sequence-number": 1
+    },
+    {
+      "description": "Check availability",
+      "relationship-unique-id": "portal-to-catalogue",
+      "sequence-number": 2
+    },
+    {
+      "description": "Request the loan",
+      "relationship-unique-id": "portal-to-loans",
+      "sequence-number": 3
+    },
+    {
+      "description": "Check the membership",
+      "relationship-unique-id": "loans-to-members",
+      "sequence-number": 4
+    },
+    {
+      "description": "Reserve the copy",
+      "relationship-unique-id": "loans-to-catalogue",
+      "sequence-number": 5
+    },
+    {
+      "description": "Record the loan",
+      "relationship-unique-id": "loans-to-db",
+      "sequence-number": 6
+    },
+    {
+      "description": "Confirm by e-mail",
+      "relationship-unique-id": "loans-to-notifier",
+      "sequence-number": 7
+    }
+  ]
+}

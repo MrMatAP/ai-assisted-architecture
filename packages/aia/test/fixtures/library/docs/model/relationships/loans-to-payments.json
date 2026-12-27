@@ -1,0 +1,15 @@
+{
+  "unique-id": "loans-to-payments",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "loans"
+      },
+      "destination": {
+        "node": "payments"
+      }
+    }
+  },
+  "description": "Charges late fees",
+  "protocol": "HTTPS"
+}

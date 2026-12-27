@@ -1,0 +1,12 @@
+{
+  "unique-id": "membership-composition",
+  "relationship-type": {
+    "composed-of": {
+      "container": "membership",
+      "nodes": [
+        "members-api",
+        "members-db"
+      ]
+    }
+  }
+}

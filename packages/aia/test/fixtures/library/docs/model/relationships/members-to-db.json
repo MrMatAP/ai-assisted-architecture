@@ -1,0 +1,15 @@
+{
+  "unique-id": "members-to-db",
+  "relationship-type": {
+    "connects": {
+      "source": {
+        "node": "members-api"
+      },
+      "destination": {
+        "node": "members-db"
+      }
+    }
+  },
+  "description": "Stores members",
+  "protocol": "JDBC"
+}

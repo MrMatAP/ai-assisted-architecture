@@ -1,0 +1,11 @@
+{
+  "unique-id": "members-db",
+  "node-type": "database",
+  "name": "Members database",
+  "description": "Personal data",
+  "metadata": {
+    "labels": [
+      "discipline::privacy"
+    ]
+  }
+}
