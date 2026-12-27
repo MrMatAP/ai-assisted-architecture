@@ -88,6 +88,12 @@ outputs.
 * **Engineering spec sources** hold one spec per component.
 * **Branding** defines the colours, fonts, logos and icons applied to every generated graphic.
 
+ADRs and the model are tied together by unique ids. An ADR's front-matter lists the model elements it introduces,
+changes or removes, and every structural change to the model (adding or removing a node, relationship, flow or
+interface, or changing a relationship's type or protocol) needs an ADR in the same pull request. The model is
+authoritative for what the architecture is; an ADR that disagrees with it is a discrepancy. See
+[ADR 0001](docs/adr/0001-adrs-reference-model-elements.md).
+
 **Outputs** are written only by `aia-build`:
 
 * the generated Arc42 sections, such as the building blocks, runtime and deployment views and the index of ADRs
@@ -144,6 +150,10 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 5. Merging the pull request closes the issue and deletes the branch. The participant's next `aia-start` cleans up
    their local copy of it.
 6. CI runs `aia-build`, which raises a pull request with the regenerated outputs (Publication).
+
+Small fixes that change nothing structural, such as a description, a label or metadata, may skip the issue and the
+ADR: they go straight to a reviewed pull request. `aia-verify` sends any pull request with a structural change back
+through the full workflow.
 
 ### Avoiding merge conflicts
 
