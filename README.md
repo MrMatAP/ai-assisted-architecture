@@ -82,12 +82,14 @@ outputs.
 * **ADRs** record *why* a decision was made. They are terse narratives written for agents to consume, drafted by AI
   from the resolution of a grilling issue and reviewed by humans. Each records the issue's author, the participant
   who claimed it, and the contributors who shaped the decision.
-* **CALM fragments** record *what* the architecture is: its nodes, relationships and flows.
+* **CALM fragments** record *what* the architecture is: its nodes, relationships and flows, one JSON file per model
+  element in `docs/model/`.
 * **Narrative documentation** is written for human readers. It covers the Arc42 sections that cannot be derived
   from the model, such as the context, quality goals and risks, and the explanatory prose around the generated
   sections. AI drafts it from the ADRs and the model, in the same pull request as the decision it explains.
 * **Engineering spec sources** hold one spec per component.
-* **Branding** defines the colours, fonts, logos and icons applied to every generated graphic.
+* **Branding** defines the colours, fonts, logos and icons applied to every generated graphic. It lives in
+  `docs/brand/`.
 
 ADRs and the model are tied together by unique ids. An ADR's front-matter lists the model elements it introduces,
 changes or removes, and every structural change to the model (adding or removing a node, relationship, flow or
@@ -169,7 +171,8 @@ contributions never touch the same lines.
    CI check rejects any pull request that edits them by hand.
 2. **One small file per thing.** Each ADR is its own file, and the CALM model is kept as one fragment per node,
    relationship or flow rather than a single large document. Tooling assembles the fragments into the full CALM
-   architecture. Two participants adding different nodes therefore add different files.
+   architecture in `docs/calm/architecture.json`. Two participants adding different nodes therefore add different
+   files. See [ADR-5](docs/adr/0005-model-fragments-and-instance-without-code.md).
 3. **ADR identifiers cannot collide.** Sequential numbers break when two branches both create the next number, so an
    ADR is identified by the issue it resolves: `ADR-42`, in `docs/adr/0042-<slug>.md`. Its status is derived, never
    stored, and any index of ADRs is generated, never maintained by hand. See
@@ -185,6 +188,19 @@ contributions never touch the same lines.
    these rules hold by convention and `aia-verify` runs as an advisory check.
 7. **Branches are short-lived.** One branch per issue, merged and ended, keeps the distance from `main` small, which
    keeps both textual conflicts and discrepancies small.
+
+## Tooling
+
+An instance of the methodology holds no tooling code: only its sources, its outputs, a config file and thin workflow
+files. The methodology repository provides everything else, released together under one `vX.Y.Z` tag:
+
+* **A tooling package** with the assembler and the diagram renderer, depending on a pinned CALM CLI.
+* **Reusable GitHub workflows** for `aia-verify`, `aia-build` and the preview of every pull request, which the
+  instance calls from short workflow files.
+* **The plugin** holding the `aia-*` skills, which run the tooling at the pinned version.
+
+The instance pins the methodology version in `aia.json` at its root, together with the path to its branding. The
+methodology ships a neutral default brand.
 
 ## Open questions
 

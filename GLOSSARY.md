@@ -5,6 +5,16 @@ assistance.
 
 ## Language
 
+### Instances
+
+**Instance**:
+A repository that designs one system's architecture with this methodology.
+_Avoid_: project, installation, sample (except for the proof of concept)
+
+**Instance config**:
+The `aia.json` file at an instance's root, pinning the methodology version and pointing at the instance's branding.
+_Avoid_: settings, manifest
+
 ### Sources and outputs
 
 **Source**:
@@ -20,7 +30,8 @@ A source recording why one decision was made, as a terse narrative for agents to
 _Avoid_: decision document, design note
 
 **Model**:
-The CALM description of what the architecture is now, assembled from its fragments.
+The CALM description of what the architecture is now, assembled from its fragments into one architecture per
+instance.
 _Avoid_: architecture file, CALM document
 
 **Model element**:
@@ -28,7 +39,7 @@ A node, relationship, flow or interface of the model, identified by its unique i
 _Avoid_: component (which is a label scope), CALM object
 
 **Fragment**:
-A source holding one model element.
+A source holding one model element, named after its unique id.
 _Avoid_: CALM file, partial
 
 **Structural change**:
