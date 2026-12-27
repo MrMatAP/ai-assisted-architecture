@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1143" height="546" viewBox="0 0 1143 546" font-family="DejaVu Sans">
+<defs>
+<symbol id="icon-actor" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8z" fill="currentColor"/></symbol>
+<symbol id="icon-webclient" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="4" width="20" height="4" fill="currentColor"/></symbol>
+<symbol id="icon-service" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" fill="currentColor"/><path d="M4 7v12c0 1.7 3.6 3 8 3s8-1.3 8-3V7c0 1.7-3.6 3-8 3S4 8.7 4 7z" fill="currentColor"/></symbol>
+<symbol id="icon-data-asset" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3" fill="currentColor"/><path d="M4 7v12c0 1.7 3.6 3 8 3s8-1.3 8-3V7c0 1.7-3.6 3-8 3S4 8.7 4 7z" fill="currentColor"/></symbol>
+<symbol id="icon-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3" fill="currentColor"/><circle cx="5" cy="19" r="3" fill="currentColor"/><circle cx="19" cy="19" r="3" fill="currentColor"/><path d="M12 8v4M12 12l-6 5M12 12l6 5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+<symbol id="icon-ldap" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="18" height="6" rx="1.5" fill="currentColor"/></symbol>
+<symbol id="icon-ecosystem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="icon-system" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8794"/></marker>
+<marker id="arrow-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9480f"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="32" y="56" font-size="22" font-weight="bold" fill="#1f2933">Personal data</text>
+<text x="32" y="78" font-size="12" fill="#5f6b7a">Where personal data lives and who reads it</text>
+<line x1="32" y1="92" x2="1111" y2="92" stroke="#a3acb9" stroke-width="1"/>
+<g transform="translate(32 104)">
+<g id="n-lending"><rect x="47" y="0" width="189" height="186" rx="12" fill="#f2f4f7" stroke="#a3acb9" stroke-width="1.2"/>
+<text x="63" y="25" font-size="13" font-weight="bold" fill="#1f2933">Lending</text></g>
+<g id="n-loans">
+<rect x="64" y="38" width="156" height="56" rx="8" fill="#eaf1fb" stroke="#2f5c8a" stroke-width="1.5"/>
+<use href="#icon-service" x="76" y="55" width="22" height="22" color="#2f5c8a"/>
+<text x="108" y="63" font-size="13" font-weight="bold" fill="#1f2933">Loans service</text>
+<text x="108" y="79" font-size="11" fill="#5f6b7a">Service</text>
+</g>
+<g id="n-portal">
+<rect x="63" y="114" width="157" height="56" rx="8" fill="#eaf1fb" stroke="#2f5c8a" stroke-width="1.5"/>
+<use href="#icon-webclient" x="75" y="131" width="22" height="22" color="#2f5c8a"/>
+<text x="107" y="139" font-size="13" font-weight="bold" fill="#1f2933">Library portal</text>
+<text x="107" y="155" font-size="11" fill="#5f6b7a">Web client</text>
+</g>
+<g id="n-membership"><rect x="530" y="9" width="549" height="110" rx="12" fill="#f2f4f7" stroke="#d9480f" stroke-width="3"/>
+<text x="546" y="34" font-size="13" font-weight="bold" fill="#1f2933">Membership</text></g>
+<g id="n-members-api">
+<rect x="546" y="47" width="153" height="56" rx="8" fill="#eaf1fb" stroke="#d9480f" stroke-width="3"/>
+<use href="#icon-service" x="558" y="64" width="22" height="22" color="#2f5c8a"/>
+<text x="590" y="72" font-size="13" font-weight="bold" fill="#1f2933">Members API</text>
+<text x="590" y="88" font-size="11" fill="#5f6b7a">Service</text>
+</g>
+<g id="n-members-db">
+<rect x="867" y="47" width="196" height="56" rx="8" fill="#ebf7ee" stroke="#d9480f" stroke-width="3"/>
+<use href="#icon-database" x="879" y="64" width="22" height="22" color="#2b7a3d"/>
+<text x="911" y="72" font-size="13" font-weight="bold" fill="#1f2933">Members database</text>
+<text x="911" y="88" font-size="11" fill="#5f6b7a">Database</text>
+</g>
+<g id="n-notifier">
+<rect x="0" y="222" width="241" height="56" rx="8" fill="#f5f5f6" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<use href="#icon-system" x="12" y="239" width="22" height="22" color="#9aa5b1"/>
+<text x="44" y="247" font-size="13" font-weight="bold" fill="#1f2933">City notification gateway</text>
+<text x="44" y="263" font-size="11" fill="#5f6b7a">External system</text>
+</g>
+<g id="n-payments">
+<rect x="26.5" y="314" width="188" height="56" rx="8" fill="#f5f5f6" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="6 4"/>
+<use href="#icon-system" x="38.5" y="331" width="22" height="22" color="#9aa5b1"/>
+<text x="70.5" y="339" font-size="13" font-weight="bold" fill="#1f2933">Payment provider</text>
+<text x="70.5" y="355" font-size="11" fill="#5f6b7a">External system</text>
+</g>
+<path d="M220 66L525 65.67L546 65.67" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M699 75L867 75" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M220 142L259 142L259 84L525 84.33L546 84.33" fill="none" stroke="#7b8794" stroke-width="1.4" marker-end="url(#arrow)"/>
+<g><rect x="305" y="46" width="156" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="310" y="57" font-size="10" fill="#5f6b7a">Checks membership [HTTPS]</text></g>
+<g><rect x="719" y="78" width="128" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="724" y="89" font-size="10" fill="#5f6b7a">Stores members [JDBC]</text></g>
+<g><rect x="320.5" y="89" width="125" height="15" rx="3" fill="#ffffff" opacity="0.92"/><text x="325.5" y="100" font-size="10" fill="#5f6b7a">Reads profiles [HTTPS]</text></g>
+</g>
+<line x1="32" y1="478" x2="1111" y2="478" stroke="#a3acb9" stroke-width="1"/>
+<rect x="32" y="489" width="22" height="14" rx="3" fill="#ebf7ee" stroke="#2b7a3d"/>
+<text x="62" y="500" font-size="11" fill="#5f6b7a">Database</text>
+<rect x="138.49" y="489" width="22" height="14" rx="3" fill="#f5f5f6" stroke="#9aa5b1" stroke-dasharray="4 3"/>
+<text x="168.49" y="500" font-size="11" fill="#5f6b7a">External system</text>
+<rect x="281.58" y="489" width="22" height="14" rx="3" fill="#eaf1fb" stroke="#2f5c8a"/>
+<text x="311.58" y="500" font-size="11" fill="#5f6b7a">Service</text>
+<rect x="376.24" y="489" width="22" height="14" rx="3" fill="#eaf1fb" stroke="#2f5c8a"/>
+<text x="406.24" y="500" font-size="11" fill="#5f6b7a">Web client</text>
+<rect x="488.57" y="489" width="22" height="14" rx="3" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="518.57" y="500" font-size="11" fill="#5f6b7a">Component</text>
+<rect x="606.43" y="489" width="22" height="14" rx="3" fill="#fff" stroke="#d9480f" stroke-width="2.5"/>
+<text x="636.43" y="500" font-size="11" fill="#5f6b7a">Selected by the view</text>
+<text x="1111" y="500" text-anchor="end" font-size="10" fill="#5f6b7a">Generated from the model · v1.0.0</text>
+</svg>

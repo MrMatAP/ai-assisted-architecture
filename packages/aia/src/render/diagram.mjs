@@ -7,6 +7,7 @@
 //   flow <id>          the overview with everything outside the flow dimmed, numbered steps and a step list
 //   view <view>        the elements a view selects, with their neighbours to the view's depth
 //   element <id>       the overview with one component or node and its neighbours emphasised, for specs
+//   deployment         the nodes grouped by what they are deployed in (deployed-in relationships)
 // Headline diagrams fill a fixed canvas (brand.canvas); the others take the size of their content.
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -18,6 +19,7 @@ const ELK = require('elkjs/lib/elk.bundled.js')
 
 const CANVAS = { '16:9': [1600, 900], A4: [1587, 1123] }
 const HEADLINE = new Set(['context', 'overview'])
+export const KINDS = ['context', 'overview', 'flow', 'view', 'element', 'deployment']
 const SYSTEM = '__system__'
 const PAD = 12
 const ICON = 22
@@ -75,8 +77,9 @@ export async function renderDiagram(doc, brand, options) {
     const cls = classify(doc)
     const isExternal = (id) => cls.kind.get(id) === 'external'
     const parentOf = {}
+    const grouping = kind === 'deployment' ? 'deployed-in' : 'composed-of'
     for (const r of rels) {
-        const co = r['relationship-type']?.['composed-of']
+        const co = r['relationship-type']?.[grouping]
         if (co) for (const c of co.nodes ?? []) parentOf[c] = co.container
     }
     const isContainer = (id) => Object.values(parentOf).includes(id)
@@ -145,6 +148,10 @@ export async function renderDiagram(doc, brand, options) {
         visible = visible.filter((id) => keep.has(id))
         edges = edges.filter((e) => keep.has(e.s) && keep.has(e.d) && (selection.has(e.s) || selection.has(e.d)))
         for (const id of keep) if (!isContainer(id)) emphasis.add(id)
+    } else if (kind === 'deployment') {
+        subtitle = 'Deployment: where the parts of the system run'
+        const deployed = new Set(Object.entries(parentOf).flat())
+        visible = visible.filter((id) => deployed.has(id))
     } else if (kind === 'element') {
         const id = options.id
         if (!nodeById[id]) throw new Error(`no node '${id}'`)

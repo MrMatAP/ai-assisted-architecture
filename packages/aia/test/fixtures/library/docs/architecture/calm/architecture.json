@@ -1,0 +1,397 @@
+{
+  "$schema": "https://calm.finos.org/release/1.4/meta/calm.json",
+  "unique-id": "library",
+  "name": "Library lending",
+  "description": "Invented example: a city library lending books.",
+  "nodes": [
+    {
+      "unique-id": "catalogue",
+      "node-type": "system",
+      "name": "Catalogue",
+      "description": "Component: the books"
+    },
+    {
+      "unique-id": "catalogue-api",
+      "node-type": "service",
+      "name": "Catalogue API",
+      "description": "Knows the books"
+    },
+    {
+      "unique-id": "catalogue-db",
+      "node-type": "database",
+      "name": "Catalogue database",
+      "description": "Titles and copies"
+    },
+    {
+      "unique-id": "city-idp",
+      "node-type": "system",
+      "name": "City identity provider",
+      "description": "External: signs users in",
+      "metadata": {
+        "external": true
+      }
+    },
+    {
+      "unique-id": "lending",
+      "node-type": "system",
+      "name": "Lending",
+      "description": "Component: loans and the portal"
+    },
+    {
+      "unique-id": "librarian",
+      "node-type": "actor",
+      "name": "Librarian",
+      "description": "Library staff"
+    },
+    {
+      "unique-id": "loans",
+      "node-type": "service",
+      "name": "Loans service",
+      "description": "Records loans"
+    },
+    {
+      "unique-id": "loans-db",
+      "node-type": "database",
+      "name": "Loans database",
+      "description": "Loan records"
+    },
+    {
+      "unique-id": "members-api",
+      "node-type": "service",
+      "name": "Members API",
+      "description": "Member profiles",
+      "metadata": {
+        "labels": [
+          "discipline::privacy"
+        ]
+      }
+    },
+    {
+      "unique-id": "members-db",
+      "node-type": "database",
+      "name": "Members database",
+      "description": "Personal data",
+      "metadata": {
+        "labels": [
+          "discipline::privacy"
+        ]
+      }
+    },
+    {
+      "unique-id": "membership",
+      "node-type": "system",
+      "name": "Membership",
+      "description": "Component: members",
+      "metadata": {
+        "labels": [
+          "discipline::privacy"
+        ]
+      }
+    },
+    {
+      "unique-id": "notifier",
+      "node-type": "system",
+      "name": "City notification gateway",
+      "description": "External: e-mail and SMS",
+      "metadata": {
+        "external": true
+      }
+    },
+    {
+      "unique-id": "patron",
+      "node-type": "actor",
+      "name": "Patron",
+      "description": "A library member"
+    },
+    {
+      "unique-id": "payments",
+      "node-type": "system",
+      "name": "Payment provider",
+      "description": "External: card payments",
+      "metadata": {
+        "external": true
+      }
+    },
+    {
+      "unique-id": "portal",
+      "node-type": "webclient",
+      "name": "Library portal",
+      "description": "Web front end"
+    }
+  ],
+  "adrs": [
+    "docs/adr/0003-borrowing-needs-membership.md"
+  ],
+  "relationships": [
+    {
+      "unique-id": "catalogue-composition",
+      "relationship-type": {
+        "composed-of": {
+          "container": "catalogue",
+          "nodes": [
+            "catalogue-api",
+            "catalogue-db"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "catalogue-to-db",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "catalogue-api"
+          },
+          "destination": {
+            "node": "catalogue-db"
+          }
+        }
+      },
+      "description": "Reads titles",
+      "protocol": "JDBC"
+    },
+    {
+      "unique-id": "lending-composition",
+      "relationship-type": {
+        "composed-of": {
+          "container": "lending",
+          "nodes": [
+            "portal",
+            "loans",
+            "loans-db"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "librarian-uses-portal",
+      "relationship-type": {
+        "interacts": {
+          "actor": "librarian",
+          "nodes": [
+            "portal"
+          ]
+        }
+      },
+      "description": "Manages loans"
+    },
+    {
+      "unique-id": "loans-to-catalogue",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "catalogue-api"
+          }
+        }
+      },
+      "description": "Reserves copies",
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "loans-to-db",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "loans-db"
+          }
+        }
+      },
+      "description": "Stores loans",
+      "protocol": "JDBC"
+    },
+    {
+      "unique-id": "loans-to-members",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "members-api"
+          }
+        }
+      },
+      "description": "Checks membership",
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "loans-to-notifier",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "notifier"
+          }
+        }
+      },
+      "description": "Sends reminders",
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "loans-to-payments",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "loans"
+          },
+          "destination": {
+            "node": "payments"
+          }
+        }
+      },
+      "description": "Charges late fees",
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "members-to-db",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "members-api"
+          },
+          "destination": {
+            "node": "members-db"
+          }
+        }
+      },
+      "description": "Stores members",
+      "protocol": "JDBC"
+    },
+    {
+      "unique-id": "membership-composition",
+      "relationship-type": {
+        "composed-of": {
+          "container": "membership",
+          "nodes": [
+            "members-api",
+            "members-db"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "patron-uses-portal",
+      "relationship-type": {
+        "interacts": {
+          "actor": "patron",
+          "nodes": [
+            "portal"
+          ]
+        }
+      },
+      "description": "Borrows books"
+    },
+    {
+      "unique-id": "portal-to-catalogue",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "portal"
+          },
+          "destination": {
+            "node": "catalogue-api"
+          }
+        }
+      },
+      "description": "Searches books",
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "portal-to-idp",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "portal"
+          },
+          "destination": {
+            "node": "city-idp"
+          }
+        }
+      },
+      "description": "Signs users in",
+      "protocol": "OIDC"
+    },
+    {
+      "unique-id": "portal-to-loans",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "portal"
+          },
+          "destination": {
+            "node": "loans"
+          }
+        }
+      },
+      "description": "Requests loans",
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "portal-to-members",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "portal"
+          },
+          "destination": {
+            "node": "members-api"
+          }
+        }
+      },
+      "description": "Reads profiles",
+      "protocol": "HTTPS"
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "borrow-book",
+      "name": "Borrow a book",
+      "description": "A patron borrows an available book",
+      "transitions": [
+        {
+          "description": "Choose a book",
+          "relationship-unique-id": "patron-uses-portal",
+          "sequence-number": 1
+        },
+        {
+          "description": "Check availability",
+          "relationship-unique-id": "portal-to-catalogue",
+          "sequence-number": 2
+        },
+        {
+          "description": "Request the loan",
+          "relationship-unique-id": "portal-to-loans",
+          "sequence-number": 3
+        },
+        {
+          "description": "Check the membership",
+          "relationship-unique-id": "loans-to-members",
+          "sequence-number": 4
+        },
+        {
+          "description": "Reserve the copy",
+          "relationship-unique-id": "loans-to-catalogue",
+          "sequence-number": 5
+        },
+        {
+          "description": "Record the loan",
+          "relationship-unique-id": "loans-to-db",
+          "sequence-number": 6
+        },
+        {
+          "description": "Confirm by e-mail",
+          "relationship-unique-id": "loans-to-notifier",
+          "sequence-number": 7
+        }
+      ]
+    }
+  ]
+}
