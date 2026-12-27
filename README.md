@@ -13,8 +13,9 @@ Ultimately the results of what is being worked out with this methodology are:
 * Architectural Documentation, written for humans in the form of [Arc42](https://arc42.org/documentation/). Part of
   this documentation includes at least two diagrams in the form of branded info-graphics fit to present to
   decision-makers. The first diagram is a high-level
-  view of the system how it interacts with other systems. The second diagram is a detailed, zoomed-in view of the
-  internal systems architecture.
+  view of the system how it interacts with other systems (the Arc42 context view). The second diagram is a detailed,
+  zoomed-in view of the internal systems architecture (the Arc42 building-block overview). Each Arc42 section combines
+  a narrative with blocks generated from the model; see [ADR-13](docs/adr/0013-arc42-generated-and-narrative.md).
 
 * Architecture as Code in the form of [Finos CALM](https://calm.finos.org)
 
@@ -118,9 +119,12 @@ outputs.
   who claimed it, and the contributors who shaped the decision.
 * **CALM fragments** record *what* the architecture is: its nodes, relationships and flows, one JSON file per model
   element in `docs/model/`.
-* **Narrative documentation** is written for human readers. It covers the Arc42 sections that cannot be derived
-  from the model, such as the context, quality goals and risks, and the explanatory prose around the generated
-  sections. AI drafts it from the ADRs and the model, in the same pull request as the decision it explains.
+* **Narrative documentation** is written for human readers, one file per Arc42 section in `docs/arc42/`. It covers
+  what cannot be derived from the model, such as the goals, the solution strategy, quality goals and risks, and the
+  explanatory prose around the generated blocks, which it may place with directives. AI drafts it from the ADRs and
+  the model, in the same pull request as the decision it explains. Illustrations drawn by hand sit next to it in
+  `docs/arc42/assets/`.
+* **Views** in `docs/views/` select parts of the model for additional diagrams, rendered like the generated ones.
 * **Engineering spec sources** hold one spec per component and one per flow in `docs/specs/`: only what cannot be
   derived, namely user stories, requirements with their success criteria, failure handling and notes. User stories
   are confirmed on the grilling issue before they are written down.
@@ -135,7 +139,8 @@ authoritative for what the architecture is; an ADR that disagrees with it is a d
 
 **Outputs** are written only by `aia-build`:
 
-* the generated Arc42 sections, such as the building blocks, runtime and deployment views and the index of ADRs
+* the Arc42 documentation: each section's narrative with its generated blocks, such as the context and
+  building-block diagrams, the runtime view of every flow, the deployment mapping and the index of ADRs
 * the assembled CALM architecture
 * generated diagrams, laid out with [ELK](https://github.com/kieler/elkjs) and rendered with the branding, including
   the excerpt of the architecture diagram for each engineering spec. They are meant to be shown to decision-makers.

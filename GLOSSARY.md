@@ -55,6 +55,18 @@ _Avoid_: draft label, placeholder label
 A label whose element has been removed or whose idea was dropped, kept for the issues that carry it.
 _Avoid_: deleted label, archived label
 
+**View**:
+A declared selection of model elements, drawn as a branded diagram that stays in step with the model.
+_Avoid_: diagram (for the definition), perspective
+
+**Headline diagram**:
+One of the two branded diagrams for decision-makers: the system in its context, and its building blocks.
+_Avoid_: hero diagram, overview picture
+
+**Illustration**:
+A picture drawn by hand that the model cannot express, shown as such in the documentation.
+_Avoid_: diagram (when it is not generated)
+
 **Fragment**:
 A source holding one model element, named after its unique id.
 _Avoid_: CALM file, partial
