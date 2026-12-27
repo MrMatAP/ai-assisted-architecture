@@ -24,7 +24,7 @@ issue: 42
 author: alice            # GitHub login of whoever opened the issue
 claimed_by: bob          # GitHub login of whoever claimed the issue and drives the decision
 contributors: [carol]    # GitHub logins, or { name, via } for answers given on someone's behalf (ADR-11);
-                         # fixed by aia-merge at its last update before the merge
+                         # fixed by /aia:merge at its last update before the merge
 supersedes: [ADR-17]     # optional
 introduces: []           # model element unique ids (ADR-3)
 changes: []

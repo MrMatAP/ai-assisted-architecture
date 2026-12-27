@@ -12,8 +12,9 @@ contributors: []
 ADRs (why) and the CALM model (what) are both sources, so their relationship has to be checkable without AI. An ADR's
 front-matter lists the unique ids of the model elements it `introduces`, `changes` or `removes`; the model stores no
 links back to ADRs, and the outputs generate those. Every structural change needs an ADR in the same pull request that
-names the affected ids, which `aia-verify` checks with `calm diff`. The model is authoritative for what the architecture
-is now; when an ADR disagrees with it, that is a discrepancy, fixed by correcting the model or by a superseding ADR.
+names the affected ids, which `/aia:verify` checks with `calm diff`. The model is authoritative for what the
+architecture is now; when an ADR disagrees with it, that is a discrepancy, fixed by correcting the model or by a
+superseding ADR.
 
 ## Considered Options
 

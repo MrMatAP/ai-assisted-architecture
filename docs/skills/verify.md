@@ -1,0 +1,37 @@
+# `/aia:verify`
+
+## Purpose and who uses it
+
+Checks the architecture for consistency (ADR-7). Used by any participant; also run by `/aia:catchup`, `/aia:merge`,
+`/aia:start` and `/aia:handoff`.
+
+## Preconditions
+
+Any branch. It needs no network except to merge the latest `main`, which it fetches.
+
+## Reads
+
+The branch merged with the latest `main` in a scratch worktree, `main` itself for comparison, `docs/deferrals.yml`,
+`aia.json`, the pins of the plugin and the tooling.
+
+## Writes
+
+`build/verify.json` and a Markdown report in `build/`; nothing in the repository's sources.
+
+## Asks
+
+Nothing by default. For each introduced error, it offers to fix it or to draft a deferral entry with its follow-up
+issue. It changes a file only when the participant accepts.
+
+## Refuses or stops when
+
+It never refuses. It warns when the plugin, the tooling and `aia.json` disagree on the methodology release.
+
+## Runs
+
+`aia assemble`, then `aia verify`, by default with AI advice from the participant's session; `--no-ai` skips the advice.
+
+## Leaves behind
+
+Findings as errors, warnings and advice, with each error marked as introduced or already on `main` and deferrable or
+not.

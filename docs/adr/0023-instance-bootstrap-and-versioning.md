@@ -10,9 +10,9 @@ contributors: []
 # Instances are set up by an interview, and their architecture is versioned by tags
 
 An instance needs the same configuration, folders, labels and pipeline every time, and the people setting one up should
-not have to know them, so the `aia-bootstrap` skill sets up an instance through a guided interview inside a clone of an
+not have to know them, so the `/aia:bootstrap` skill sets up an instance through a guided interview inside a clone of an
 existing repository. The instance architecture is versioned `major.minor.micro`: the lead architect sets major.minor
-in `aia.json`, and `aia-build` bumps micro on every run and tags `main`.
+in `aia.json`, and the build bumps micro on every run and tags `main`.
 
 ## Bootstrap
 
@@ -52,21 +52,21 @@ in `aia.json`, and `aia-build` bumps micro on every run and tags `main`.
 ```
 
 - `version` in `aia.json` holds the instance architecture's major.minor. The lead architect changes it with
-  `aia-version-bump`, in a pull request of its own (ADR-14), never as part of a decision, because concurrent decisions
+  `/aia:version-bump`, in a pull request of its own (ADR-14), never as part of a decision, because concurrent decisions
   would clash over it.
 - Micro is the run number of `aia-main.yml`, computed by `mrmat-versioning-action` with major.minor from
   `version`. It always increases, needs no tag lookup and cannot collide; it has gaps (every run consumes a number)
-  and does not restart when major.minor changes (`2.1.57` may be followed by `2.2.59`). `aia-build` writes the
+  and does not restart when major.minor changes (`2.1.57` may be followed by `2.2.59`). The build writes the
   version into its outputs and names its pull request after it.
 - Once a build pull request merges, `mrmat-release-action` creates a GitHub Release `vX.Y.Z` on `main` with
   generated notes, which list the decision and fix pull requests merged since the previous release; no `latest` tag
   is moved. Releases, and their tags, are the source of truth for the full version.
-- Local previews (`aia-preview`) are stamped `<major>.<minor>.dev0` and marked PREVIEW; only `aia-main.yml` on `main`
+- Local previews (`/aia:preview`) are stamped `<major>.<minor>.dev0` and marked PREVIEW; only `aia-main.yml` on `main`
   produces a release version.
 - The reusable workflow calls `mrmat-versioning-action` and `mrmat-release-action` pinned by commit hash.
 - The methodology repository versions itself the same way (`ecosystem: javascript`): its release build writes the
   computed version into the npm package and `plugin.json`, so tag, package and plugin versions always agree.
-- `aia-verify` blocks a `version` lower than the latest tag's major.minor.
+- `/aia:verify` blocks a `version` lower than the latest tag's major.minor.
 - `methodology` pins the methodology release used for the tooling, workflows and plugin (ADR-5).
 
 ## Considered Options

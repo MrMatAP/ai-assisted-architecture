@@ -7,10 +7,10 @@ claimed_by: MrMatAP
 contributors: []
 ---
 
-# aia-verify blocks only on deterministic errors a pull request introduces
+# Verification blocks only on deterministic errors a pull request introduces
 
 Consistency checks must be reproducible to block a merge, yet much of what matters, such as whether an ADR's prose
-matches the model, needs judgement. `aia-verify` therefore reports findings at three severities: deterministic
+matches the model, needs judgement. `/aia:verify` therefore reports findings at three severities: deterministic
 **errors**, which must be resolved or deferred; deterministic **warnings**, which never block; and AI **advice**, which
 never blocks. It checks the whole architecture, the branch merged with the latest `main`, but only findings the pull
 request introduces count as errors, so a methodology upgrade that adds a check never blocks every open pull request.
@@ -60,14 +60,14 @@ the file needs the lead architect's approval. Deferring an error turns it into a
 
 ## Scope and introduced findings
 
-`aia-verify` evaluates the branch merged with the latest `main`. A finding that also occurs on `main` is reported once
+`/aia:verify` evaluates the branch merged with the latest `main`. A finding that also occurs on `main` is reported once
 as a warning; only findings the pull request introduces are errors. The hand-off readiness check is a stricter run on
 a hand-off pull request for the elements it hands off; its criteria are in ADR-12.
 
 ## Where it runs
 
-- Locally, the `aia-verify` skill (also run by `aia-catchup` and `aia-merge`) reports all three severities, the advice
-  coming from the AI in the participant's session.
+- Locally, the `/aia:verify` skill (also run by `/aia:catchup` and `/aia:merge`) reports all three severities, the
+  advice coming from the AI in the participant's session.
 - In CI, the reusable workflow runs the deterministic checks. AI advice runs in CI only when
   `verify.ai_advice_in_ci` is on in `aia.json` (default off); it then needs an API key as a repository secret, which
   the instance provides outside the methodology. AI advice is reported in a section of its own and never blocks.

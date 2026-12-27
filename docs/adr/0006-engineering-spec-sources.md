@@ -13,7 +13,7 @@ Every component and every flow has an engineering spec. Its source in git holds 
 model and the ADRs: user stories, requirements with success criteria, failure handling and notes. Everything else is
 generated when the spec is rendered. A flow spec carries the end-to-end requirements that no single component owns,
 and component requirements trace to the flow requirements they satisfy. Once a hand-off pull request merges
-(ADR-12), `aia-build` publishes the rendered spec as an `eng-spec` issue and from then on keeps the issue in step with
+(ADR-12), the build publishes the rendered spec as an `eng-spec` issue and from then on keeps the issue in step with
 its source.
 
 ## Sources
@@ -64,17 +64,17 @@ ADRs that concern the element; the owners.
 
 ## Checks
 
-`aia-verify` reports a missing spec source, a user story without a resolved issue, a `From` pointing at an ADR that
+`/aia:verify` reports a missing spec source, a user story without a resolved issue, a `From` pointing at an ADR that
 does not exist or does not concern the element, a `Satisfies` pointing at a requirement that does not exist, and a flow
 requirement that no component requirement satisfies.
 
 ## Publication
 
-- After a hand-off pull request merges (ADR-12), `aia-build` publishes the rendered spec once, as an issue labelled
+- After a hand-off pull request merges (ADR-12), the build publishes the rendered spec once, as an issue labelled
   `eng-spec` and with the element's component and flow labels, assigned to the engineering owner, with a footer
   linking the source path and the commit it was rendered from. A flow spec's engineering owner is whoever owns its
   end-to-end verification. Component spec issues link to the issues of their flows.
-- After a merge that changes a handed-off rendered spec, `aia-build` rewrites the issue body and comments with what
+- After a merge that changes a handed-off rendered spec, the build rewrites the issue body and comments with what
   changed (requirements added or altered, flows joined or left), notifying the engineering owner. This is a side
   effect on the repository, like label sync; the outputs stay deterministic.
 - The issue body belongs to the methodology: a hidden hash reveals edits, which the build reports in its comment and
@@ -86,5 +86,5 @@ requirement that no component requirement satisfies.
 
 - **Specs per component only**: end-to-end budgets and acceptance criteria would have no home.
 - **Generated sections inside the source between markers**: AI drafting and the build would edit the same file.
-- **Updating published issues by hand through `aia-handoff`**: issues would drift from their sources.
+- **Updating published issues by hand through `/aia:handoff`**: issues would drift from their sources.
 - **Writing user stories only in the pull request**: they would bypass the participants who own them.

@@ -1,0 +1,59 @@
+# `/aia:bootstrap`
+
+## Purpose and who uses it
+
+Sets up an instance in a clone of an existing repository, changes its configuration later, and upgrades it to a new
+methodology release. Used by the lead architect. See ADR-23 and ADR-24.
+
+## Preconditions
+
+- The `aia` plugin is installed for the user (README, Getting started).
+- A clone of an existing GitHub repository. On `main` the skill creates `aia/bootstrap`; on any other branch it commits
+  there.
+- `.github/workflows/` holds no workflow without the `# managed by aia-bootstrap` marker.
+
+## Reads
+
+`aia.json` if present (its values become the defaults), the repository's collaborators, the latest methodology release,
+`.github/workflows/`, the existing labels.
+
+## Writes
+
+- `aia.json`: `version`, `methodology`, `brand`, `roles`, `runtime_defaults`, `build.auto_merge`, `review.enforce`,
+  `labels.proposed_stale_days`, `verify.ai_advice_in_ci`.
+- The `docs/model/` header with empty `nodes/`, `relationships/` and `flows/`; `docs/adr/`; `docs/brand/`;
+  `docs/arc42/`, `docs/specs/`, `docs/views/`.
+- The workflow stubs `aia-pr.yml`, `aia-main.yml`, `aia-notify.yml`, pinned by commit hash and marked.
+- `.claude/settings.json`: the marketplace at `ref: v<methodology>` without auto-update, and the plugin enabled.
+- Issue forms with discipline and element dropdowns (ADR-11).
+- `.gitignore` entries for `build/`.
+- The agent-skills configuration: an "Agent skills" section in `AGENTS.md` or `CLAUDE.md` and `docs/agents/*.md`.
+- Labels: triage, `wayfinder:*`, `discipline::<name>` for each discipline on the roster.
+
+## Asks
+
+The system's name and one-line description (no default), the methodology release (latest), the lead architect (the
+current user), the disciplines and their experts (checked against collaborators; a name without a login is allowed),
+runtime-owner defaults, `build.auto_merge` (on), `review.enforce` (off), branding (neutral or the instance's colours,
+font and logo), whether to open a baseline issue for an existing system, whether to open a pull request.
+
+On an existing instance it first asks what to change: configuration, or an upgrade of the methodology.
+
+## Refuses or stops when
+
+- A workflow without the marker exists.
+- It would create a repository or change its visibility, access or settings.
+- On an upgrade: the target release is older than the pinned one.
+
+## Runs
+
+`git`, `gh label`, `gh issue create` (baseline), `gh pr create` when asked; `aia verify` on the result.
+
+On an upgrade it moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
+marketplace `ref` in `.claude/settings.json`.
+
+## Leaves behind
+
+A commit on `aia/bootstrap` or the current branch, optionally its pull request. Also a checklist of the repository
+settings from ADR-14, each marked "by convention" where the plan does not support it. Finally it tells every participant
+to install the plugin once per clone at project scope.

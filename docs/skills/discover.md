@@ -1,0 +1,56 @@
+# `/aia:discover`
+
+## Purpose and who uses it
+
+Runs Discovery (ADR-11):
+- **The lead architect** charts the root map, or a sub-map.
+- **Any participant** takes a named ticket, or the next ticket on the frontier, and grills it to a resolution.
+
+The skill is the methodology's own adaptation of wayfinding, grilling and domain modelling.
+
+## Preconditions
+
+Any branch; it changes no files in the repository. The issue tracker is the instance's GitHub repository.
+
+## Reads
+
+- The map: destination, decisions so far, fog.
+- The ticket and the tickets related to it.
+- The model, ADRs, `GLOSSARY.md` and `aia.json` roster.
+- On `aia:on-issue` tickets, the comments since the last round.
+- `build/grilling/<issue>.md` when resuming.
+
+## Writes
+
+- **On GitHub:**
+  - the claim (the participant as assignee)
+  - the taxonomy labels
+  - for `aia:on-issue` tickets, the rounds as comments
+  - the resolution comment (template of ADR-11)
+  - the map line
+  - new tickets and their blocking links
+  - fog graduated or ruled out of scope
+- **Locally:** `build/grilling/<issue>.md`, which git ignores, holding the rounds and answers so far.
+
+No ADR and no model change: those come with `/aia:start`.
+
+## Asks
+
+Numbered rounds, a recommendation per question, every question worded so that "yes" accepts it. It asks whether to
+grill on the issue (`aia:on-issue`) only when the participant raises it. On an on-issue ticket, it asks who answered
+when a comment carries an "On behalf of" statement it cannot match to the roster.
+
+## Refuses or stops when
+
+- The ticket is claimed by someone else.
+- It is asked to answer its own questions: a grilling resolves only with the human.
+- The participant does not confirm the shared understanding: nothing is recorded.
+
+## Runs
+
+`gh issue`, `gh api` (sub-issues, dependencies), `aia verify` to check proposed element ids against the model.
+
+## Leaves behind
+
+A resolved ticket (resolution comment, map line), the next tickets, and an empty or deleted `build/grilling/<issue>.md`.
+The ticket is closed later, when the decision's pull request merges.

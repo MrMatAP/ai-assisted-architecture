@@ -13,7 +13,7 @@ Engineering owners are rarely known before the whole architecture is settled, an
 runtime owners off GitHub, so ownership cannot rest on the people who will build and run a component. Until a
 component or flow is handed off, it is owned by the discipline experts for its `discipline::` labels, or by the lead
 architect when it has none. At hand-off its engineering spec source records an engineering owner (a GitHub login) and a
-runtime owner (Ops team, Ops head and hotline). `aia-verify` derives the approvers of every element a decision names
+runtime owner (Ops team, Ops head and hotline). `/aia:verify` derives the approvers of every element a decision names
 and requests their reviews; it blocks only when the instance enables enforcement.
 
 ## Roles
@@ -42,8 +42,8 @@ and requests their reviews; it blocks only when the instance enables enforcement
 - The **approvers** of an element are its discipline experts, or else the lead architect; after hand-off, its
   engineering owner. A decision needs the approval of the approvers of every element its ADR names, plus the experts
   for the discipline labels on its issue. When the participant who claimed the issue is an approver, their own
-  approval counts, recorded by `aia-verify` as self-approved.
-- Runtime owners are informational: the spec and the generated docs list them, and `aia-verify` notes on a pull
+  approval counts, recorded by `/aia:verify` as self-approved.
+- Runtime owners are informational: the spec and the generated docs list them, and `/aia:verify` notes on a pull
   request the team, head and hotline of every handed-off element it touches. Consultation is not tracked.
 - Owners are recorded in the engineering spec source's front-matter:
 

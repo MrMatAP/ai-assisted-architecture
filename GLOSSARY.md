@@ -83,6 +83,15 @@ _Avoid_: initial import, bootstrap ADR
 The identifier of an ADR, taken from the issue it resolves, such as `ADR-42` or `ADR-42.2`.
 _Avoid_: ADR number (when meaning a sequence)
 
+**Build**:
+The CI run after every merge to `main` that regenerates the outputs, proposes them and releases the architecture
+version; not a skill.
+_Avoid_: aia-build
+
+**Skill**:
+A step of the workflow that a participant runs in Claude Code from the `aia` plugin, named `/aia:<skill>`.
+_Avoid_: command, script
+
 **Build pull request**:
 The pull request through which the build proposes regenerated outputs to `main`, titled with the next architecture
 version.
@@ -109,7 +118,7 @@ A disagreement between sources, such as an ADR naming a model element that does 
 _Avoid_: inconsistency
 
 **Finding**:
-One item `aia-verify` reports, with a stable code and a severity.
+One item `/aia:verify` reports, with a stable code and a severity.
 _Avoid_: issue (which is a GitHub issue), violation
 
 **Severity**:
@@ -118,8 +127,8 @@ never blocks.
 _Avoid_: priority, level
 
 **Deferral**:
-The lead architect's approval to merge despite an error, recorded together with the follow-up issue that will resolve it.
-_Avoid_: waiver, exception, suppression
+The lead architect's approval to merge despite an error, recorded together with the follow-up issue that will resolve
+it. _Avoid_: waiver, exception, suppression
 
 ### People
 

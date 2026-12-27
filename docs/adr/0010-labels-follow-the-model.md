@@ -12,18 +12,18 @@ contributors: []
 Labels must group issues by component and flow from the first day of Discovery, yet the model must remain the master
 of which components and flows exist. A component is therefore a CALM `system` node with `composed-of` relationships to
 the nodes it consists of, not a tag, and flow participation follows from a flow's transitions. Only `discipline::`
-labels are stored in `metadata.labels`; every other label is derived from the model and synced by `aia-build`. Labels
+labels are stored in `metadata.labels`; every other label is derived from the model and synced by the build. Labels
 may run ahead of the model as *proposed* labels, which the build adopts once a decision introduces the element.
 
 ## Taxonomy
 
-| Prefix         | Scope                                                   | Source                       |
-|----------------|---------------------------------------------------------|------------------------------|
-| `component::`  | a `system` node and everything it is `composed-of`      | derived                      |
-| `flow::`       | a CALM flow and the elements its transitions touch      | derived                      |
-| `external::`   | an external system, belonging to no component           | derived                      |
-| `actor::`      | an actor, belonging to no component                     | derived                      |
-| `discipline::` | a discipline on the roster in `aia.json`                | stored in `metadata.labels`  |
+| Prefix         | Scope                                              | Source                      |
+|----------------|----------------------------------------------------|-----------------------------|
+| `component::`  | a `system` node and everything it is `composed-of` | derived                     |
+| `flow::`       | a CALM flow and the elements its transitions touch | derived                     |
+| `external::`   | an external system, belonging to no component      | derived                     |
+| `actor::`      | an actor, belonging to no component                | derived                     |
+| `discipline::` | a discipline on the roster in `aia.json`           | stored in `metadata.labels` |
 
 Every internal node belongs to exactly one component.
 
@@ -35,13 +35,13 @@ Every internal node belongs to exactly one component.
 - **Proposed:** any participant may create a `component::`, `flow::`, `external::` or `actor::` label before the
   element exists, coloured as proposed and described "Proposed, not yet in the model".
 - **Adopted:** when a decision introduces an element whose slug matches a proposed label, the build writes the id into
-  the description and gives it its prefix colour. `aia-verify` flags proposed labels on a decision's issue that no
+  the description and gives it its prefix colour. `/aia:verify` flags proposed labels on a decision's issue that no
   element named in its ADR matches; the claimant renames the label to match, or retires it.
 - **Retired:** a label whose element is removed, or whose idea is dropped, is coloured grey and described
   "Retired by ADR-n", and is never deleted, because closed issues still carry it.
-- **Stale:** `aia-verify` reports proposed labels older than `labels.proposed_stale_days` in `aia.json` (default 5)
+- **Stale:** `/aia:verify` reports proposed labels older than `labels.proposed_stale_days` in `aia.json` (default 5)
   as advisory findings.
-- `aia-verify` checks that label names are unique and fit GitHub's 50-character limit.
+- `/aia:verify` checks that label names are unique and fit GitHub's 50-character limit.
 - Colours come from `brand.json`, one per prefix plus proposed and retired, with neutral defaults.
 
 ## Labels on issues

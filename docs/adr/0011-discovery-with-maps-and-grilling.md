@@ -21,7 +21,7 @@ one template, so that a decision can be drafted from it. This amends ADR-4 (cont
 - Tickets carry the instance's taxonomy labels (`component::`, `flow::`, `external::`, `actor::`, `discipline::`,
   ADR-10) besides `wayfinder:*`, never triage labels.
 - A ticket is *resolved* by its resolution comment, which adds its line to the map, and *closed* when the decision's
-  pull request merges. `aia-start` treats an open issue with a resolution comment and no linked pull request as
+  pull request merges. `/aia:start` treats an open issue with a resolution comment and no linked pull request as
   resolved.
 
 ## Maps and issues
@@ -31,7 +31,7 @@ one template, so that a decision can be drafted from it. This amends ADR-4 (cont
   `wayfinder:map`, only when the lead architect decides its questions no longer fit on the root.
 - Issues not opened from a map start with `needs-triage`. The lead architect, or an expert for its discipline, attaches
   the issue to a map, keeps it on its own, or closes it as `wontfix`.
-- `aia-bootstrap` installs issue forms with dropdowns for discipline and for the existing component and flow labels,
+- `/aia:bootstrap` installs issue forms with dropdowns for discipline and for the existing component and flow labels,
   so participants who do not use Claude Code are asked the discipline question too.
 
 ## Grilling on the issue
@@ -53,7 +53,7 @@ one template, so that a decision can be drafted from it. This amends ADR-4 (cont
   **On behalf of:** Jane Example (compliance), by email on 2026-12-28
   ```
 
-  The answer counts as that person's; the facilitator's login is noted. `aia-verify` warns when the name is not on
+  The answer counts as that person's; the facilitator's login is noted. `/aia:verify` warns when the name is not on
   the roster.
 - Contributors may be structured: `contributors: [dave, { name: Jane Example, via: carol }]`, in ADR front-matter and in
   the resolution comment alike.
@@ -73,7 +73,7 @@ one template, so that a decision can be drafted from it. This amends ADR-4 (cont
 ### Contributors     logins, and { name, via } for answers given on someone's behalf
 ```
 
-The approvers and experts concerned confirm with a 👍 on the comment or a reply. `aia-start` refuses an issue without
+The approvers and experts concerned confirm with a 👍 on the comment or a reply. `/aia:start` refuses an issue without
 a resolution comment and warns about missing confirmations, without requiring them.
 
 ## Considered Options

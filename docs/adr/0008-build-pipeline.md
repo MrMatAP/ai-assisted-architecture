@@ -27,19 +27,19 @@ docs/architecture/diagrams/<name>.svg, .png      headline diagrams, flow excerpt
 docs/architecture/calm/architecture.json         the assembled model
 ```
 
-Only `aia-build`, on `integration/*` branches, writes under `docs/architecture/`. A static website may be added later
+Only the build, on `integration/*` branches, writes under `docs/architecture/`. A static website may be added later
 as another renderer.
 
 ## The `aia` command line
 
-| Command                 | Does                                                                                       | Network |
-|-------------------------|--------------------------------------------------------------------------------------------|---------|
-| `aia assemble`          | builds the model from `docs/model/`                                                        | none    |
-| `aia verify`            | produces the findings (ADR-7)                                                              | none, except AI advice and pull request context |
-| `aia render --out <dir>`| produces every output from the sources; pure and deterministic                             | none    |
-| `aia sync`              | labels (ADR-10), `eng-spec` issues (ADR-6, ADR-12), closing issues of removed elements     | GitHub  |
+| Command                  | Does                                                                                   | Network                                         |
+|--------------------------|----------------------------------------------------------------------------------------|-------------------------------------------------|
+| `aia assemble`           | builds the model from `docs/model/`                                                    | none                                            |
+| `aia verify`             | produces the findings (ADR-7)                                                          | none, except AI advice and pull request context |
+| `aia render --out <dir>` | produces every output from the sources; pure and deterministic                         | none                                            |
+| `aia sync`               | labels (ADR-10), `eng-spec` issues (ADR-6, ADR-12), closing issues of removed elements | GitHub                                          |
 
-`aia-preview` runs `aia render --out build/preview` on the participant's machine.
+`/aia:preview` runs `aia render --out build/preview` on the participant's machine.
 
 ## Previews
 
@@ -48,7 +48,7 @@ access; CI renders no previews.
 
 ## Workflows
 
-All three are reusable workflows of the methodology, called by stubs that `aia-bootstrap` installs, pinned by commit
+All three are reusable workflows of the methodology, called by stubs that `/aia:bootstrap` installs, pinned by commit
 hash and marked `# managed by aia-bootstrap`.
 
 - `aia-pr.yml`, on pull requests: runs `aia verify` and reports the `aia-verify` check (ADR-7).

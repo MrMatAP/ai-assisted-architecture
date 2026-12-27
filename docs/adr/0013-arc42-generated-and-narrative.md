@@ -17,26 +17,26 @@ by hand are allowed, but marked as not derived from the model.
 
 ## Sections
 
-| §  | Section                   | Mode                    | Generated blocks                                                                       |
-|----|---------------------------|-------------------------|----------------------------------------------------------------------------------------|
-| 1  | Introduction and Goals    | narrative               | none                                                                                   |
-| 2  | Constraints               | narrative + generated   | architecture-wide controls                                                             |
-| 3  | Context and Scope         | generated + narrative   | context diagram (headline 1); partner table from relationships crossing the boundary   |
-| 4  | Solution Strategy         | narrative               | links to the ADRs it names                                                             |
-| 5  | Building Block View       | generated + narrative   | building-block overview (headline 2); black-box table per component, linking its spec  |
-| 6  | Runtime View              | generated               | per flow: excerpt with numbered steps, step table, link to its flow spec               |
-| 7  | Deployment View           | generated + narrative   | `deployed-in` diagram and mapping table                                                |
-| 8  | Crosscutting Concepts     | narrative + generated   | controls and discipline labels across elements                                         |
-| 9  | Architecture Decisions    | generated               | ADR index from front-matter, with status and supersession                              |
-| 10 | Quality Requirements      | narrative + generated   | flow budgets from flow specs as quality scenarios                                      |
-| 11 | Risks and Technical Debt  | narrative + generated   | open deferrals from `docs/deferrals.yml`                                               |
-| 12 | Glossary                  | generated               | the instance's `GLOSSARY.md`                                                           |
+| §  | Section                  | Mode                  | Generated blocks                                                                      |
+|----|--------------------------|-----------------------|---------------------------------------------------------------------------------------|
+| 1  | Introduction and Goals   | narrative             | none                                                                                  |
+| 2  | Constraints              | narrative + generated | architecture-wide controls                                                            |
+| 3  | Context and Scope        | generated + narrative | context diagram (headline 1); partner table from relationships crossing the boundary  |
+| 4  | Solution Strategy        | narrative             | links to the ADRs it names                                                            |
+| 5  | Building Block View      | generated + narrative | building-block overview (headline 2); black-box table per component, linking its spec |
+| 6  | Runtime View             | generated             | per flow: excerpt with numbered steps, step table, link to its flow spec              |
+| 7  | Deployment View          | generated + narrative | `deployed-in` diagram and mapping table                                               |
+| 8  | Crosscutting Concepts    | narrative + generated | controls and discipline labels across elements                                        |
+| 9  | Architecture Decisions   | generated             | ADR index from front-matter, with status and supersession                             |
+| 10 | Quality Requirements     | narrative + generated | flow budgets from flow specs as quality scenarios                                     |
+| 11 | Risks and Technical Debt | narrative + generated | open deferrals from `docs/deferrals.yml`                                              |
+| 12 | Glossary                 | generated             | the instance's `GLOSSARY.md`                                                          |
 
 Generated blocks use only files in git, never live issue data, so the build stays deterministic.
 
 ## Narrative sources
 
-- `docs/arc42/NN-<slug>.md`, one per section, created by `aia-bootstrap` with the arc42 prompts as comments.
+- `docs/arc42/NN-<slug>.md`, one per section, created by `/aia:bootstrap` with the arc42 prompts as comments.
 - The template renders the narrative, then the section's generated blocks in their default order. A directive such as
   `<!-- aia:context-diagram -->` places a block explicitly; each block appears once. An unknown directive is an error.
 - A missing or empty narrative renders a visible "Not yet written" marker and is a warning; it never holds back

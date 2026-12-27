@@ -59,7 +59,7 @@ The model is the master of which components and flows exist, and labels follow i
 An issue may carry several labels of each kind; an engineering spec issue normally concerns a single component. A
 label is named after the slug of its element's name, and its description holds the element's unique id, so a label
 follows its element through renames. Only discipline labels are stored on model elements, in `metadata.labels`;
-`aia-build` derives and syncs all others from the model after every merge.
+The build derives and syncs all others from the model after every merge.
 
 During Discovery any participant may create a *proposed* label for a component or flow that is not yet in the model,
 so that issues can be grouped by it from the start. The build adopts it once a decision introduces the element. A label
@@ -91,7 +91,7 @@ them, to one person, for example in a proof of concept.
 Until hand-off, a component or flow is owned by the discipline experts for its discipline labels, or by the lead
 architect when it has none. These are its **approvers**; after hand-off, its engineering owner is. A decision needs
 the approval of the approvers of every model element its ADR names, plus the experts for its issue's discipline
-labels. `aia-verify` requests these reviews and blocks a merge only when the instance enforces review. Who may merge
+labels. `/aia:verify` requests these reviews and blocks a merge only when the instance enforces review. Who may merge
 into `main` is managed outside the methodology. See [ADR-9](docs/adr/0009-roles-ownership-and-review.md).
 
 ### Ways to contribute
@@ -100,7 +100,7 @@ Every participant can contribute in either or both of two ways, and choose per t
 
 * **Through issues.** Discussing in wayfinder and grilling issues, and reviewing pull requests in the GitHub web
   interface. This needs no local tooling.
-* **Through git and Claude Code.** Running the `aia-*` skills to work out a decision with AI assistance, propose it
+* **Through git and Claude Code.** Running the `/aia:*` skills to work out a decision with AI assistance, propose it
   in a pull request, and preview the documentation locally.
 
 ### AI when writing, deterministic tools when building
@@ -137,7 +137,7 @@ interface, or changing a relationship's type or protocol) needs an ADR in the sa
 authoritative for what the architecture is; an ADR that disagrees with it is a discrepancy. See
 [ADR-3](docs/adr/0003-adrs-reference-model-elements.md).
 
-**Outputs** are written only by `aia-build`:
+**Outputs** are written only by the build:
 
 * the Arc42 documentation: each section's narrative with its generated blocks, such as the context and
   building-block diagrams, the runtime view of every flow, the deployment mapping and the index of ADRs
@@ -160,59 +160,61 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
    See [ADR-11](docs/adr/0011-discovery-with-maps-and-grilling.md).
 2. **Decision** happens once per resolved issue, in a pull request. A participant using git and Claude Code turns the
    resolution into an ADR, together with the changes to CALM fragments, narrative documentation and engineering spec
-   sources that it implies. Review by the approvers of the affected model elements and the experts for the issue's disciplines is the
-   sign-off. Merging the
-   pull request closes the issue.
-3. **Publication** follows every merge to `main`. `aia-build` regenerates the outputs and proposes them in a pull
+   sources that it implies. Review by the approvers of the affected model elements and the experts for the issue's
+   disciplines is the sign-off. Merging the pull request closes the issue.
+3. **Publication** follows every merge to `main`. The build regenerates the outputs and proposes them in a pull
    request of its own; once that merges, a GitHub Release is created for the new architecture version and labels and
    engineering spec issues are brought in step. Before that, any participant using git can preview the complete
-   documentation with their own contribution included, locally with `aia-preview`; participants who contribute only
+   documentation with their own contribution included, locally with `/aia:preview`; participants who contribute only
    through issues get a preview from a facilitator. See [ADR-8](docs/adr/0008-build-pipeline.md).
-4. **Hand-off** happens once per component or flow, when its architecture is stable enough to implement. `aia-handoff`
+4. **Hand-off** happens once per component or flow, when its architecture is stable enough to implement. `/aia:handoff`
    opens a pull request that records its owners and runs the readiness check: a spec with user stories and
    requirements, satisfied flow requirements, no open issues or deferrals on it, specified interfaces and known
    owners. A flow is handed off with or after all of its components. The lead architect's approval declares the
    hand-off. After the merge, its rendered engineering spec is published as an issue labelled `eng-spec`, assigned to
    its engineering owner and linked to the source file and commit it was rendered from. See
    [ADR-12](docs/adr/0012-hand-off-readiness.md). Engineers discuss the spec on that issue and keep their
-   own backlog in their own repositories. Later changes go through a new decision, and `aia-build` updates the
+   own backlog in their own repositories. Later changes go through a new decision, and the build updates the
    published issue from its source.
 
 ### Skills
 
-| Skill         | Run from        | What it does                                                                                                                                                         |
-|---------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `aia-start`   | any branch      | Takes a resolved issue, updates the local `main` and creates the branch `aia/<issue>-<slug>` for it. Cleans up local branches whose pull request has merged.          |
-| `aia-catchup` | an issue branch | Merges the latest `main` into the branch (never rebases), then runs `aia-verify` on the result so the participant can resolve any discrepancies introduced.               |
-| `aia-verify`  | any branch      | Checks the architecture for consistency and reports findings as errors, warnings or AI advice. Each error the change introduces must be resolved or deferred before the change is merged. |
-| `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
-| `aia-merge`   | an issue branch | Merges the latest `main` into the branch and runs `aia-verify` on the result, then raises a pull request that closes the issue, or updates it. The pull request is squash-merged into one commit `ADR-n: <title>`. |
-| `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
-| `aia-handoff` | any branch      | Opens a hand-off pull request for one or more components and flows: records their owners and runs the readiness check. After the merge, `aia-build` publishes their `eng-spec` issues. |
-| `aia-fix`     | any branch      | Starts a small fix without an issue on a branch `aia/fix-<slug>`; `aia-merge` then raises its pull request.                                                          |
-| `aia-version-bump` | any branch | For the lead architect: bumps the architecture version's major or minor in `aia.json` and opens the pull request for it.                                             |
-| `aia-bootstrap` | any branch    | Sets up an instance, or changes its configuration, through a guided interview: writes `aia.json`, the folders, the workflow stubs and the labels, and offers a baseline issue for an existing system. |
+The plugin's skills are named `/aia:<skill>`. Each is specified in [`docs/skills/`](docs/skills/), and the rules they
+all follow are in [ADR-24](docs/adr/0024-skill-catalogue.md). The build is CI, not a skill.
+
+| Skill                                              | Run from        | What it does |
+|----------------------------------------------------|-----------------|--------------|
+| [`/aia:bootstrap`](docs/skills/bootstrap.md)       | any branch      | Sets up an instance, changes its configuration or upgrades its methodology release through a guided interview: writes `aia.json`, the folders, the workflow stubs, the pinned plugin settings and the labels, and offers a baseline issue for an existing system. |
+| [`/aia:discover`](docs/skills/discover.md)         | any branch      | Charts a map, or takes a named or the next frontier ticket, claims it and grills it to a resolution, locally by default or on the issue when asked. |
+| [`/aia:start`](docs/skills/start.md)               | any branch      | Takes a resolved issue, updates the local `main`, creates the branch `aia/<issue>-<slug>` and drafts the ADR and the changes to the other sources from the resolution. Cleans up local branches whose pull request has merged. |
+| [`/aia:catchup`](docs/skills/catchup.md)           | an issue branch | Merges the latest `main` into the branch (never rebases), then runs `/aia:verify` on the result so the participant can resolve any discrepancies introduced. |
+| [`/aia:verify`](docs/skills/verify.md)             | any branch      | Checks the architecture for consistency and reports findings as errors, warnings or AI advice. Each error the change introduces must be resolved or deferred before the change is merged. |
+| [`/aia:preview`](docs/skills/preview.md)           | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores, stamped as a preview. It uses the same tooling as the build. |
+| [`/aia:merge`](docs/skills/merge.md)               | an issue branch | Merges the latest `main` into the branch and runs `/aia:verify` on the result, then raises a pull request that closes the issue, or updates it. The pull request is squash-merged into one commit `ADR-n: <title>`. |
+| [`/aia:fix`](docs/skills/fix.md)                   | any branch      | Starts a small fix without an issue on a branch `aia/fix-<slug>`; `/aia:merge` then raises its pull request. |
+| [`/aia:handoff`](docs/skills/handoff.md)           | any branch      | Opens a hand-off pull request for one or more components and flows: records their owners and runs the readiness check. After the merge, the build publishes their `eng-spec` issues. |
+| [`/aia:version-bump`](docs/skills/version-bump.md) | any branch      | For the lead architect: bumps the architecture version's major or minor in `aia.json` and opens the pull request for it. |
 
 ### An issue's way through the workflow
 
 1. Someone opens an issue, or picks one from a wayfinder map. Participants discuss it until its resolution is
    recorded (Discovery).
-2. A participant runs `aia-start` for the resolved issue and, with AI assistance, drafts the ADR and the changes to the
-   other sources. They can run `aia-verify` for a consistency report, and `aia-preview` to see the complete
+2. A participant runs `/aia:start` for the resolved issue and, with AI assistance, drafts the ADR and the changes to the
+   other sources. They can run `/aia:verify` for a consistency report, and `/aia:preview` to see the complete
    documentation with their changes, at any time.
-3. When others have merged into `main` in the meantime, the participant runs `aia-catchup` and resolves any
+3. When others have merged into `main` in the meantime, the participant runs `/aia:catchup` and resolves any
    discrepancies it reports.
-4. The participant runs `aia-merge` to raise the pull request (Decision). Reviewers comment in the web interface, and
-   the participant runs `aia-merge` again to update the pull request with their changes.
-5. Merging the pull request closes the issue and deletes the branch. The participant's next `aia-start` cleans up
+4. The participant runs `/aia:merge` to raise the pull request (Decision). Reviewers comment in the web interface, and
+   the participant runs `/aia:merge` again to update the pull request with their changes.
+5. Merging the pull request closes the issue and deletes the branch. The participant's next `/aia:start` cleans up
    their local copy of it.
-6. CI runs `aia-build`, which raises a pull request with the regenerated outputs (Publication).
+6. CI runs the build, which raises a pull request with the regenerated outputs (Publication).
 
 Small fixes that change nothing structural, such as a description, a label or metadata, may skip the issue and the
-ADR: `aia-fix` starts them, and they go straight to a reviewed pull request. `aia-verify` sends any pull request with a structural change back
-through the full workflow.
+ADR: `/aia:fix` starts them, and they go straight to a reviewed pull request. `/aia:verify` sends any pull request with
+a structural change back through the full workflow.
 
-`aia-verify` checks the whole architecture, but only errors that a pull request introduces block it. Deterministic
+`/aia:verify` checks the whole architecture, but only errors that a pull request introduces block it. Deterministic
 checks yield errors and warnings; AI judgements, such as whether an ADR's prose matches the model, are advice and
 never block. They come from the participant's own session, and in CI only when the instance turns them on. An error
 may be deferred to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect approves; errors
@@ -224,15 +226,15 @@ The architecture is committed to the repository, but many participants change it
 two branches change the same lines, so the repository is laid out so that every file has a single writer, or two
 contributions never touch the same lines.
 
-1. **Participants edit sources; only `aia-build` writes outputs.** On issue branches, participants change only the
-   sources. `aia-preview` builds into a directory ignored by git. After each merge, CI regenerates the outputs in
+1. **Participants edit sources; only the build writes outputs.** On issue branches, participants change only the
+   sources. `/aia:preview` builds into a directory ignored by git. After each merge, CI regenerates the outputs in
    `docs/architecture/` and proposes them to `main` in a pull request of its own. The outputs stay committed and
    browsable, but they have one writer and cannot conflict. A CI check rejects any pull request that edits them by
    hand.
 2. **One small file per thing.** Each ADR is its own file, and the CALM model is kept as one fragment per node,
    relationship or flow rather than a single large document. Tooling assembles the fragments into the full CALM
-   architecture in `docs/architecture/calm/architecture.json`. Two participants adding different nodes therefore add different
-   files. See [ADR-5](docs/adr/0005-model-fragments-and-instance-without-code.md).
+   architecture in `docs/architecture/calm/architecture.json`. Two participants adding different nodes therefore add
+   different files. See [ADR-5](docs/adr/0005-model-fragments-and-instance-without-code.md).
 3. **ADR identifiers cannot collide.** Sequential numbers break when two branches both create the next number, so an
    ADR is identified by the issue it resolves: `ADR-42`, in `docs/adr/0042-<slug>.md`. Its status is derived, never
    stored, and any index of ADRs is generated, never maintained by hand. See
@@ -242,10 +244,10 @@ contributions never touch the same lines.
 5. **Generation is deterministic.** Outputs are produced with sorted keys, a stable order and a formatter, so
    regenerating unchanged sources produces no diff.
 6. **Branches are verified up to date before merging.** Branch protection requires a pull request to contain the
-   latest `main`, and `aia-verify` runs in CI as a required check. This catches what git cannot: two changes that are
+   latest `main`, and `/aia:verify` runs in CI as a required check. This catches what git cannot: two changes that are
    each consistent on their own but contradict each other once combined. It also means consistency does not rely on
    participants remembering to run the skills. Where the repository's GitHub plan does not offer branch protection,
-   these rules hold by convention and `aia-verify` runs as an advisory check. Branches take `main` by merge, never by
+   these rules hold by convention and `/aia:verify` runs as an advisory check. Branches take `main` by merge, never by
    rebase, so nobody force-pushes, and each pull request reaches `main` as a single squash commit. The skills name
    every branch; see [ADR-14](docs/adr/0014-issue-branch-mechanics.md).
 7. **Branches are short-lived.** One branch per issue, merged and ended, keeps the distance from `main` small, which
@@ -258,9 +260,9 @@ files. The methodology repository provides everything else, released together un
 
 * **A tooling package** with the `aia` command line (`assemble`, `verify`, `render` and `sync`), depending on a
   pinned CALM CLI.
-* **Reusable GitHub workflows** for pull requests (`aia-verify`), for `main` (`aia-build`, release and sync) and for
+* **Reusable GitHub workflows** for pull requests (verification), for `main` (the build, release and sync) and for
   issue notifications, which the instance calls from short workflow files.
-* **The plugin** holding the `aia-*` skills, which run the tooling at the pinned version.
+* **The plugin** holding the `/aia:*` skills, which run the tooling at the pinned version.
 
 The instance config, `aia.json` at the instance's root, holds the architecture version's major.minor as `version`,
 pins the methodology release as `methodology`, and holds the path to the
@@ -276,6 +278,25 @@ the build workflow. The build writes the version into the outputs, and once its 
 release whose generated notes list the decisions merged since the last one. Local previews are stamped
 `<major>.<minor>.dev0`. See
 [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md).
+
+## Getting started
+
+The skills come as the `aia` plugin from this repository's marketplace. To set up a new instance, the lead architect
+installs the plugin for their user, pinned to a release, and runs `/aia:bootstrap` in a clone of the instance's
+repository:
+
+```sh
+claude plugin install aia --marketplace MrMatAP/ai-assisted-architecture#vX.Y.Z
+```
+
+`/aia:bootstrap` writes `.claude/settings.json`, which pins the marketplace to the instance's methodology release.
+Every participant then trusts the folder and installs the plugin once per clone:
+
+```sh
+claude plugin install aia@aia --scope project
+```
+
+See [ADR-24](docs/adr/0024-skill-catalogue.md) and the [skill specifications](docs/skills/).
 
 ## Open questions
 

@@ -11,9 +11,9 @@ contributors: []
 
 Handing a component or flow to engineering must be deliberate and recorded, yet "stable enough" is a judgement. The
 methodology splits the two: a deterministic readiness check decides whether an element *can* be handed off, and the
-approvers of a hand-off pull request decide whether it *should* be now. `aia-handoff` opens that pull request; the lead
-architect's approval is the declaration, and `aia-build` publishes the `eng-spec` issue after the merge. This amends
-ADR-6, in which `aia-handoff` published the issue directly, and ADR-7, whose readiness check it defines.
+approvers of a hand-off pull request decide whether it *should* be now. `/aia:handoff` opens that pull request; the lead
+architect's approval is the declaration, and the build publishes the `eng-spec` issue after the merge. This amends
+ADR-6, in which `/aia:handoff` published the issue directly, and ADR-7, whose readiness check it defines.
 
 ## Readiness criteria
 
@@ -32,10 +32,10 @@ An element is ready when, on the hand-off pull request, all of these hold as err
 
 ## The hand-off pull request
 
-- `aia-handoff` creates it for one or more elements, for example a flow with its components. It fills in `owners` and
+- `/aia:handoff` creates it for one or more elements, for example a flow with its components. It fills in `owners` and
   sets `handed_off: <date>` in each spec source's front-matter, and runs the readiness check.
 - The lead architect's approval declares the hand-off; the elements' approvers review it like any other change.
-- After the merge, `aia-build` publishes each `eng-spec` issue (ADR-6) and keeps it in step from then on.
+- After the merge, the build publishes each `eng-spec` issue (ADR-6) and keeps it in step from then on.
 
 ## After hand-off
 
@@ -52,7 +52,7 @@ larger change.
 
 ## Considered Options
 
-- **Publishing directly from `aia-handoff` on `main`**: an unreviewed publication from a local session.
+- **Publishing directly from `/aia:handoff` on `main`**: an unreviewed publication from a local session.
 - **Readiness as an AI judgement**: not reproducible; the judgement belongs to the approvers.
 - **Flows ready independently of their components**: engineers would receive end-to-end requirements for components
   nobody owns yet.
