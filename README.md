@@ -53,6 +53,7 @@ The model is the master of which components and flows exist, and labels follow i
 | `actor::<name>`       | an actor                                                                    |
 | `discipline::<name>`  | a discipline on the instance's roster, such as compliance                   |
 | `aia:on-issue`        | an issue grilled in comments rather than in the claimant's own session      |
+| `aia:after-handoff`   | an open question that does not hold back hand-off, set by the lead architect |
 
 An issue may carry several labels of each kind; an engineering spec issue normally concerns a single component. A
 label is named after the slug of its element's name, and its description holds the element's unique id, so a label
@@ -161,9 +162,13 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
    request of its own. Before that, any participant
    can preview the complete documentation with their own contribution included: locally with `aia-preview`, or,
    for participants who contribute only through issues, as a preview that CI renders for every pull request.
-4. **Hand-off** happens once per component or flow, when its architecture is stable enough to implement. Its
-   rendered engineering spec is published as an issue labelled `eng-spec`, assigned to its engineering owner and
-   linked to the source file and commit it was rendered from. Engineers discuss the spec on that issue and keep their
+4. **Hand-off** happens once per component or flow, when its architecture is stable enough to implement. `aia-handoff`
+   opens a pull request that records its owners and runs the readiness check: a spec with user stories and
+   requirements, satisfied flow requirements, no open issues or deferrals on it, specified interfaces and known
+   owners. A flow is handed off with or after all of its components. The lead architect's approval declares the
+   hand-off. After the merge, its rendered engineering spec is published as an issue labelled `eng-spec`, assigned to
+   its engineering owner and linked to the source file and commit it was rendered from. See
+   [ADR-12](docs/adr/0012-hand-off-readiness.md). Engineers discuss the spec on that issue and keep their
    own backlog in their own repositories. Later changes go through a new decision, and `aia-build` updates the
    published issue from its source.
 
@@ -177,7 +182,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 | `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
 | `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
 | `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
-| `aia-handoff` | `main`          | Publishes the rendered engineering spec of a component or flow as an `eng-spec` issue. `aia-build` keeps the issue in step with its source afterwards.               |
+| `aia-handoff` | any branch      | Opens a hand-off pull request for one or more components and flows: records their owners and runs the readiness check. After the merge, `aia-build` publishes their `eng-spec` issues. |
 | `aia-bootstrap` | any branch    | Sets up an instance, or changes its configuration, through a guided interview: writes `aia.json`, the folders, the workflow stubs and the labels, and offers a baseline issue for an existing system. |
 
 ### An issue's way through the workflow

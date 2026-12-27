@@ -12,8 +12,9 @@ contributors: []
 Every component and every flow has an engineering spec. Its source in git holds only what cannot be derived from the
 model and the ADRs: user stories, requirements with success criteria, failure handling and notes. Everything else is
 generated when the spec is rendered. A flow spec carries the end-to-end requirements that no single component owns,
-and component requirements trace to the flow requirements they satisfy. `aia-handoff` publishes a rendered spec once
-as an `eng-spec` issue; from then on `aia-build` keeps the issue in step with its source.
+and component requirements trace to the flow requirements they satisfy. Once a hand-off pull request merges
+(ADR-12), `aia-build` publishes the rendered spec as an `eng-spec` issue and from then on keeps the issue in step with
+its source.
 
 ## Sources
 
@@ -69,10 +70,10 @@ requirement that no component requirement satisfies.
 
 ## Publication
 
-- `aia-handoff` publishes the rendered spec once, as an issue labelled `eng-spec` and with the element's component and
-  flow labels, assigned to the engineering owner, with a footer linking the source path and the commit it was rendered
-  from. A flow spec's engineering owner is whoever owns its end-to-end verification. Component spec issues link to the
-  issues of their flows.
+- After a hand-off pull request merges (ADR-12), `aia-build` publishes the rendered spec once, as an issue labelled
+  `eng-spec` and with the element's component and flow labels, assigned to the engineering owner, with a footer
+  linking the source path and the commit it was rendered from. A flow spec's engineering owner is whoever owns its
+  end-to-end verification. Component spec issues link to the issues of their flows.
 - After a merge that changes a handed-off rendered spec, `aia-build` rewrites the issue body and comments with what
   changed (requirements added or altered, flows joined or left), notifying the engineering owner. This is a side
   effect on the repository, like label sync; the outputs stay deterministic.

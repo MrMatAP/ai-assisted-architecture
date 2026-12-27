@@ -58,7 +58,7 @@ the file needs the lead architect's approval. Deferring an error turns it into a
 
 `aia-verify` evaluates the branch merged with the latest `main`. A finding that also occurs on `main` is reported once
 as a warning; only findings the pull request introduces are errors. The hand-off readiness check is a stricter run on
-`main` for one element.
+a hand-off pull request for the elements it hands off; its criteria are in ADR-12.
 
 ## Where it runs
 

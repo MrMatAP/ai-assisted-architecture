@@ -152,6 +152,14 @@ _Avoid_: owner (before hand-off), reviewer
 Whoever takes over a component or flow at hand-off, with an engineering and a runtime aspect.
 _Avoid_: lead, maintainer, steward
 
+**Hand-off**:
+The reviewed transfer of a component or flow to engineering, after which its engineering spec is published.
+_Avoid_: release, sign-off
+
+**Readiness check**:
+The deterministic criteria a component or flow must meet before it can be handed off.
+_Avoid_: quality gate, definition of ready
+
 **Engineering spec**:
 The description of what engineers must build for one component or one flow, published as an issue at hand-off.
 _Avoid_: ticket, design doc
