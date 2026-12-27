@@ -91,6 +91,14 @@ _Avoid_: release, methodology version
 The issue through which an existing system's architecture is brought into an instance.
 _Avoid_: import ticket, migration issue
 
+**Issue branch**:
+The branch on which one decision is drafted, named after the issue it resolves.
+_Avoid_: feature branch, topic branch
+
+**Squash commit**:
+The single commit through which a pull request reaches `main`, titled with the ADR it adds.
+_Avoid_: merge commit
+
 **Discrepancy**:
 A disagreement between sources, such as an ADR naming a model element that does not exist.
 _Avoid_: inconsistency

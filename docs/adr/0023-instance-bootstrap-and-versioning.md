@@ -51,8 +51,9 @@ in `aia.json`, and `aia-build` bumps micro on every run and tags `main`.
 }
 ```
 
-- `version` in `aia.json` holds the instance architecture's major.minor. The lead architect changes it in a pull
-  request of its own, never as part of a decision, because concurrent decisions would clash over it.
+- `version` in `aia.json` holds the instance architecture's major.minor. The lead architect changes it with
+  `aia-version-bump`, in a pull request of its own (ADR-14), never as part of a decision, because concurrent decisions
+  would clash over it.
 - `aia-build` bumps micro on every run: the next micro after the highest `v<major>.<minor>.*` tag, or 0 after
   major.minor changes. It tags `main` with `vX.Y.Z` once its pull request merges, and writes the version into its
   outputs. Git tags are the source of truth for the full version.

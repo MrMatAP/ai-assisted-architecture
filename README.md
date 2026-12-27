@@ -181,13 +181,15 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 
 | Skill         | Run from        | What it does                                                                                                                                                         |
 |---------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `aia-start`   | any branch      | Takes a resolved issue, updates the local `main` and creates a branch for that issue from it. Cleans up a previous branch that has been merged and deleted.          |
-| `aia-catchup` | an issue branch | Brings the branch up to date with the latest `main`, then runs `aia-verify` on the result so the participant can resolve any discrepancies introduced.               |
+| `aia-start`   | any branch      | Takes a resolved issue, updates the local `main` and creates the branch `aia/<issue>-<slug>` for it. Cleans up local branches whose pull request has merged.          |
+| `aia-catchup` | an issue branch | Merges the latest `main` into the branch (never rebases), then runs `aia-verify` on the result so the participant can resolve any discrepancies introduced.               |
 | `aia-verify`  | any branch      | Checks the architecture for consistency and reports findings as errors, warnings or AI advice. Each error the change introduces must be resolved or deferred before the change is merged. |
 | `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
-| `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
+| `aia-merge`   | an issue branch | Merges the latest `main` into the branch and runs `aia-verify` on the result, then raises a pull request that closes the issue, or updates it. The pull request is squash-merged into one commit `ADR-n: <title>`. |
 | `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
 | `aia-handoff` | any branch      | Opens a hand-off pull request for one or more components and flows: records their owners and runs the readiness check. After the merge, `aia-build` publishes their `eng-spec` issues. |
+| `aia-fix`     | any branch      | Starts a small fix without an issue on a branch `aia/fix-<slug>`; `aia-merge` then raises its pull request.                                                          |
+| `aia-version-bump` | any branch | For the lead architect: bumps the architecture version's major or minor in `aia.json` and opens the pull request for it.                                             |
 | `aia-bootstrap` | any branch    | Sets up an instance, or changes its configuration, through a guided interview: writes `aia.json`, the folders, the workflow stubs and the labels, and offers a baseline issue for an existing system. |
 
 ### An issue's way through the workflow
@@ -206,7 +208,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 6. CI runs `aia-build`, which raises a pull request with the regenerated outputs (Publication).
 
 Small fixes that change nothing structural, such as a description, a label or metadata, may skip the issue and the
-ADR: they go straight to a reviewed pull request. `aia-verify` sends any pull request with a structural change back
+ADR: `aia-fix` starts them, and they go straight to a reviewed pull request. `aia-verify` sends any pull request with a structural change back
 through the full workflow.
 
 `aia-verify` checks the whole architecture, but only errors that a pull request introduces block it. Deterministic
@@ -242,7 +244,9 @@ contributions never touch the same lines.
    latest `main`, and `aia-verify` runs in CI as a required check. This catches what git cannot: two changes that are
    each consistent on their own but contradict each other once combined. It also means consistency does not rely on
    participants remembering to run the skills. Where the repository's GitHub plan does not offer branch protection,
-   these rules hold by convention and `aia-verify` runs as an advisory check.
+   these rules hold by convention and `aia-verify` runs as an advisory check. Branches take `main` by merge, never by
+   rebase, so nobody force-pushes, and each pull request reaches `main` as a single squash commit. The skills name
+   every branch; see [ADR-14](docs/adr/0014-issue-branch-mechanics.md).
 7. **Branches are short-lived.** One branch per issue, merged and ended, keeps the distance from `main` small, which
    keeps both textual conflicts and discrepancies small.
 
