@@ -61,7 +61,7 @@ jobs:
         npx --yes @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} plugin validate --strict .
         npx --yes @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} plugin validate --strict plugins/aia
     - name: Pack the tooling package
-      run: npm pack --workspace packages/aia --pack-destination build
+      run: mkdir -p build && npm pack --workspace packages/aia --pack-destination build
     - name: Keep the package
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
