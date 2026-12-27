@@ -164,9 +164,10 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
    sign-off. Merging the
    pull request closes the issue.
 3. **Publication** follows every merge to `main`. `aia-build` regenerates the outputs and proposes them in a pull
-   request of its own. Before that, any participant
-   can preview the complete documentation with their own contribution included: locally with `aia-preview`, or,
-   for participants who contribute only through issues, as a preview that CI renders for every pull request.
+   request of its own; once that merges, a GitHub Release is created for the new architecture version and labels and
+   engineering spec issues are brought in step. Before that, any participant using git can preview the complete
+   documentation with their own contribution included, locally with `aia-preview`; participants who contribute only
+   through issues get a preview from a facilitator. See [ADR-8](docs/adr/0008-build-pipeline.md).
 4. **Hand-off** happens once per component or flow, when its architecture is stable enough to implement. `aia-handoff`
    opens a pull request that records its owners and runs the readiness check: a spec with user stories and
    requirements, satisfied flow requirements, no open issues or deferrals on it, specified interfaces and known
@@ -224,13 +225,13 @@ two branches change the same lines, so the repository is laid out so that every 
 contributions never touch the same lines.
 
 1. **Participants edit sources; only `aia-build` writes outputs.** On issue branches, participants change only the
-   sources. `aia-preview` builds into a directory ignored by git. After each merge, CI regenerates the outputs and
-   proposes them to `main` in a pull request of its own. The outputs stay committed and browsable, but they have one
-   writer and cannot conflict. A
-   CI check rejects any pull request that edits them by hand.
+   sources. `aia-preview` builds into a directory ignored by git. After each merge, CI regenerates the outputs in
+   `docs/architecture/` and proposes them to `main` in a pull request of its own. The outputs stay committed and
+   browsable, but they have one writer and cannot conflict. A CI check rejects any pull request that edits them by
+   hand.
 2. **One small file per thing.** Each ADR is its own file, and the CALM model is kept as one fragment per node,
    relationship or flow rather than a single large document. Tooling assembles the fragments into the full CALM
-   architecture in `docs/calm/architecture.json`. Two participants adding different nodes therefore add different
+   architecture in `docs/architecture/calm/architecture.json`. Two participants adding different nodes therefore add different
    files. See [ADR-5](docs/adr/0005-model-fragments-and-instance-without-code.md).
 3. **ADR identifiers cannot collide.** Sequential numbers break when two branches both create the next number, so an
    ADR is identified by the issue it resolves: `ADR-42`, in `docs/adr/0042-<slug>.md`. Its status is derived, never
@@ -255,9 +256,10 @@ contributions never touch the same lines.
 An instance of the methodology holds no tooling code: only its sources, its outputs, a config file and thin workflow
 files. The methodology repository provides everything else, released together under one `vX.Y.Z` tag:
 
-* **A tooling package** with the assembler and the diagram renderer, depending on a pinned CALM CLI.
-* **Reusable GitHub workflows** for `aia-verify`, `aia-build` and the preview of every pull request, which the
-  instance calls from short workflow files.
+* **A tooling package** with the `aia` command line (`assemble`, `verify`, `render` and `sync`), depending on a
+  pinned CALM CLI.
+* **Reusable GitHub workflows** for pull requests (`aia-verify`), for `main` (`aia-build`, release and sync) and for
+  issue notifications, which the instance calls from short workflow files.
 * **The plugin** holding the `aia-*` skills, which run the tooling at the pinned version.
 
 The instance config, `aia.json` at the instance's root, holds the architecture version's major.minor as `version`,
@@ -268,9 +270,11 @@ ships a neutral default brand.
 
 ### Versioning
 
-An instance's architecture is versioned `major.minor.micro`, and git tags `vX.Y.Z` on `main` are the source of truth.
-The lead architect sets major.minor in `aia.json` in a pull request of its own; `aia-build` bumps micro on every run,
-tags `main` once its pull request merges, and writes the version into the outputs. See
+An instance's architecture is versioned `major.minor.micro`, and GitHub Releases `vX.Y.Z` on `main` are the source
+of truth. The lead architect sets major.minor in `aia.json` in a pull request of its own; micro is the run number of
+the build workflow. The build writes the version into the outputs, and once its pull request merges it creates a
+release whose generated notes list the decisions merged since the last one. Local previews are stamped
+`<major>.<minor>.dev0`. See
 [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md).
 
 ## Open questions

@@ -54,15 +54,26 @@ in `aia.json`, and `aia-build` bumps micro on every run and tags `main`.
 - `version` in `aia.json` holds the instance architecture's major.minor. The lead architect changes it with
   `aia-version-bump`, in a pull request of its own (ADR-14), never as part of a decision, because concurrent decisions
   would clash over it.
-- `aia-build` bumps micro on every run: the next micro after the highest `v<major>.<minor>.*` tag, or 0 after
-  major.minor changes. It tags `main` with `vX.Y.Z` once its pull request merges, and writes the version into its
-  outputs. Git tags are the source of truth for the full version.
+- Micro is the run number of `aia-main.yml`, computed by `mrmat-versioning-action` with major.minor from
+  `version`. It always increases, needs no tag lookup and cannot collide; it has gaps (every run consumes a number)
+  and does not restart when major.minor changes (`2.1.57` may be followed by `2.2.59`). `aia-build` writes the
+  version into its outputs and names its pull request after it.
+- Once a build pull request merges, `mrmat-release-action` creates a GitHub Release `vX.Y.Z` on `main` with
+  generated notes, which list the decision and fix pull requests merged since the previous release; no `latest` tag
+  is moved. Releases, and their tags, are the source of truth for the full version.
+- Local previews (`aia-preview`) are stamped `<major>.<minor>.dev0` and marked PREVIEW; only `aia-main.yml` on `main`
+  produces a release version.
+- The reusable workflow calls `mrmat-versioning-action` and `mrmat-release-action` pinned by commit hash.
+- The methodology repository versions itself the same way (`ecosystem: javascript`): its release build writes the
+  computed version into the npm package and `plugin.json`, so tag, package and plugin versions always agree.
 - `aia-verify` blocks a `version` lower than the latest tag's major.minor.
 - `methodology` pins the methodology release used for the tooling, workflows and plugin (ADR-5).
 
 ## Considered Options
 
 - **Claimants choose a major or minor bump in their pull request**: concurrent pull requests would clash.
+- **Micro as one more than the highest tag**: needs a tag lookup and can race; the run number cannot.
+- **Bare tags without releases**: no readable changelog of the architecture.
 - **Bootstrap creates the repository**: repository management lies outside the methodology.
 - **Bootstrap writes the baseline ADR**: bringing in an existing system is design work and belongs in the regular
   workflow.

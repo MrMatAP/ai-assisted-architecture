@@ -23,7 +23,7 @@ A file participants change through pull requests, from which the outputs are bui
 _Avoid_: input, original
 
 **Output**:
-A file written only by the build, rendered from the sources without AI.
+A file under `docs/architecture/`, written only by the build and rendered from the sources without AI.
 _Avoid_: artefact (when meaning only generated files), generated docs
 
 **ADR**:
@@ -83,8 +83,13 @@ _Avoid_: initial import, bootstrap ADR
 The identifier of an ADR, taken from the issue it resolves, such as `ADR-42` or `ADR-42.2`.
 _Avoid_: ADR number (when meaning a sequence)
 
+**Build pull request**:
+The pull request through which the build proposes regenerated outputs to `main`, titled with the next architecture
+version.
+_Avoid_: release PR, integration PR
+
 **Architecture version**:
-The `major.minor.micro` version of an instance's architecture, tagged on `main` by the build.
+The `major.minor.micro` version of an instance's architecture, released on `main` by the build.
 _Avoid_: release, methodology version
 
 **Baseline issue**:

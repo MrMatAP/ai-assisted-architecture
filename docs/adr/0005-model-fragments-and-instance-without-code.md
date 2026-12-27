@@ -12,8 +12,9 @@ contributors: []
 CALM has no include or merge mechanism, yet many participants change the model at once, so each model element is its
 own source file and tooling assembles them. An instance keeps its fragments in `docs/model/`: a header
 `architecture.json` plus `nodes/`, `relationships/` and `flows/`, one plain JSON file per element named after its
-`unique-id`. The assembler writes the single CALM architecture to `docs/calm/architecture.json`. All tooling comes
-from the methodology repository, so an instance holds only sources, outputs, a config file and thin workflow stubs.
+`unique-id`. The assembler writes the single CALM architecture to `docs/architecture/calm/architecture.json`
+(ADR-8). All tooling comes from the methodology repository, so an instance holds only sources, outputs, a config
+file and thin workflow stubs.
 
 ## Considered Options
 

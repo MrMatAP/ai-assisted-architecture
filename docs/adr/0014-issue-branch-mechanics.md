@@ -64,8 +64,8 @@ local branch with commits that are not pushed is reported, never deleted.
 - squash merging only, auto-merge allowed (for `build.auto_merge`), head branches deleted automatically;
 - GitHub Actions allowed to create pull requests.
 
-Required approvals are not set by the methodology. Outputs edited by hand on any branch other than `integration/*` are
-a non-deferrable `aia-verify` error (ADR-7).
+Required approvals are not set by the methodology. Outputs under `docs/architecture/` edited by hand on any branch
+other than `integration/*` are a non-deferrable `aia-verify` error (ADR-7).
 
 ## Considered Options
 

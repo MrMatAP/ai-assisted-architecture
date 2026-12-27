@@ -24,7 +24,7 @@ Code plus the ids it concerns form the finding's fingerprint.
 | Check                                                                                                                                                      | Severity                             | Deferrable |
 |------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------|------------|
 | `calm validate` on the assembled model (schema, dangling references)                                                                                       | error                                | no         |
-| Outputs edited by hand on a branch other than `integration/*` (ADR-14)                                                                                     | error                                | no         |
+| Outputs under `docs/architecture/` edited on a branch other than `integration/*` (ADR-8, ADR-14)                                                           | error                                | no         |
 | Every structural change has an ADR in the same pull request (ADR-3)                                                                                        | error                                | no         |
 | Every internal node belongs to exactly one component (ADR-10)                                                                                              | error                                | no         |
 | Label names unique and at most 50 characters (ADR-10)                                                                                                      | error                                | no         |
