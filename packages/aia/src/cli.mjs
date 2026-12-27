@@ -12,7 +12,8 @@ export function toolingVersion() {
  */
 export const commands = {
     assemble: (args) => import('./commands/assemble.mjs').then((m) => m.run(args)),
-    verify: (args) => import('./commands/verify.mjs').then((m) => m.run(args))
+    verify: (args) => import('./commands/verify.mjs').then((m) => m.run(args)),
+    diagram: (args) => import('./commands/diagram.mjs').then((m) => m.run(args))
 }
 
 const USAGE = `Usage: aia <command> [options]

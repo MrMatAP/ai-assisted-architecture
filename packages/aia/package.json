@@ -9,7 +9,8 @@
   },
   "files": [
     "bin/",
-    "src/"
+    "src/",
+    "brand/"
   ],
   "engines": {
     "node": "^22.18.0 || >=23.6.0 <26 || >=26.15.1 <27"
@@ -24,6 +25,10 @@
   },
   "dependencies": {
     "@finos/calm-cli": "1.78.0",
+    "@resvg/resvg-js": "2.6.2",
+    "dejavu-fonts-ttf": "2.37.3",
+    "elkjs": "0.12.2",
+    "opentype.js": "2.0.2",
     "yaml": "2.9.1"
   }
 }
