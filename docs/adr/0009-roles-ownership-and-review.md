@@ -72,3 +72,5 @@ and requests their reviews; it blocks only when the instance enables enforcement
   }
   ```
 - Who may merge into `main` is managed outside the methodology.
+- A discipline expert without GitHub is a roster entry by name, and approves through a facilitator's review on their
+  behalf (ADR-11).

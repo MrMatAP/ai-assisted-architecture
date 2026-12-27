@@ -52,6 +52,7 @@ The model is the master of which components and flows exist, and labels follow i
 | `external::<name>`    | an external system                                                          |
 | `actor::<name>`       | an actor                                                                    |
 | `discipline::<name>`  | a discipline on the instance's roster, such as compliance                   |
+| `aia:on-issue`        | an issue grilled in comments rather than in the claimant's own session      |
 
 An issue may carry several labels of each kind; an engineering spec issue normally concerns a single component. A
 label is named after the slug of its element's name, and its description holds the element's unique id, so a label
@@ -143,11 +144,14 @@ authoritative for what the architecture is; an ADR that disagrees with it is a d
 
 The work runs in four phases. Each has its own rhythm, and all four run at the same time for different topics.
 
-1. **Discovery** runs continuously, in issues. Wayfinder maps chart the open questions, and grilling issues work them
-   out. Anyone can open an issue or comment on one. The experts an issue concerns are brought in while it is
-   discussed, not only when a pull request is reviewed: once an issue carries component, flow or discipline labels, the
-   approvers of those components and flows and the experts for those disciplines are asked to take part. Discovery of a question ends when its resolution is recorded
-   on the issue.
+1. **Discovery** runs continuously, in issues. A root wayfinder map, charted by the lead architect, holds the open
+   questions, and grilling works them out. Anyone can open an issue or comment on one; issues opened outside a map
+   are triaged onto it. By default the claimant grills a question in their own Claude Code session and posts only
+   the resolution. When they ask for it, the issue is labelled `aia:on-issue`, the grilling rounds are posted as
+   comments, and the approvers of the components and flows it concerns and the experts for its disciplines are
+   mentioned. Experts without GitHub take part through a facilitator, who posts their answers on their behalf.
+   Discovery of a question ends when its resolution comment is recorded on the issue, following a fixed template.
+   See [ADR-11](docs/adr/0011-discovery-with-maps-and-grilling.md).
 2. **Decision** happens once per resolved issue, in a pull request. A participant using git and Claude Code turns the
    resolution into an ADR, together with the changes to CALM fragments, narrative documentation and engineering spec
    sources that it implies. Review by the approvers of the affected model elements and the experts for the issue's disciplines is the

@@ -115,6 +115,22 @@ A participant who shaped a decision by commenting on its issue or reviewing its 
 participant names.
 _Avoid_: co-author, reviewer (when meaning the recorded list)
 
+**Facilitator**:
+A participant who relays questions to an expert without GitHub and posts the expert's answers on their behalf.
+_Avoid_: proxy, delegate
+
+**On-behalf answer**:
+A comment or review in which a facilitator states who actually gave the answer, which counts as that person's.
+_Avoid_: proxy vote, relayed comment
+
+**Root map**:
+The wayfinder map that holds an instance's open architecture questions, charted by the lead architect.
+_Avoid_: master map, backlog
+
+**Resolution comment**:
+The comment that records an issue's resolution in a fixed template, from which a decision is drafted.
+_Avoid_: summary, conclusion
+
 **Lead architect**:
 The participant accountable for the consistency of the whole architecture, and the fallback approver.
 _Avoid_: chief architect, architecture owner
