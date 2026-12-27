@@ -1,0 +1,123 @@
+# Reusable workflow of the AI-Assisted Architecture methodology (ADR-7, ADR-8): verifies a pull request of an
+# instance. Called from the instance's .github/workflows/aia-pr.yml stub, which /aia:bootstrap installs.
+#
+# Reports the aia-verify commit status, check annotations and one comment on the pull request that it keeps up to
+# date. AI advice runs only when verify.ai_advice_in_ci is on in aia.json and the caller passes anthropic-api-key.
+name: aia-pr
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node version for the tooling
+        type: string
+        default: 26.15.1
+      claude-code-version:
+        description: Claude Code version for AI advice
+        type: string
+        default: 2.1.352
+      tooling:
+        description: npm package spec of the tooling; default @mrmatap/aia at the methodology version in aia.json
+        type: string
+        default: ''
+    secrets:
+      anthropic-api-key:
+        description: API key for AI advice; only used when verify.ai_advice_in_ci is on
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+jobs:
+  verify:
+    name: aia-verify
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+    - name: Check out the pull request
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Pick the tooling
+      env:
+        TOOLING: ${{ inputs.tooling }}
+      run: |
+        methodology=$(node -p "require('./aia.json').methodology")
+        echo "AIA_PACKAGE=${TOOLING:-@mrmatap/aia@${methodology}}" >> "$GITHUB_ENV"
+        echo "AI_ADVICE=$(node -p "Boolean(require('./aia.json').verify?.ai_advice_in_ci)")" >> "$GITHUB_ENV"
+    - name: Mark aia-verify pending
+      run: gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state=pending -f context=aia-verify -f description="Verifying" --silent
+    - name: Verify
+      id: verify
+      run: |
+        set +e
+        npx --yes "$AIA_PACKAGE" verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
+          --github --repo "$GITHUB_REPOSITORY" --pr "$PR" --out build
+        echo "status=$?" >> "$GITHUB_OUTPUT"
+    - name: Annotate the findings
+      if: always()
+      run: |
+        [ -f build/verify.json ] || exit 0
+        node -e '
+          const r = require("./build/verify.json")
+          const esc = (s) => String(s).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")
+          for (const f of r.findings) {
+            const level = f.severity === "error" ? "error" : f.severity === "warning" ? "warning" : "notice"
+            console.log(`::${level} ${f.file ? `file=${f.file},` : ""}title=${f.code}::${esc(f.message)}`)
+          }'
+    - name: AI advice
+      if: ${{ env.AI_ADVICE == 'true' }}
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.anthropic-api-key }}
+        CLAUDE_CODE_VERSION: ${{ inputs.claude-code-version }}
+      run: |
+        if [ -z "$ANTHROPIC_API_KEY" ]; then
+          echo "::warning title=aia-verify::verify.ai_advice_in_ci is on, but no anthropic-api-key was passed; skipping AI advice"
+          exit 0
+        fi
+        git diff "origin/${BASE_REF}...HEAD" > build/change.diff
+        npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" -p \
+          --allowedTools "Read,Grep,Glob" \
+          "You give AI advice (ADR-7) on the change in build/change.diff to an AI-Assisted Architecture instance: ADR content versus the model in docs/model, Arc42 narratives versus the model, and requirements in docs/specs versus the ADRs they come from. List at most ten points as Markdown bullets, each starting with **AIA-A001**, naming the file. Advice never blocks. Print only the bullets, or 'No advice.'" \
+          > build/advice.md || echo "AI advice failed; see the log." > build/advice.md
+    - name: Comment on the pull request
+      if: always()
+      run: |
+        [ -f build/verify.md ] || exit 0
+        {
+          echo '<!-- aia-verify -->'
+          cat build/verify.md
+          if [ -s build/advice.md ]; then echo; echo '### AI advice'; echo; cat build/advice.md; fi
+          echo; echo "<sub>Commit ${HEAD_SHA:0:7} · tooling ${AIA_PACKAGE}</sub>"
+        } > build/comment.md
+        id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
+          --jq '[.[] | select(.body | startswith("<!-- aia-verify -->"))][0].id // empty' | head -n 1)
+        body=$(jq -Rs '{body: .}' build/comment.md)
+        if [ -n "$id" ]; then
+          echo "$body" | gh api "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -X PATCH --input - --silent
+        else
+          echo "$body" | gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --input - --silent
+        fi
+    - name: Report aia-verify
+      if: always()
+      env:
+        STATUS: ${{ steps.verify.outputs.status }}
+      run: |
+        if [ "$STATUS" = "0" ]; then state=success; desc=$(node -p "const s=require('./build/verify.json').summary; 'No errors, ' + s.warnings + ' warning(s)'")
+        elif [ -f build/verify.json ]; then state=failure; desc=$(node -p "const s=require('./build/verify.json').summary; s.errors + ' error(s) to resolve or defer'")
+        else state=error; desc="aia verify did not run"; fi
+        gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state="$state" -f context=aia-verify -f description="$desc" \
+          -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" --silent
+        [ "$state" = success ]

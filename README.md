@@ -313,6 +313,8 @@ See [ADR-24](docs/adr/0024-skill-catalogue.md) and the [skill specifications](do
 | `plugins/aia/`                    | the plugin: its manifest, skills and the launcher `scripts/aia.mjs`                |
 | `packages/aia/`                   | the tooling package `@mrmatap/aia` with the `aia` command line                     |
 | `.github/workflows/build.yml`     | build, test, validate and release; versions as in [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md) |
+| `.github/workflows/aia-*.yml`     | the reusable workflows instances call: `aia-pr` (verify), `aia-main` (build, release, sync), `aia-notify` (mentions) |
+| `plugins/aia/templates/workflows/` | the stubs `/aia:bootstrap` installs in an instance, pinned by commit hash |
 
 `npm install && npm test` runs every test. To try the plugin against a local checkout of the tooling, set
 `AIA_TOOLING_PATH` to `packages/aia`; the launcher then runs it instead of the released package.

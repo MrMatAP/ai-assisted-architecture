@@ -1,0 +1,51 @@
+# Reusable workflow of the AI-Assisted Architecture methodology (ADR-11): when a taxonomy label is added to an issue
+# labelled aia:on-issue, mention the approvers and experts it newly concerns, once. Called from the instance's
+# .github/workflows/aia-notify.yml stub.
+name: aia-notify
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: 26.15.1
+      tooling:
+        description: npm package spec of the tooling; default @mrmatap/aia at the methodology version in aia.json
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notify:
+    if: >-
+      github.event.action == 'labeled' &&
+      contains(github.event.issue.labels.*.name, 'aia:on-issue') &&
+      (startsWith(github.event.label.name, 'component::') || startsWith(github.event.label.name, 'flow::') ||
+       startsWith(github.event.label.name, 'external::') || startsWith(github.event.label.name, 'actor::') ||
+       startsWith(github.event.label.name, 'discipline::'))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      LABEL: ${{ github.event.label.name }}
+    steps:
+    - name: Check out main
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Mention the people concerned
+      env:
+        TOOLING: ${{ inputs.tooling }}
+      run: |
+        methodology=$(node -p "require('./aia.json').methodology")
+        # Everyone an earlier aia-notify comment mentioned is already concerned.
+        already=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --paginate \
+          --jq '.[] | select(.body | startswith("<!-- aia-notify -->")) | .body' | grep -oE '@[A-Za-z0-9-]+' | sort -u | paste -sd, -)
+        body=$(npx --yes "${TOOLING:-@mrmatap/aia@${methodology}}" notify --label "$LABEL" --except "$already")
+        [ -n "$body" ] || { echo "Nobody new to mention for $LABEL"; exit 0; }
+        jq -n --arg body "$body" '{body: $body}' | gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --input - --silent

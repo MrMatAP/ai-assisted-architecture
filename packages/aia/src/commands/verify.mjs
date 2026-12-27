@@ -19,7 +19,8 @@ export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <nam
   --base <ref>         compare with <ref>, usually origin/main: findings also on
                        it are warnings, and change-based checks run
   --branch <name>      the branch being verified (default: the current branch)
-  --readiness <ids>    also check hand-off readiness for these elements (ADR-12)
+  --readiness <ids>    also check hand-off readiness for these elements (ADR-12); "auto" with --base:
+                       the elements whose spec source gains handed_off in this change
   --format <f>         what to print: text (default), json or markdown
   --no-validate        skip the CALM CLI
   --github             also run the checks that need GitHub data (logins, approvals, proposed labels, story
@@ -48,7 +49,10 @@ export async function run(args) {
         const a = rest[i]
         if (a === '--base') opts.base = rest[++i]
         else if (a === '--branch') opts.branch = rest[++i]
-        else if (a === '--readiness') opts.readiness = rest[++i].split(',').map((s) => s.trim()).filter(Boolean)
+        else if (a === '--readiness') {
+            const v = rest[++i]
+            opts.readiness = v === 'auto' ? 'auto' : v.split(',').map((s) => s.trim()).filter(Boolean)
+        }
         else if (a === '--out') out = rest[++i]
         else if (a === '--format') format = rest[++i]
         else if (a === '--no-validate') opts.validateWithCalm = false
@@ -62,7 +66,12 @@ export async function run(args) {
         }
     }
     if (githubData) opts.github = { data: JSON.parse(readFileSync(githubData, 'utf8')) }
-    else if (github) opts.github = fetchGitHubData(loadInstance(project, { validateWithCalm: false }), { repo, pr, readiness: opts.readiness })
+    else if (github) {
+        const instance = loadInstance(project, { validateWithCalm: false })
+        // For "auto", fetch the open issues of every handed-off element; the checks only use those handed off now.
+        const ids = opts.readiness === 'auto' ? ['components', 'flows'].flatMap((k) => [...instance.specs[k]].filter(([, s]) => s.data.handed_off).map(([id]) => id)) : opts.readiness
+        opts.github = fetchGitHubData(instance, { repo, pr, readiness: ids })
+    }
     const result = { tooling: toolingVersion(), ...verify(project, opts) }
     for (const n of result.notices ?? []) console.error(`notice: ${n}`)
     mkdirSync(out, { recursive: true })

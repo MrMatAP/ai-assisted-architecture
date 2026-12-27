@@ -37,15 +37,19 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     if (repo) findings.push(...checkVersion(instance, latestReleaseTag(root)))
 
     let baseInfo = null
+    let baseInstance = null
     if (base && repo) {
         const { mergeBase, files } = changedFiles(root, base)
         const atBase = atRef(root, mergeBase, { validateWithCalm })
+        baseInstance = atBase.instance
         const onBase = new Set(atBase.findings.map((f) => f.fingerprint))
         findings = findings.map((f) => (onBase.has(f.fingerprint) && f.severity === 'error' ? { ...f, severity: 'warning', onBase: true } : f))
         const b = branch ?? currentBranch(root)
         findings.push(...checkChanges(instance, { changed: files, branch: b, baseDoc: atBase.instance.doc }))
         baseInfo = { ref: base, mergeBase, branch: b, changed: files.size }
     }
+    // "auto": the elements this change hands off, whose spec source gains handed_off (ADR-12).
+    if (readiness === 'auto') readiness = handedOffNow(instance, baseInstance)
     if (readiness.length) findings.push(...checkReadiness(instance, readiness))
     const notices = []
     if (github?.data) {
@@ -71,6 +75,17 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
     return { base: baseInfo, readiness, notices, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+}
+
+/** Ids whose spec source has handed_off now but not on the base. */
+export function handedOffNow(instance, baseInstance) {
+    const ids = []
+    for (const kind of ['components', 'flows']) {
+        for (const [id, s] of instance.specs[kind]) {
+            if (s.data.handed_off && !baseInstance?.specs[kind].get(id)?.data.handed_off) ids.push(id)
+        }
+    }
+    return ids.sort()
 }
 
 const order = (f) => ({ error: 0, warning: 1, advice: 2 })[f.severity] ?? 3
