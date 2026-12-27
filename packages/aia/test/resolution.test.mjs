@@ -1,0 +1,40 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { parseResolution } from '../src/resolution.mjs'
+
+const COMMENT = `## Resolution
+### Decision
+1. Loans need a valid membership. Only members may borrow.
+2. Term *Loan*: a copy lent to a member until its due date.
+### Elements
+- introduces: lending, \`borrow-book\`
+- changes: none
+- removes: None
+- concerns: membership
+### User stories
+- As a patron, I want to borrow a book online, so that I can collect it later.
+### Alternatives
+- Lending without membership: no way to recover lost books.
+### Follow-ups
+- #12 Late fees
+### Contributors
+- @lead-login
+- { name: Jane Example, via: lead-login }
+`
+
+test('a resolution comment parses into what /aia:start drafts from', () => {
+    const r = parseResolution(COMMENT)
+    assert.deepEqual(r.problems, [])
+    assert.equal(r.decision.length, 2)
+    assert.deepEqual(r.elements, { introduces: ['lending', 'borrow-book'], changes: [], removes: [], concerns: ['membership'] })
+    assert.deepEqual(r.terms, [{ term: 'Loan', definition: 'a copy lent to a member until its due date.' }])
+    assert.equal(r.stories.length, 1)
+    assert.deepEqual(r.followUps, [12])
+    assert.deepEqual(r.contributors, ['lead-login', { name: 'Jane Example', via: 'lead-login' }])
+})
+
+test('a comment that is not a resolution, or lacks a section, is reported', () => {
+    assert.equal(parseResolution('Looks good to me'), null)
+    const r = parseResolution(COMMENT.replace(/### Alternatives[\s\S]*?### Follow-ups/, '### Follow-ups'))
+    assert.deepEqual(r.problems, ['the section "Alternatives" is missing'])
+})
