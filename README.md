@@ -80,7 +80,8 @@ outputs.
 **Sources** are edited by participants, through pull requests:
 
 * **ADRs** record *why* a decision was made. They are terse narratives written for agents to consume, drafted by AI
-  from the resolution of a grilling issue and reviewed by humans.
+  from the resolution of a grilling issue and reviewed by humans. Each records the issue's author, the participant
+  who claimed it, and the contributors who shaped the decision.
 * **CALM fragments** record *what* the architecture is: its nodes, relationships and flows.
 * **Narrative documentation** is written for human readers. It covers the Arc42 sections that cannot be derived
   from the model, such as the context, quality goals and risks, and the explanatory prose around the generated
@@ -92,7 +93,7 @@ ADRs and the model are tied together by unique ids. An ADR's front-matter lists 
 changes or removes, and every structural change to the model (adding or removing a node, relationship, flow or
 interface, or changing a relationship's type or protocol) needs an ADR in the same pull request. The model is
 authoritative for what the architecture is; an ADR that disagrees with it is a discrepancy. See
-[ADR 0001](docs/adr/0001-adrs-reference-model-elements.md).
+[ADR-3](docs/adr/0003-adrs-reference-model-elements.md).
 
 **Outputs** are written only by `aia-build`:
 
@@ -169,9 +170,10 @@ contributions never touch the same lines.
 2. **One small file per thing.** Each ADR is its own file, and the CALM model is kept as one fragment per node,
    relationship or flow rather than a single large document. Tooling assembles the fragments into the full CALM
    architecture. Two participants adding different nodes therefore add different files.
-3. **ADR identifiers cannot collide.** Sequential numbers break when two branches both create the next number. ADRs are
-   identified by a date and a short slug, or numbered when they are merged. Any index of ADRs is generated, never
-   maintained by hand.
+3. **ADR identifiers cannot collide.** Sequential numbers break when two branches both create the next number, so an
+   ADR is identified by the issue it resolves: `ADR-42`, in `docs/adr/0042-<slug>.md`. Its status is derived, never
+   stored, and any index of ADRs is generated, never maintained by hand. See
+   [ADR-4](docs/adr/0004-adr-identity-and-lifecycle.md).
 4. **Accepted ADRs are immutable.** A change of mind is a new ADR that supersedes the old one, so existing files are
    not edited.
 5. **Generation is deterministic.** Outputs are produced with sorted keys, a stable order and a formatter, so

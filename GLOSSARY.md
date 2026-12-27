@@ -39,6 +39,33 @@ _Avoid_: significant change, breaking change
 The ADR that brings an existing system's architecture into the model, introducing all of its model elements at once.
 _Avoid_: initial import, bootstrap ADR
 
+**ADR id**:
+The identifier of an ADR, taken from the issue it resolves, such as `ADR-42` or `ADR-42.2`.
+_Avoid_: ADR number (when meaning a sequence)
+
 **Discrepancy**:
 A disagreement between sources that `aia-verify` reports, such as an ADR naming a model element that does not exist.
 _Avoid_: error, inconsistency (when meaning one reported item)
+
+### People
+
+**Participant**:
+Anyone who takes part in designing the architecture, through issues, through git, or both.
+_Avoid_: collaborator, user, stakeholder
+
+**Author**:
+The participant who opened an issue, as GitHub records it.
+_Avoid_: creator, reporter
+
+**Claimed-by**:
+The participant who claimed an issue and drives its decision into an ADR.
+_Avoid_: owner, driver, assignee (when meaning the decision's driver)
+
+**Contributor**:
+A participant who shaped a decision by commenting on its issue or reviewing its pull request, or whom the claimed-by
+participant names.
+_Avoid_: co-author, reviewer (when meaning the recorded list)
+
+**Owner**:
+The participant assigned an engineering spec, who owns the component or flow it describes.
+_Avoid_: lead, maintainer

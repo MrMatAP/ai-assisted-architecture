@@ -1,5 +1,10 @@
 ---
-status: accepted
+id: ADR-3
+date: 2026-12-27
+issue: 3
+author: MrMatAP
+claimed_by: MrMatAP
+contributors: []
 ---
 
 # ADRs reference model elements; the model is authoritative for what the architecture is
