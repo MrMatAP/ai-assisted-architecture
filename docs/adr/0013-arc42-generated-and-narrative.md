@@ -56,6 +56,14 @@ Generated blocks use only files in git, never live issue data, so the build stay
   cannot express. They are copied unchanged, without branding, and captioned "Illustration, not generated from the
   model".
 
+- **Look** (decided with the branded-diagram prototype): a clean, technical style with a title, a one-line subtitle,
+  the brand logo and a legend of what the diagram shows. Edge labels sit on a background next to their edge. A flow
+  shows the whole building-block diagram with everything outside it dimmed, numbered steps on its edges and a step
+  list beside it. Context diagrams and views run left to right, building-block and flow diagrams top to bottom.
+  Headline diagrams are scaled to fill a fixed canvas (16:9 or A4) for slides; flows and views take the size of their
+  content. `brand.json` sets colours, fonts and sizes, spacing, canvas, legend, node-type styles, the external style
+  and may override the direction per diagram.
+
 The output format and location are decided with the build pipeline.
 
 ## Considered Options
