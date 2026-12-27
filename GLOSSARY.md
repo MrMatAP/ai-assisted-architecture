@@ -123,6 +123,26 @@ _Avoid_: owner (before hand-off), reviewer
 Whoever takes over a component or flow at hand-off, with an engineering and a runtime aspect.
 _Avoid_: lead, maintainer, steward
 
+**Engineering spec**:
+The description of what engineers must build for one component or one flow, published as an issue at hand-off.
+_Avoid_: ticket, design doc
+
+**Spec source**:
+The part of an engineering spec written by participants and kept in git; the rest is generated.
+_Avoid_: spec template, spec draft
+
+**User story**:
+A need of a user that a component or flow must meet, confirmed by the participants of the issue it came from.
+_Avoid_: use case, feature
+
+**Requirement**:
+A statement a component or flow must fulfil, with the success criteria that show it does.
+_Avoid_: acceptance criterion (which is a success criterion)
+
+**Success criterion**:
+The measurable condition under which a requirement counts as met.
+_Avoid_: KPI, definition of done
+
 **Engineering owner**:
 The participant assigned a component's or flow's engineering spec, who builds and changes it.
 _Avoid_: developer, implementer

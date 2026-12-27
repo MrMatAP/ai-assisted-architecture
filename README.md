@@ -19,13 +19,16 @@ Ultimately the results of what is being worked out with this methodology are:
 * Architecture as Code in the form of [Finos CALM](https://calm.finos.org)
 
 * Detailed engineering specs, describing the requirements and success criteria for engineers to implement the
-  individual components of the system. Their sources are kept in git, and each is published as a GitHub issue when its
-  component is handed off to engineering. Every spec contains at least one user-story for the functional requirement,
-  technical requirements and their success criteria. A spec is also required to give the implementing engineer a perspective of
-  how their component participates in the overall system. A spec must always contain an excerpt of the internal systems
-  architecture diagram with the spec's component highlighted. Flows the component participates in are highlighted in
-  the architecture diagram as well as a detailed interface description of the flow itself. All engineering specs are
-  labelled with the 'eng-spec' label as well as a component and flow label they are for.
+  system: one for each component, and one for each flow. Their sources are kept in git, and each is published as a
+  GitHub issue when it is handed off to engineering. Every spec contains at least one user story for the functional
+  requirement, technical requirements and their success criteria. A component spec gives the implementing engineer a
+  perspective of how their component participates in the overall system: an excerpt of the internal systems
+  architecture diagram with the component highlighted, the flows it participates in with its own steps highlighted,
+  the flow requirements that fall to it, and a detailed description of its interfaces. A flow spec holds what no
+  single component owns: the end-to-end acceptance criteria, budgets such as end-to-end latency, and failure
+  handling, and it shows which component requirements satisfy each of its requirements. All engineering specs are
+  labelled with the 'eng-spec' label as well as the component and flow labels they are for. See
+  [ADR-6](docs/adr/0006-engineering-spec-sources.md).
 
 ### Intermediate Artefacts
 
@@ -116,7 +119,9 @@ outputs.
 * **Narrative documentation** is written for human readers. It covers the Arc42 sections that cannot be derived
   from the model, such as the context, quality goals and risks, and the explanatory prose around the generated
   sections. AI drafts it from the ADRs and the model, in the same pull request as the decision it explains.
-* **Engineering spec sources** hold one spec per component.
+* **Engineering spec sources** hold one spec per component and one per flow in `docs/specs/`: only what cannot be
+  derived, namely user stories, requirements with their success criteria, failure handling and notes. User stories
+  are confirmed on the grilling issue before they are written down.
 * **Branding** defines the colours, fonts, logos and icons applied to every generated graphic. It lives in
   `docs/brand/`.
 
@@ -152,10 +157,11 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
    request of its own. Before that, any participant
    can preview the complete documentation with their own contribution included: locally with `aia-preview`, or,
    for participants who contribute only through issues, as a preview that CI renders for every pull request.
-4. **Hand-off** happens once per component, when its architecture is stable enough to implement. The component's
-   rendered engineering spec is published as an issue labelled `eng-spec`, linked to the source file and commit it was
-   rendered from. Engineers discuss the spec on that issue. Later changes to the component go through a new decision,
-   and the published issue is updated from its source.
+4. **Hand-off** happens once per component or flow, when its architecture is stable enough to implement. Its
+   rendered engineering spec is published as an issue labelled `eng-spec`, assigned to its engineering owner and
+   linked to the source file and commit it was rendered from. Engineers discuss the spec on that issue and keep their
+   own backlog in their own repositories. Later changes go through a new decision, and `aia-build` updates the
+   published issue from its source.
 
 ### Skills
 
@@ -167,7 +173,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 | `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
 | `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
 | `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
-| `aia-handoff` | `main`          | Publishes the rendered engineering spec of a component as an `eng-spec` issue, or updates the issue from its source.                                                 |
+| `aia-handoff` | `main`          | Publishes the rendered engineering spec of a component or flow as an `eng-spec` issue. `aia-build` keeps the issue in step with its source afterwards.               |
 | `aia-bootstrap` | any branch    | Sets up an instance, or changes its configuration, through a guided interview: writes `aia.json`, the folders, the workflow stubs and the labels, and offers a baseline issue for an existing system. |
 
 ### An issue's way through the workflow
