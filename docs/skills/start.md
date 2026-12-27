@@ -1,0 +1,49 @@
+# `/aia:start`
+
+## Purpose and who uses it
+
+Turns a resolved issue into a decision branch and drafts the decision with AI help. Used by any participant.
+
+## Preconditions
+
+- An issue with a resolution comment and no linked pull request (ADR-11).
+- Any branch: it updates the local `main` and creates `aia/<issue>-<slug>` from it, or `aia/<issue>.<n>-<slug>` for one
+  part of an issue split into several ADRs.
+
+## Reads
+
+- The issue and its resolution comment.
+- The confirmations of the approvers and experts concerned.
+- The model, ADRs, spec sources, narrative and views.
+- `aia.json`.
+- GitHub's record of merged pull requests, for clean-up.
+
+## Writes
+
+- `docs/adr/NNNN-<slug>.md`, drafted from the resolution, with front-matter `id`, `date`, `issue`, `author`,
+  `claimed_by` and the contributors from the resolution.
+- Proposed changes to model fragments, spec sources (ADR-6), Arc42 narrative (ADR-13) and views.
+- It deletes local branches whose remote is gone and whose pull request has merged.
+
+## Asks
+
+To accept or change each drafted part, in numbered rounds, before writing it. It also asks for the split number when an
+issue is split into several ADRs.
+
+## Refuses or stops when
+
+- The issue has no resolution comment.
+- A pull request is already linked.
+- A local branch for the issue exists; it offers to switch to it.
+
+It warns about missing confirmations, without requiring them. A local branch with unpushed commits is reported, never
+deleted.
+
+## Runs
+
+`git fetch`, `git switch -c`, `gh issue view`, `gh pr list`; `aia assemble` and `aia verify` on the draft.
+
+## Leaves behind
+
+The branch with uncommitted or committed drafts, and a verify report. Next steps are `/aia:preview`, `/aia:catchup` and
+`/aia:merge`.

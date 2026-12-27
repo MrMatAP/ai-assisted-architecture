@@ -1,0 +1,234 @@
+# AI-Assisted Architecture Methodology
+
+The language of a methodology for designing the architecture of a large-scale system collaboratively, with AI
+assistance.
+
+## Language
+
+### Instances
+
+**Instance**:
+A repository that designs one system's architecture with this methodology.
+_Avoid_: project, installation, sample (except for the proof of concept)
+
+**Instance config**:
+The `aia.json` file at an instance's root, holding the architecture version's major.minor, the pinned methodology
+version and the instance's settings.
+_Avoid_: settings, manifest
+
+### Sources and outputs
+
+**Source**:
+A file participants change through pull requests, from which the outputs are built.
+_Avoid_: input, original
+
+**Output**:
+A file under `docs/architecture/`, written only by the build and rendered from the sources without AI.
+_Avoid_: artefact (when meaning only generated files), generated docs
+
+**ADR**:
+A source recording why one decision was made, as a terse narrative for agents to consume.
+_Avoid_: decision document, design note
+
+**Model**:
+The CALM description of what the architecture is now, assembled from its fragments into one architecture per
+instance.
+_Avoid_: architecture file, CALM document
+
+**Model element**:
+A node, relationship, flow or interface of the model, identified by its unique id.
+_Avoid_: CALM object
+
+**Component**:
+A part of the system with its own boundary, made up of one or more internal model elements.
+_Avoid_: module, subsystem
+
+**Flow**:
+A sequence of interactions between model elements that achieves something for the business.
+_Avoid_: process, use case, journey
+
+**Proposed label**:
+A component or flow label created during Discovery, before the element it names is in the model.
+_Avoid_: draft label, placeholder label
+
+**Retired label**:
+A label whose element has been removed or whose idea was dropped, kept for the issues that carry it.
+_Avoid_: deleted label, archived label
+
+**View**:
+A declared selection of model elements, drawn as a branded diagram that stays in step with the model.
+_Avoid_: diagram (for the definition), perspective
+
+**Headline diagram**:
+One of the two branded diagrams for decision-makers: the system in its context, and its building blocks.
+_Avoid_: hero diagram, overview picture
+
+**Illustration**:
+A picture drawn by hand that the model cannot express, shown as such in the documentation.
+_Avoid_: diagram (when it is not generated)
+
+**Fragment**:
+A source holding one model element, named after its unique id.
+_Avoid_: CALM file, partial
+
+**Structural change**:
+A change to the model that adds or removes a model element, or changes a relationship's type or protocol.
+_Avoid_: significant change, breaking change
+
+**Baseline ADR**:
+The ADR that brings an existing system's architecture into the model, introducing all of its model elements at once.
+_Avoid_: initial import, bootstrap ADR
+
+**ADR id**:
+The identifier of an ADR, taken from the issue it resolves, such as `ADR-42` or `ADR-42.2`.
+_Avoid_: ADR number (when meaning a sequence)
+
+**Build**:
+The CI run after every merge to `main` that regenerates the outputs, proposes them and releases the architecture
+version; not a skill.
+_Avoid_: aia-build
+
+**Methodology issue**:
+An issue about the methodology itself, filed in the methodology's repository in generic terms, never naming the
+instance it came from.
+_Avoid_: feedback ticket, upstream bug
+
+**Leak check**:
+The comparison of a methodology issue draft with an instance's own names before it is filed; it warns, and a match
+passes only with explicit approval.
+_Avoid_: sanitiser, redaction
+
+**Skill**:
+A step of the workflow that a participant runs in Claude Code from the `aia` plugin, named `/aia:<skill>`.
+_Avoid_: command, script
+
+**Build pull request**:
+The pull request through which the build proposes regenerated outputs to `main`, titled with the next architecture
+version.
+_Avoid_: release PR, integration PR
+
+**Architecture version**:
+The `major.minor.micro` version of an instance's architecture, released on `main` by the build.
+_Avoid_: release, methodology version
+
+**Baseline issue**:
+The issue through which an existing system's architecture is brought into an instance.
+_Avoid_: import ticket, migration issue
+
+**Issue branch**:
+The branch on which one decision is drafted, named after the issue it resolves.
+_Avoid_: feature branch, topic branch
+
+**Squash commit**:
+The single commit through which a pull request reaches `main`, titled with the ADR it adds.
+_Avoid_: merge commit
+
+**Discrepancy**:
+A disagreement between sources, such as an ADR naming a model element that does not exist.
+_Avoid_: inconsistency
+
+**Finding**:
+One item `/aia:verify` reports, with a stable code and a severity.
+_Avoid_: issue (which is a GitHub issue), violation
+
+**Severity**:
+How a finding counts: an error must be resolved or deferred, a warning never blocks, and advice is an AI judgement that
+never blocks.
+_Avoid_: priority, level
+
+**Deferral**:
+The lead architect's approval to merge despite an error, recorded together with the follow-up issue that will resolve
+it. _Avoid_: waiver, exception, suppression
+
+### People
+
+**Participant**:
+Anyone who takes part in designing the architecture, through issues, through git, or both.
+_Avoid_: collaborator, user, stakeholder
+
+**Author**:
+The participant who opened an issue, as GitHub records it.
+_Avoid_: creator, reporter
+
+**Claimed-by**:
+The participant who claimed an issue and drives its decision into an ADR.
+_Avoid_: owner, driver, assignee (when meaning the decision's driver)
+
+**Contributor**:
+A participant who shaped a decision by commenting on its issue or reviewing its pull request, or whom the claimed-by
+participant names.
+_Avoid_: co-author, reviewer (when meaning the recorded list)
+
+**Facilitator**:
+A participant who relays questions to an expert without GitHub and posts the expert's answers on their behalf.
+_Avoid_: proxy, delegate
+
+**On-behalf answer**:
+A comment or review in which a facilitator states who actually gave the answer, which counts as that person's.
+_Avoid_: proxy vote, relayed comment
+
+**Root map**:
+The wayfinder map that holds an instance's open architecture questions, charted by the lead architect.
+_Avoid_: master map, backlog
+
+**Resolution comment**:
+The comment that records an issue's resolution in a fixed template, from which a decision is drafted.
+_Avoid_: summary, conclusion
+
+**Lead architect**:
+The participant accountable for the consistency of the whole architecture, and the fallback approver.
+_Avoid_: chief architect, architecture owner
+
+**Discipline expert**:
+A participant consulted on every decision touching their discipline, such as compliance or security.
+_Avoid_: specialist, SME
+
+**Discipline label**:
+A `discipline::<name>` label on an issue or model element naming a discipline it concerns.
+_Avoid_: domain label, team label
+
+**Approver**:
+A participant whose approval a decision needs for a model element: its discipline experts or the lead architect
+before hand-off, its engineering owner after.
+_Avoid_: owner (before hand-off), reviewer
+
+**Owner**:
+Whoever takes over a component or flow at hand-off, with an engineering and a runtime aspect.
+_Avoid_: lead, maintainer, steward
+
+**Hand-off**:
+The reviewed transfer of a component or flow to engineering, after which its engineering spec is published.
+_Avoid_: release, sign-off
+
+**Readiness check**:
+The deterministic criteria a component or flow must meet before it can be handed off.
+_Avoid_: quality gate, definition of ready
+
+**Engineering spec**:
+The description of what engineers must build for one component or one flow, published as an issue at hand-off.
+_Avoid_: ticket, design doc
+
+**Spec source**:
+The part of an engineering spec written by participants and kept in git; the rest is generated.
+_Avoid_: spec template, spec draft
+
+**User story**:
+A need of a user that a component or flow must meet, confirmed by the participants of the issue it came from.
+_Avoid_: use case, feature
+
+**Requirement**:
+A statement a component or flow must fulfil, with the success criteria that show it does.
+_Avoid_: acceptance criterion (which is a success criterion)
+
+**Success criterion**:
+The measurable condition under which a requirement counts as met.
+_Avoid_: KPI, definition of done
+
+**Engineering owner**:
+The participant assigned a component's or flow's engineering spec, who builds and changes it.
+_Avoid_: developer, implementer
+
+**Runtime owner**:
+The operations team that runs a component or flow, recorded as an Ops team, Ops head and hotline rather than a
+GitHub login.
+_Avoid_: operator, support
