@@ -80,8 +80,21 @@ The issue through which an existing system's architecture is brought into an ins
 _Avoid_: import ticket, migration issue
 
 **Discrepancy**:
-A disagreement between sources that `aia-verify` reports, such as an ADR naming a model element that does not exist.
-_Avoid_: error, inconsistency (when meaning one reported item)
+A disagreement between sources, such as an ADR naming a model element that does not exist.
+_Avoid_: inconsistency
+
+**Finding**:
+One item `aia-verify` reports, with a stable code and a severity.
+_Avoid_: issue (which is a GitHub issue), violation
+
+**Severity**:
+How a finding counts: an error must be resolved or deferred, a warning never blocks, and advice is an AI judgement that
+never blocks.
+_Avoid_: priority, level
+
+**Deferral**:
+The lead architect's approval to merge despite an error, recorded together with the follow-up issue that will resolve it.
+_Avoid_: waiver, exception, suppression
 
 ### People
 

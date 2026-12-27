@@ -169,7 +169,7 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 |---------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `aia-start`   | any branch      | Takes a resolved issue, updates the local `main` and creates a branch for that issue from it. Cleans up a previous branch that has been merged and deleted.          |
 | `aia-catchup` | an issue branch | Brings the branch up to date with the latest `main`, then runs `aia-verify` on the result so the participant can resolve any discrepancies introduced.               |
-| `aia-verify`  | any branch      | Checks the architecture for consistency and reports discrepancies. Each discrepancy must be resolved, or raised as a follow-up issue, before the change is merged.   |
+| `aia-verify`  | any branch      | Checks the architecture for consistency and reports findings as errors, warnings or AI advice. Each error the change introduces must be resolved or deferred before the change is merged. |
 | `aia-preview` | any branch      | Renders the complete documentation as it stands on the current branch into `build/preview`, which git ignores. It uses the same tooling as `aia-build`.              |
 | `aia-merge`   | an issue branch | Runs `aia-verify` on the branch combined with the latest `main`, then raises a pull request that closes the issue, or updates the pull request if it already exists. |
 | `aia-build`   | `main`, in CI   | Runs after every merge: creates an `integration/<timestamp>` branch, regenerates the outputs on it and raises a pull request that merges them into `main`.          |
@@ -194,6 +194,12 @@ The work runs in four phases. Each has its own rhythm, and all four run at the s
 Small fixes that change nothing structural, such as a description, a label or metadata, may skip the issue and the
 ADR: they go straight to a reviewed pull request. `aia-verify` sends any pull request with a structural change back
 through the full workflow.
+
+`aia-verify` checks the whole architecture, but only errors that a pull request introduces block it. Deterministic
+checks yield errors and warnings; AI judgements, such as whether an ADR's prose matches the model, are advice and
+never block. They come from the participant's own session, and in CI only when the instance turns them on. An error
+may be deferred to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect approves; errors
+that would break the build cannot be deferred. See [ADR-7](docs/adr/0007-what-aia-verify-checks.md).
 
 ### Avoiding merge conflicts
 
