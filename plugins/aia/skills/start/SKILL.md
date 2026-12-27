@@ -1,0 +1,52 @@
+---
+name: start
+description: Start the decision for a resolved issue of an AI-Assisted Architecture instance. Creates the aia/<issue>-<slug> branch from the latest main, drafts the ADR from the resolution comment, and proposes the changes to the model, specs, narrative and views. Use for "start issue N" or "draft the decision".
+---
+
+# /aia:start
+
+Specified in `docs/skills/start.md` of the methodology (ADR-4, ADR-11, ADR-14). Read
+`${CLAUDE_PLUGIN_ROOT}/RULES.md` first. `aia` means the launcher
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+
+## 1. Check the issue
+
+1. `gh issue view <n> --json number,title,author,assignees,comments,state`. The issue needs a comment that starts with
+   `## Resolution`; write the latest one to `build/start/<n>-resolution.md` and run `aia resolution` on it. **Refuse**
+   when there is none or it reports problems; point to `/aia:discover`.
+2. **Refuse** when a pull request already links the issue:
+   `gh pr list --state all --search "<n> in:body" --json number,body` with `Closes #<n>` or `Refs #<n>` in its body.
+3. **Warn**, without refusing, about approvers and experts concerned (ADR-9) who have not confirmed the resolution with
+   a 👍 or a reply.
+4. If a local branch `aia/<n>-*` or `aia/<n>.*` exists, **stop** and offer to switch to it.
+
+## 2. Clean up and branch
+
+1. `git fetch --prune origin`. For each local `aia/*` branch whose upstream is gone: ask GitHub whether its pull
+   request merged (`gh pr list --state merged --head <branch>`); delete it with `git branch -D` only then. A branch with
+   unpushed commits is reported, never deleted.
+2. Ask whether the issue is split into several ADRs; if so, which part this is (`<n>.<part>`).
+3. `git switch -c aia/<n>-<slug> origin/main` (or `aia/<n>.<part>-<slug>`), with the slug from the issue title.
+
+## 3. Draft, part by part
+
+Draft each part, show it, and write it only when the participant accepts or changes it. Use numbered rounds.
+
+1. **The ADR.** Propose a title that states the decision ("Loans end after four weeks", not "Loan period"), then
+   `aia adr-draft --issue <n> [--part <p>] --title "<title>" --resolution build/start/<n>-resolution.md --author <issue author> --claimed-by <assignee> --context "<one to three sentences>"`.
+   Tighten its prose to the ADR-4 template: title, context, decision and why, optional Considered Options and
+   Consequences. Add `supersedes` when it replaces an ADR.
+2. **The model.** For every id under **Elements**: add, change or remove the fragments under `docs/model/` (one file
+   per node, relationship or flow, named after its unique id, ADR-5). Turn proposed labels into kebab-case ids.
+   `aia assemble --check` must pass.
+3. **Specs** (ADR-6). A new component or flow gets `docs/specs/<kind>/<id>.md` with the front-matter of ADR-6. The
+   resolution's **User stories** go in with `*From:* #<n>`. Requirements name this ADR in `*From:*`, and component
+   requirements name the flow requirements they satisfy.
+4. **Narrative and views** (ADR-13). Adjust the Arc42 narratives in `docs/arc42/` that the decision affects, and the
+   views in `docs/views/`. Glossary terms from the decision (`Term *X*: …`) go into `GLOSSARY.md`.
+5. `aia verify --base origin/main --branch <branch>`. Fix or explain every introduced error before going on.
+
+## 4. Leave behind
+
+Commit what was accepted (`git add` by name; message `ADR-<n>: <title>`). Do not push. Next: `/aia:preview` to see the
+documentation, `/aia:catchup` to bring in `main`, `/aia:merge` to raise the pull request.

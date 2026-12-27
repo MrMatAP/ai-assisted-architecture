@@ -1,0 +1,74 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { branchKind, draftAdr, pullRequestText } from '../src/adr.mjs'
+import { splitFrontMatter } from '../src/frontmatter.mjs'
+import { parseResolution } from '../src/resolution.mjs'
+import { verify } from '../src/verify/engine.mjs'
+import { commit, copyFixture, gitInit, sh } from './helpers.mjs'
+
+const RESOLUTION = parseResolution(`## Resolution
+### Decision
+1. Loans end after four weeks. A due date lets reminders go out.
+### Elements
+- introduces: none
+- changes: lending
+- removes: none
+- concerns: borrow-book
+### User stories
+None
+### Alternatives
+- Open-ended loans: books would never come back.
+### Follow-ups
+None
+### Contributors
+- lead-login
+- carol-login
+- { name: Jane Example, via: carol-login }
+`)
+
+const draft = () => draftAdr({ issue: 42, title: 'Loans end after four weeks', date: '2026-12-27', author: 'patron-login', claimedBy: 'lead-login', resolution: RESOLUTION })
+
+test('an ADR drafted from a resolution has the ADR-4 identity and front-matter', () => {
+    const d = draft()
+    assert.equal(d.id, 'ADR-42')
+    assert.equal(d.file, 'docs/adr/0042-loans-end-after-four-weeks.md')
+    const { data, body } = splitFrontMatter(d.text)
+    assert.deepEqual(data.contributors, ['carol-login', { name: 'Jane Example', via: 'carol-login' }])
+    assert.deepEqual(data.changes, ['lending'])
+    assert.deepEqual(data.introduces, [])
+    assert.equal(data.claimed_by, 'lead-login')
+    assert.match(body, /^# Loans end after four weeks$/m)
+    assert.match(body, /## Considered Options\n\n- Open-ended loans/)
+    assert.match(d.text, /^contributors: \[carol-login, \{ name: Jane Example, via: carol-login \}\]$/m)
+})
+
+test('branch kinds follow ADR-14', () => {
+    assert.deepEqual(branchKind('aia/42-loan-period'), { kind: 'decision', issue: 42, part: null, slug: 'loan-period' })
+    assert.equal(branchKind('aia/42.2-loan-period').part, 2)
+    assert.equal(branchKind('aia/fix-typo').kind, 'fix')
+    assert.equal(branchKind('aia/version-1.2').version, '1.2')
+    assert.equal(branchKind('feature/x'), null)
+})
+
+test('the pull request reads as the squash commit ADR-14 shows, and the drafted ADR verifies', (t) => {
+    const dir = copyFixture(t)
+    gitInit(dir)
+    sh(dir, 'git', 'branch', 'base')
+    sh(dir, 'git', 'switch', '-q', '-c', 'aia/42-loan-period')
+    const d = draft()
+    writeFileSync(join(dir, d.file), d.text)
+    commit(dir, 'ADR-42')
+    const r = verify(dir, { base: 'base', branch: 'aia/42-loan-period', validateWithCalm: false })
+    assert.equal(r.summary.errors, 0, JSON.stringify(r.findings))
+    const pr = pullRequestText(dir, { branch: 'aia/42-loan-period', base: 'base', verify: r, users: { 'carol-login': { id: 7, name: 'Carol' } } })
+    assert.equal(pr.title, 'ADR-42: Loans end after four weeks')
+    const lines = pr.body.split('\n')
+    assert.equal(lines[0], 'Closes #42')
+    assert.ok(lines.includes('Co-authored-by: lead-login <lead-login@users.noreply.github.com>'))
+    assert.ok(lines.includes('Co-authored-by: Carol <7+carol-login@users.noreply.github.com>'))
+    assert.ok(!pr.body.includes('Jane'), 'contributors without a login are credited in the ADR only')
+    assert.match(pullRequestText(dir, { branch: 'aia/42-loan-period', base: 'base', last: false }).body, /^Refs #42/)
+    assert.equal(pullRequestText(dir, { branch: 'aia/fix-broken-link', base: 'base' }).title, 'Fix: broken link')
+})

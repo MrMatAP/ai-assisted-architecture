@@ -1,0 +1,25 @@
+---
+name: merge
+description: Raise or update the pull request of an aia/* branch of an AI-Assisted Architecture instance. Merges the latest main, verifies, refuses while an introduced error is neither resolved nor deferred, pushes, and writes the title and body so the squash commit reads as ADR-14 shows. Use for "open the pull request", "raise the PR" or "update the PR".
+---
+
+# /aia:merge
+
+Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md` first.
+`aia` means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+
+1. **Refuse** on `main` and on `integration/*`, and when the branch has no commits ahead of `origin/main`.
+2. Bring in `main` exactly as `/aia:catchup` does: by merge, with each conflict confirmed.
+3. `aia verify --base origin/main --branch <branch> --readiness auto --out build`. **Refuse** while any error remains:
+   for each one, offer to fix it, or for a deferrable one to draft an entry in `docs/deferrals.yml` with its follow-up
+   issue and a reason (the lead architect approves deferrals in review). Warnings and advice do not stop the merge.
+4. Contributors' names and ids for the trailers: for each login in the ADR's `claimed_by` and `contributors`,
+   `gh api users/<login> --jq '{id, name}'`; write `{ "<login>": { "id": …, "name": … } }` to `build/users.json`.
+5. `aia pr-body --base origin/main --verify build/verify.json --users build/users.json`, with `--not-last` for every
+   part but the last of a split issue and `--description` for a fix. It gives the title (`ADR-n: <title>`,
+   `Fix: <description>`, `Hand off: <ids>` or `Version <x.y>`) and the body: `Closes #n` or `Refs #n`, the gist of the
+   ADR, the elements, the deferrals added, the verify summary, and one `Co-authored-by` trailer per contributor with a
+   login.
+6. Before the pull request is first opened, show the title and body and wait for confirmation.
+7. `git push -u origin <branch>`, then `gh pr create --base main --title … --body …`, or `gh pr edit <n> --title … --body …`
+   when it exists. Never merge it: reviewers or auto-merge do. Print its link.

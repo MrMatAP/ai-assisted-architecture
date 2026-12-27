@@ -20,7 +20,8 @@ export const usage = `aia bootstrap <command> [--project <dir>]
 export const CHECKLIST = `Repository settings for this instance (bootstrap changes none of them):
 - [ ] A ruleset on main: changes through pull requests only; the aia-verify status required, with the branch up to
       date; no force pushes; no deletion.
-- [ ] Squash merging only; auto-merge allowed (for build.auto_merge); head branches deleted automatically.
+- [ ] Squash merging only, with "Pull request title and description" as the default commit message; auto-merge
+      allowed (for build.auto_merge); head branches deleted automatically.
 - [ ] Actions: "Allow GitHub Actions to create and approve pull requests".
 - [ ] Every participant installs the plugin once per clone: open the repository in Claude Code and accept the aia
       marketplace and plugin it offers (from .claude/settings.json), or run /plugin install aia@aia.
