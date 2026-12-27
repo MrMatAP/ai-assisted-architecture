@@ -1,0 +1,16 @@
+{
+  "name": "aia",
+  "owner": {
+    "name": "MrMatAP"
+  },
+  "metadata": {
+    "description": "The AI-assisted architecture methodology as a Claude Code plugin."
+  },
+  "plugins": [
+    {
+      "name": "aia",
+      "source": "./plugins/aia",
+      "description": "Skills for designing a system's architecture collaboratively with AI help."
+    }
+  ]
+}

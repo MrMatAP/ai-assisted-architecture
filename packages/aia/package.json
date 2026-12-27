@@ -1,0 +1,25 @@
+{
+  "name": "@mrmatap/aia",
+  "version": "0.0.0-dev",
+  "description": "Tooling for the AI-assisted architecture methodology: assemble, verify, render and sync an instance.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "aia": "bin/aia.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0 <26 || >=26.15.1 <27"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrMatAP/ai-assisted-architecture.git",
+    "directory": "packages/aia"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "aia",
+  "version": "0.0.0-dev",
+  "description": "Skills for designing a system's architecture collaboratively with AI help, following the AI-assisted architecture methodology.",
+  "author": {
+    "name": "MrMatAP"
+  },
+  "homepage": "https://github.com/MrMatAP/ai-assisted-architecture",
+  "repository": "https://github.com/MrMatAP/ai-assisted-architecture",
+  "license": "MIT"
+}
