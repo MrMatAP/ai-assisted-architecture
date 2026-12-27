@@ -134,7 +134,7 @@ jobs:
 
         if [ "$AUTO_MERGE" = true ] && [ "$state" = success ]; then
           # Auto-merge waits for required checks; without branch protection there is nothing to wait for, so merge now.
-          gh pr merge "$number" --auto --merge 2>/dev/null || gh pr merge "$number" --merge --delete-branch
+          gh pr merge "$number" --auto --squash 2>/dev/null || gh pr merge "$number" --squash --delete-branch
         fi
 
     - name: Find merged builds without a release
