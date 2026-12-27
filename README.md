@@ -194,6 +194,7 @@ all follow are in [ADR-24](docs/adr/0024-skill-catalogue.md). The build is CI, n
 | [`/aia:fix`](docs/skills/fix.md)                   | any branch      | Starts a small fix without an issue on a branch `aia/fix-<slug>`; `/aia:merge` then raises its pull request. |
 | [`/aia:handoff`](docs/skills/handoff.md)           | any branch      | Opens a hand-off pull request for one or more components and flows: records their owners and runs the readiness check. After the merge, the build publishes their `eng-spec` issues. |
 | [`/aia:version-bump`](docs/skills/version-bump.md) | any branch      | For the lead architect: bumps the architecture version's major or minor in `aia.json` and opens the pull request for it. |
+| [`/aia:feedback`](docs/skills/feedback.md)         | any branch      | Drafts a question or proposal about the methodology in generic terms, checks it for the instance's names, and files it only after confirmation. See [ADR-25](docs/adr/0025-feedback-from-private-instances.md). |
 
 ### An issue's way through the workflow
 
@@ -267,7 +268,8 @@ files. The methodology repository provides everything else, released together un
 The instance config, `aia.json` at the instance's root, holds the architecture version's major.minor as `version`,
 pins the methodology release as `methodology`, and holds the path to the
 branding, the lead architect and the discipline roster, defaults for runtime owners, whether the build's pull
-requests open with auto-merge (on by default), and whether review is enforced (off by default). The methodology
+requests open with auto-merge (on by default), whether review is enforced (off by default), and where methodology
+issues go (`feedback.repository`, the methodology repository by default). The methodology
 ships a neutral default brand.
 
 ### Versioning

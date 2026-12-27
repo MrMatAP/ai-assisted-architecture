@@ -20,7 +20,7 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 ## Writes
 
 - `aia.json`: `version`, `methodology`, `brand`, `roles`, `runtime_defaults`, `build.auto_merge`, `review.enforce`,
-  `labels.proposed_stale_days`, `verify.ai_advice_in_ci`.
+  `labels.proposed_stale_days`, `verify.ai_advice_in_ci`, `feedback.repository`.
 - The `docs/model/` header with empty `nodes/`, `relationships/` and `flows/`; `docs/adr/`; `docs/brand/`;
   `docs/arc42/`, `docs/specs/`, `docs/views/`.
 - The workflow stubs `aia-pr.yml`, `aia-main.yml`, `aia-notify.yml`, pinned by commit hash and marked.
@@ -34,8 +34,9 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 
 The system's name and one-line description (no default), the methodology release (latest), the lead architect (the
 current user), the disciplines and their experts (checked against collaborators; a name without a login is allowed),
-runtime-owner defaults, `build.auto_merge` (on), `review.enforce` (off), branding (neutral or the instance's colours,
-font and logo), whether to open a baseline issue for an existing system, whether to open a pull request.
+runtime-owner defaults, `build.auto_merge` (on), `review.enforce` (off), `feedback.repository` (the methodology
+repository), branding (neutral or the instance's colours, font and logo), whether to open a baseline issue for an
+existing system, whether to open a pull request.
 
 On an existing instance it first asks what to change: configuration, or an upgrade of the methodology.
 

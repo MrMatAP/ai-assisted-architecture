@@ -7,7 +7,7 @@ claimed_by: MrMatAP
 contributors: []
 ---
 
-# The plugin offers ten skills, each specified in its own file and bound by common rules
+# The plugin offers its skills, each specified in its own file and bound by common rules
 
 The plugin must be buildable from this repository without re-reading every decision, and participants should meet the
 same behaviour in every skill. Each skill is therefore specified in its own file under `docs/skills/`, under the same
@@ -17,18 +17,19 @@ build is CI, not a skill.
 
 ## Index
 
-| Skill                                            | For                                                       |
-|--------------------------------------------------|-----------------------------------------------------------|
-| [`/aia:bootstrap`](../skills/bootstrap.md)       | setting up, reconfiguring and upgrading an instance       |
-| [`/aia:discover`](../skills/discover.md)         | charting maps and grilling a ticket to its resolution     |
-| [`/aia:start`](../skills/start.md)               | a decision branch with the drafted ADR and source changes |
-| [`/aia:catchup`](../skills/catchup.md)           | bringing the latest `main` into a branch                  |
-| [`/aia:verify`](../skills/verify.md)             | consistency findings                                      |
-| [`/aia:preview`](../skills/preview.md)           | the complete documentation, rendered locally              |
-| [`/aia:merge`](../skills/merge.md)               | raising or updating a pull request                        |
-| [`/aia:fix`](../skills/fix.md)                   | a small fix without an issue                              |
-| [`/aia:handoff`](../skills/handoff.md)           | a hand-off pull request                                   |
-| [`/aia:version-bump`](../skills/version-bump.md) | the architecture version's major.minor                    |
+| Skill                                            | For                                                         |
+|--------------------------------------------------|-------------------------------------------------------------|
+| [`/aia:bootstrap`](../skills/bootstrap.md)       | setting up, reconfiguring and upgrading an instance         |
+| [`/aia:discover`](../skills/discover.md)         | charting maps and grilling a ticket to its resolution       |
+| [`/aia:start`](../skills/start.md)               | a decision branch with the drafted ADR and source changes   |
+| [`/aia:catchup`](../skills/catchup.md)           | bringing the latest `main` into a branch                    |
+| [`/aia:verify`](../skills/verify.md)             | consistency findings                                        |
+| [`/aia:preview`](../skills/preview.md)           | the complete documentation, rendered locally                |
+| [`/aia:merge`](../skills/merge.md)               | raising or updating a pull request                          |
+| [`/aia:fix`](../skills/fix.md)                   | a small fix without an issue                                |
+| [`/aia:handoff`](../skills/handoff.md)           | a hand-off pull request                                     |
+| [`/aia:version-bump`](../skills/version-bump.md) | the architecture version's major.minor                      |
+| [`/aia:feedback`](../skills/feedback.md)         | a methodology issue from an instance, leak-checked (ADR-25) |
 
 Each specification has the headings: Purpose and who uses it; Preconditions; Reads; Writes; Asks; Refuses or stops
 when; Runs; Leaves behind.

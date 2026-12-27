@@ -37,6 +37,7 @@ as another renderer.
 | `aia assemble`           | builds the model from `docs/model/`                                                    | none                                            |
 | `aia verify`             | produces the findings (ADR-7)                                                          | none, except AI advice and pull request context |
 | `aia render --out <dir>` | produces every output from the sources; pure and deterministic                         | none                                            |
+| `aia leak-check <draft>` | lists the instance's names found in a methodology issue draft (ADR-25)                 | none                                            |
 | `aia sync`               | labels (ADR-10), `eng-spec` issues (ADR-6, ADR-12), closing issues of removed elements | GitHub                                          |
 
 `/aia:preview` runs `aia render --out build/preview` on the participant's machine.

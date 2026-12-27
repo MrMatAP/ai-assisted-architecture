@@ -88,6 +88,16 @@ The CI run after every merge to `main` that regenerates the outputs, proposes th
 version; not a skill.
 _Avoid_: aia-build
 
+**Methodology issue**:
+An issue about the methodology itself, filed in the methodology's repository in generic terms, never naming the
+instance it came from.
+_Avoid_: feedback ticket, upstream bug
+
+**Leak check**:
+The comparison of a methodology issue draft with an instance's own names before it is filed; it warns, and a match
+passes only with explicit approval.
+_Avoid_: sanitiser, redaction
+
 **Skill**:
 A step of the workflow that a participant runs in Claude Code from the `aia` plugin, named `/aia:<skill>`.
 _Avoid_: command, script
