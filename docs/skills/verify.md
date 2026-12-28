@@ -32,6 +32,8 @@ It never refuses. It warns when the plugin, the tooling and `aia.json` disagree 
 ## Runs
 
 `aia assemble`, then `aia verify`, by default with AI advice from the participant's session; `--no-ai` skips the advice.
+The advice includes a review of the narrative files the branch changes by the narrative reviewer, whoever wrote them,
+reported as AIA-A002 with each finding's review rating (ADR-68). CI does not review narrative; see issue 79.
 
 ## Leaves behind
 

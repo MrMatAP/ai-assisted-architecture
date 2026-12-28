@@ -42,8 +42,11 @@ Draft each part, show it, and write it only when the participant accepts or chan
 3. **Specs** (ADR-6). A new component or flow gets `docs/specs/<kind>/<id>.md` with the front-matter of ADR-6. The
    resolution's **User stories** go in with `*From:* #<n>`. Requirements name this ADR in `*From:*`, and component
    requirements name the flow requirements they satisfy.
-4. **Narrative and views** (ADR-13). Adjust the Arc42 narratives in `docs/arc42/` that the decision affects, and the
-   views in `docs/views/`. Glossary terms from the decision (`Term *X*: …`) go into `GLOSSARY.md`.
+4. **Narrative and views** (ADR-13, ADR-67). Have the `aia-narrative-writer` agent draft the Arc42 narratives in
+   `docs/arc42/` that the decision affects. Its brief is the resolution, the ADR as drafted, the model changes and the
+   narrative files the decision touches. Have `aia-narrative-reviewer` review the draft; the writer fixes the critical
+   findings, and the rest are shown with the draft in one round per file (accept, edit or skip). Adjust the views in
+   `docs/views/` yourself. Glossary terms from the decision (`Term *X*: …`) go into `GLOSSARY.md`.
 5. `aia verify --base origin/main --branch <branch>`. Fix or explain every introduced error before going on.
 
 ## 4. Leave behind
