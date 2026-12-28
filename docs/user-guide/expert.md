@@ -77,7 +77,7 @@ You may raise a topic for any discipline, not only your own.
    deferred before merging.
 4. Approve, or comment on the lines that must change. The author updates the pull request and you review again.
 
-When the pull request changes narrative and its comment shows no narrative review, run `/aia:verify` on its branch, as
+When the pull request changes narrative and the verify comment on it shows no narrative review, run `/aia:verify` on its branch, as
 [Participant](participant.md#i-want-to-review-a-pull-request-that-has-no-ai-advice) describes.
 
 A good review for your discipline asks four things: does the decision say what must hold for your discipline, does the

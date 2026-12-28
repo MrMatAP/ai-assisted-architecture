@@ -89,7 +89,7 @@ split into several ADRs, every pull request but the last says `Refs #<issue>` an
 | `review.lead_self_approval`   | whether the lead architect's approval counts on decisions they claimed themselves            | on                    |
 | `review.consulted_only`       | disciplines whose experts are consulted but never counted among the approvers                | none                  |
 | `labels.proposed_stale_days`  | the age in days after which a proposed label is reported as stale                            | 5                     |
-| `verify.ai_advice_in_ci`      | whether CI also runs `AIA-A001` AI advice, which needs an API key as a repository secret; it does not review narrative (open gap, see [Review ratings](#review-ratings)) | off                   |
+| `verify.ai_advice_in_ci`      | whether CI also runs `AIA-A001` AI advice; needs an API key as a repository secret; open gap: [Review ratings](#review-ratings) | off                   |
 | `feedback.repository`         | where `/aia:feedback` files issues; `none` keeps the draft in `build/feedback-<slug>.md`     | the methodology repository |
 
 The names `runtime_defaults` and `owners.runtime` keep the older term "runtime" for the runtime contacts; the keys do not
@@ -144,20 +144,21 @@ an ADR, an internal node outside any component, and label names that are not uni
 
 ### Review ratings
 
-The narrative reviewer rates each finding of `AIA-A002`. A rating is not a severity: every rated finding is advice and
-never blocks, and a rated "warning" is not a verify warning.
+The narrative reviewer rates each finding of `AIA-A002`; [Concepts](concepts.md#checking-consistency) explains the three
+ratings. A rating is not a severity: every rated finding is advice and never blocks, and a rated "warning" is not a
+verify warning.
 
-| **Rating**     | **Means**                                                                                        |
-|----------------|--------------------------------------------------------------------------------------------------|
-| **Critical**   | a wrong or untraceable claim, a superseded ADR used as a source, a page that cannot be understood without following a link, a broken link |
-| **Warning**    | a misused glossary term, an inconsistency of structure or voice, a restated source, missing navigation |
-| **Suggestion** | better examples, clearer wording, content worth adding                                           |
+| **Rating**     | **Order** | **In the text of a finding** |
+|----------------|-----------|------------------------------|
+| **Critical**   | first     | `Critical`                   |
+| **Warning**    | second    | `Warning`                    |
+| **Suggestion** | third     | `Suggestion`                 |
 
 `/aia:verify` prints the rating in full, critical first, and `--no-ai` skips the review. `AIA-A001` and `AIA-A002` are
 reported by the session that runs `/aia:verify`, so they are not in `build/verify.json`, have no fingerprint and cannot
 be deferred.
 
-**Open gap:** CI does not review narrative, even with `verify.ai_advice_in_ci` on, because that needs settings that
+**Open gap:** CI does not run the narrative review, even with `verify.ai_advice_in_ci` on, because that needs settings that
 cannot be tested yet, such as the model and its endpoint, and how the reviewer and the style reach the run. Until it is
 closed, a pull request reviewer runs `/aia:verify` on the branch of a pull request that changes narrative. It is tracked
 in [issue 79](https://github.com/MrMatAP/ai-assisted-architecture/issues/79).

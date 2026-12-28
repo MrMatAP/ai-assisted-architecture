@@ -160,8 +160,7 @@ A description, a label or metadata that changes nothing structural may skip the 
 
 ## I want to review a pull request that has no AI advice
 
-CI does not review narrative, so a pull request that changes narrative carries no narrative review of its own. It is
-the review of the pull request, and you are encouraged to ask for it.
+CI does not run the narrative review. As a reviewer, run `/aia:verify` on the pull request's branch to get it.
 
 1. Check out the pull request's branch.
 2. Run `/aia:verify`. It reviews the narrative files the branch changes and reports each finding as `AIA-A002` advice

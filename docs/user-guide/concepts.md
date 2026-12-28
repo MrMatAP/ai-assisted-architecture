@@ -224,8 +224,9 @@ Every spec issue carries the label `eng-spec` and the labels of its component an
 - A **warning** is deterministic and never blocks.
 - **Advice** is an AI judgement, such as whether an ADR's prose matches the model. It never blocks.
 
-Advice has two sources, both run in the session of a participant who runs `/aia:verify`. `AIA-A001` compares the change
-with the model and with the ADRs it comes from. `AIA-A002` is the **narrative review**: the narrative reviewer checks the
+Advice has two sources. `AIA-A001` compares the change with the model and with the ADRs it comes from; it runs in the
+session of a participant who runs `/aia:verify`, and in CI when `verify.ai_advice_in_ci` is on. `AIA-A002` is the
+**narrative review** and runs only in that session: the narrative reviewer checks the
 narrative files the branch changes, whoever wrote them, against the narrative style and the current ADRs, model and
 glossary. Each of its findings carries a **review rating**, which is not a severity:
 
@@ -234,9 +235,10 @@ glossary. Each of its findings carries a **review rating**, which is not a sever
 - **Warning** means a misused glossary term, or an inconsistency of structure or voice.
 - **Suggestion** means better wording, a better example or content worth adding.
 
-CI runs the deterministic checks only. It does not review narrative yet, because that needs settings, such as which model
-and endpoint to use, that the methodology cannot test today. This is an open gap. A pull request that changes narrative
-therefore has no `AIA-A002` advice unless someone runs `/aia:verify` on its branch; see
+CI does not run the narrative review yet, because that needs settings, such as which model and endpoint to use, that the
+methodology cannot test today. This is an open gap. Its `AIA-A001` advice may still compare narrative with the model. A
+pull request that changes narrative therefore has no `AIA-A002` advice unless a reviewer runs `/aia:verify` on its
+branch; see
 [Participant](participant.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
 
 An error may be **deferred** to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect
