@@ -9,8 +9,6 @@ contributors: []
 
 # Operations is consulted early, as a discipline that never approves a decision, and is asked to approve the implementation
 
-<!-- DRAFT scaffold from the brief on issue 71. The decisions below are proposed; the claimant confirms or changes them. -->
-
 ADR-9 makes Operations informational: recorded at hand-off, listed in the spec, and not consulted in any tracked way.
 Operations has constraints and requirements on the system and consumes the architecture, in particular the design of
 components and flows, as reference. So it is consulted while a component or flow is worked out, through a discipline
