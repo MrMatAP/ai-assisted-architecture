@@ -30,7 +30,7 @@ const PROMPTS = {
     12: 'The glossary follows from GLOSSARY.md.'
 }
 
-const DEFAULTS = {
+export const DEFAULTS = {
     version: '0.1',
     brand: 'docs/brand',
     roles: { lead_architect: null, disciplines: {} },
