@@ -40,7 +40,7 @@ The skills are specified in `docs/skills/` in agent-neutral terms; the plugin is
 | `docs/user-guide/`                | the user guide                                                                     |
 | `docs/`                           | the methodology: ADRs and skill specifications                                     |
 | `.claude-plugin/marketplace.json` | the marketplace, listing the one plugin `aia`                                      |
-| `.claude/`                        | skills and agents of this repository itself, never shipped                         |
+| `.claude/`                        | skills of this repository itself (and its own agents, if any), never shipped       |
 | `plugins/aia/`                    | the plugin: its manifest, skills, agents and the launcher `scripts/aia.mjs`        |
 | `packages/aia/`                   | the tooling package `@mrmatap/aia` with the `aia` command line                     |
 | `.github/workflows/build.yml`     | build, test, validate and release; versions as in [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md) |
@@ -57,10 +57,11 @@ npm test
 runs every test. To try the plugin against a local checkout of the tooling, set `AIA_TOOLING_PATH` to `packages/aia`;
 the launcher then runs it instead of the released package.
 
-To keep the user guide and this README in step with the methodology, install the plugin from this checkout and run
-`/update-docs` on the branch that changes an ADR or a skill specification (ADR-61). It drafts with the narrative writer,
+To keep the user guide and this README in step with the methodology, make the plugin available from this checkout and run
+`/update-docs` on the branch that changes an ADR or a skill specification (ADR-61). The marketplace is
+`.claude-plugin/marketplace.json`; no documented install step for a checkout exists yet. It drafts with the narrative writer,
 reviews with the narrative reviewer and asks you to confirm one page at a time. `test/docs.test.mjs` checks links,
-anchors and the Reference tables on every build.
+anchors, superseded ADR links, the version marker, the Reference tables and the paths named here on every build.
 
 ## Release
 
