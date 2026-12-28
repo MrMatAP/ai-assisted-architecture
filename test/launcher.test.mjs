@@ -29,7 +29,7 @@ test('reports the pinned release and where the tooling comes from', (t) => {
     assert.equal(r.status, 0, r.stderr)
     const info = JSON.parse(r.stdout)
     assert.equal(info.pinned, '1.4.0')
-    assert.equal(info.tooling, '@mrmatap/aia@1.4.0')
+    assert.equal(info.tooling, 'https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v1.4.0/mrmatap-aia-1.4.0.tgz')
 })
 
 test('falls back to the plugin release outside an instance, with a warning', (t) => {

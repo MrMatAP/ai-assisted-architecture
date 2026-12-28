@@ -17,7 +17,7 @@ on:
         type: string
         default: 2.1.352
       tooling:
-        description: npm package spec of the tooling; default @mrmatap/aia at the methodology version in aia.json
+        description: package spec of the tooling for npx; default the tarball attached to the GitHub Release of the methodology version in aia.json
         type: string
         default: ''
     secrets:
@@ -55,7 +55,7 @@ jobs:
         TOOLING: ${{ inputs.tooling }}
       run: |
         methodology=$(node -p "require('./aia.json').methodology")
-        echo "AIA_PACKAGE=${TOOLING:-@mrmatap/aia@${methodology}}" >> "$GITHUB_ENV"
+        echo "AIA_PACKAGE=${TOOLING:-https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v${methodology}/mrmatap-aia-${methodology}.tgz}" >> "$GITHUB_ENV"
         echo "AI_ADVICE=$(node -p "Boolean(require('./aia.json').verify?.ai_advice_in_ci)")" >> "$GITHUB_ENV"
     - name: Mark aia-verify pending
       run: gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state=pending -f context=aia-verify -f description="Verifying" --silent
@@ -63,7 +63,7 @@ jobs:
       id: verify
       run: |
         set +e
-        npx --yes "$AIA_PACKAGE" verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
+        npx --yes --package "$AIA_PACKAGE" aia verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
           --github --repo "$GITHUB_REPOSITORY" --pr "$PR" --out build
         echo "status=$?" >> "$GITHUB_OUTPUT"
     - name: Annotate the findings

@@ -106,6 +106,13 @@ jobs:
           Release v${{ env.VERSION }} of the AI-assisted architecture methodology: the `aia` plugin and the
           `@mrmatap/aia` tooling package.
         update_latest: false
+    - name: Attach the tooling package to the release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        mkdir -p build
+        npm pack --workspace packages/aia --pack-destination build
+        gh release upload "v$VERSION" "build/mrmatap-aia-$VERSION.tgz"
     - name: Publish the tooling package
       if: ${{ vars.NPM_PUBLISH == 'true' }}
       run: npm publish --workspace packages/aia --provenance --access public
