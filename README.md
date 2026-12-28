@@ -30,6 +30,9 @@ tag:
   notifications, which the instance calls from short workflow files.
 * **The plugin** holding the `/aia:*` skills and the narrative agents, which run the tooling at the pinned version.
 
+The skills are specified in `docs/skills/` in agent-neutral terms; the plugin is the packaging of them for one agent
+(ADR-75). Packaging them for another agent is tracked in [issue 77](https://github.com/MrMatAP/ai-assisted-architecture/issues/77).
+
 ## Repository layout
 
 | Path                              | Holds                                                                              |
