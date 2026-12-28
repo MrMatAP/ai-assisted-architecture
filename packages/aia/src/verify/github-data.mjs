@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { derivedLabels } from '../structure.mjs'
 import { CHALLENGE, openChallenges, specEdited } from '../sync/sync.mjs'
 import { namedLogins, referencedIssues } from './github-checks.mjs'
+import { closedIssues } from '../unclaim.mjs'
 
 function gh(args, env = process.env) {
     const r = spawnSync('gh', args, { env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -89,7 +90,8 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
     if (pr) {
         const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
-        pullRequest = { number: Number(pr), ...approvalStatements(reviews, comments) }
+        const body = json(gh(['api', `repos/${repo}/pulls/${pr}`]))?.body ?? ''
+        pullRequest = { number: Number(pr), closes: closedIssues(body), ...approvalStatements(reviews, comments) }
     }
     return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, now: new Date().toISOString() }, notice: null }
 }

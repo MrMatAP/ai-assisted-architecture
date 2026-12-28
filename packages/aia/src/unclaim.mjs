@@ -1,9 +1,16 @@
 // The checks of /aia:unclaim (ADR-73): who may release a claim, and when it is refused.
 
+const CLOSING = String.raw`\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#`
+
 /** Pull requests that close an issue: "closes #n", "fixes #n" or "resolves #n" in their body. */
 export function closingPullRequests(pullRequests, number) {
-    const re = new RegExp(`\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\s+#${number}\\b`, 'i')
+    const re = new RegExp(`${CLOSING}${number}\\b`, 'i')
     return pullRequests.filter((p) => re.test(p.body ?? ''))
+}
+
+/** The issues a pull request body closes, as numbers. */
+export function closedIssues(body) {
+    return [...(body ?? '').matchAll(new RegExp(`${CLOSING}(\\d+)\\b`, 'gi'))].map((m) => Number(m[1]))
 }
 
 /**

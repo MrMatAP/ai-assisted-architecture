@@ -181,6 +181,15 @@ test('a login that does not exist, and a story from an unresolved issue', (t) =>
     assert.ok(fps(run(dir, data, { changed: false })).includes('error AIA-E009 lending US-1 #3'))
 })
 
+test('a story from the ticket this pull request closes counts as resolved (#87)', (t) => {
+    const dir = copyFixture(t)
+    const data = recorded()
+    data.issues['3'] = { ...data.issues['3'], state: 'open', state_reason: null }
+    const e009 = (closes) => fps(run(dir, { ...data, pullRequest: { number: 20, closes, approvals: [], approvedBy: [] } }, { changed: false })).filter((x) => x.includes('AIA-E009'))
+    assert.deepEqual(e009([3]), [])
+    assert.ok(e009([4]).includes('error AIA-E009 lending US-1 #3'), 'another ticket does not excuse it')
+})
+
 test('readiness criteria 3 and 6', (t) => {
     const dir = copyFixture(t)
     editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace('engineering: null', 'engineering: gone-login'))
