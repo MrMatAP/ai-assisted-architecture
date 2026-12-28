@@ -33,7 +33,8 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 ## Asks
 
 The system's name and one-line description (no default), the methodology release (latest), the lead architect (the
-current user), the disciplines and their experts (checked against collaborators; a name without a login is allowed),
+current user), the disciplines and their experts (checked against collaborators; a name without a login is allowed; it suggests
+`operations`, whose experts are consulted but never approve, ADR-71),
 runtime-owner defaults, `build.auto_merge` (on), `review.enforce` (off), `feedback.repository` (the methodology
 repository), branding (neutral or the instance's colours, font and logo), whether to open a baseline issue for an
 existing system, whether to open a pull request.

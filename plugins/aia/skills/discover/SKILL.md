@@ -65,6 +65,11 @@ With `{repo}` from `gh repo view --json nameWithOwner --jq .nameWithOwner`:
    recommendation, worded so that "yes" accepts it. Look facts up yourself; ask only for decisions. Challenge terms
    against `GLOSSARY.md` and propose precise ones. Invent concrete scenarios at the edges. Check proposed element ids
    against the model: kebab-case, unique across nodes, relationships and flows. **Never answer your own questions.**
+   **Operability.** On a ticket about a component or flow, ask these in a round of their own before resolving, each
+   with a recommendation, and record what they settle as requirements with success criteria (ADR-71): which signals
+   the element emits (logs, metrics, traces); how an incident is detected and handled, and by whom; its capacity and
+   availability needs. Operations is consulted (the `discipline::operations` label), but never has to answer for the
+   grilling to finish.
    After every round, append the questions, the answers and what they settled to `build/grilling/<issue>.md`, so an
    interrupted grilling can resume.
 6. **On the issue** only when the participant asks for it: add `aia:on-issue`, post each round as a comment, and read

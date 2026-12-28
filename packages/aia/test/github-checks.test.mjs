@@ -51,6 +51,22 @@ test('approvers: discipline experts, else the lead architect, after hand-off the
     assert.deepEqual(approversOf(instance, 'lending'), ['eng-login'])
 })
 
+test('a consulted-only discipline never counts among the approvers (ADR-71)', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.roles.disciplines.operations = ['ops-login']
+    })
+    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+        n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations'] }
+    })
+    const instance = loadInstance(dir, { validateWithCalm: false })
+    assert.deepEqual(approversOf(instance, 'members-db'), ['lead-login'], 'falls back to the lead architect')
+    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+        n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations', 'discipline::privacy'] }
+    })
+    assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['privacy-login'])
+})
+
 test('a login that does not exist, and a story from an unresolved issue', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {

@@ -8,6 +8,10 @@ const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
 export const isLogin = (s) => typeof s === 'string' && LOGIN.test(s)
 const DAY = 24 * 60 * 60 * 1000
 
+/** Disciplines whose experts are consulted on a decision but never counted among its approvers (ADR-71). */
+export const CONSULTED_ONLY = new Set(['operations'])
+const approving = (d) => !CONSULTED_ONLY.has(d)
+
 /** Roster entries are logins, or { name } for experts without GitHub (ADR-11); this gives the login or the name. */
 export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
 
@@ -29,13 +33,13 @@ export function referencedIssues(instance) {
     return [...n].sort((a, b) => a - b)
 }
 
-/** The approvers of an element (ADR-9): its engineering owner after hand-off, else its discipline experts, else the lead architect. */
+/** The approvers of an element (ADR-9): its engineering owner after hand-off, else its discipline experts (except those of a consulted-only discipline, ADR-71), else the lead architect. */
 export function approversOf(instance, id) {
     const roles = instance.config?.roles ?? {}
     const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
     if (spec?.data.handed_off && spec.data.owners?.engineering) return [spec.data.owners.engineering]
     const node = (instance.doc.nodes ?? []).find((n) => n['unique-id'] === id) ?? (instance.doc.flows ?? []).find((f) => f['unique-id'] === id)
-    const disciplines = (node?.metadata?.labels ?? []).filter((l) => l.startsWith('discipline::')).map((l) => l.slice(12))
+    const disciplines = (node?.metadata?.labels ?? []).filter((l) => l.startsWith('discipline::')).map((l) => l.slice(12)).filter(approving)
     const experts = disciplines.flatMap((d) => rosterPeople(roles.disciplines?.[d]))
     return experts.length ? [...new Set(experts)] : roles.lead_architect ? [roles.lead_architect] : []
 }
@@ -92,7 +96,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
         // Approvals (ADR-9): the approvers of every element the ADR names, plus the experts for the issue's discipline labels.
         if (!pr) continue
         const want = new Set(named.flatMap((id) => approversOf(instance, id)))
-        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::'))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
+        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::') && approving(x.slice(12)))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
         for (const login of [...want].sort()) {
             if (approved.has(login) || login === a.data.claimed_by) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)

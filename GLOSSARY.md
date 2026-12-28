@@ -180,7 +180,8 @@ The participant accountable for the consistency of the whole architecture, and t
 _Avoid_: chief architect, architecture owner
 
 **Discipline expert**:
-A participant consulted on every decision touching their discipline, such as compliance or security.
+A participant consulted on every decision touching their discipline, such as compliance or security. Experts for the
+`operations` discipline are consulted but never counted among a decision's approvers.
 _Avoid_: specialist, SME
 
 **Discipline label**:
@@ -240,5 +241,6 @@ _Avoid_: developer, implementer, engineering owner
 
 **Operations**:
 The team that runs a component or flow, recorded as an Ops team, an Ops head and a hotline rather than a GitHub login.
-Replaces "runtime owner" (see issue 59).
+Consulted early through the `operations` discipline, but never an approver of a decision. Replaces "runtime owner"
+(see issue 59).
 _Avoid_: operator, support, runtime owner
