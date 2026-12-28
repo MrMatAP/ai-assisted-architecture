@@ -5,8 +5,8 @@ description: Bring the latest main into an aia/* branch of an AI-Assisted Archit
 
 # /aia:catchup
 
-Specified in `docs/skills/catchup.md` of the methodology (ADR-14, ADR-24). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md`
-first. `aia` means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+Specified in `docs/skills/catchup.md` of the methodology (ADR-14, ADR-24). Read `<skill>/references/RULES.md`
+first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. **Refuse** on `main` and on `integration/*`. With uncommitted changes, ask to commit them first; stop otherwise.
 2. Note the current commit (`git rev-parse HEAD`) so that giving up can be checked.

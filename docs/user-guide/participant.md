@@ -14,11 +14,14 @@ There are two ways to be grilled. You may mix them, per topic; the choice change
 
 - **I have access to the architecture git repository and to an agent for grilling.** You run the `/aia:*` skills to work
   out a decision with the agent's help, propose it in a pull request, and preview the documentation locally. Your lead
-  architect tells you to install the plugin once per clone:
+  architect tells you to install the plugin once per clone. With Claude Code:
 
   ```sh
   claude plugin install aia@aia --scope project
   ```
+
+  The plugin is also packaged for GitHub Copilot and Codex CLI, which are not yet tested; see
+  [Reference](reference.md#agents).
 
 - **I am grilled on an issue, with a facilitator's help.** You discuss in issues and review pull requests in the GitHub
   web interface, and need no local tooling. A facilitator relays the questions when you have no GitHub account, and gives

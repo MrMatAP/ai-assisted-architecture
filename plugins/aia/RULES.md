@@ -2,8 +2,10 @@
 
 Read these before acting; they override anything a skill's own steps seem to allow.
 
-- **Tooling:** run the tooling only through the launcher:
-  `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}" <command>`. It runs the tooling
+- **Tooling:** run the tooling only through the launcher each skill carries:
+  `node "<skill>/scripts/aia.mjs" <command>`, where `<skill>` is the folder of the skill's own `SKILL.md`. Run it from
+  inside the instance's repository; it finds the instance's root itself. Files the skill names under `references/`
+  are in `<skill>/references/` too (ADR-77). It runs the tooling
   release pinned in `aia.json`. If it warns that the plugin, the tooling and the pins disagree, tell the participant.
 - **Outputs:** never write under `docs/architecture/`; only the build does.
 - **Git:** never push to `main`; never merge a pull request (reviewers or auto-merge do); bring `main` into a branch by

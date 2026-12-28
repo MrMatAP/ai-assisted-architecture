@@ -28,7 +28,7 @@ their visibility, access or settings.
    may approve your own decisions (on), and the branding (neutral, or your colours, font and logo).
 3. Confirm. The skill writes `aia.json`, the empty model, the folders for ADRs, narrative, specs, views and branding,
    the workflow files that call the methodology's reusable workflows, the pinned plugin settings in
-   `.claude/settings.json`, the issue forms, the labels, and an "Agent skills" section in `AGENTS.md` or `CLAUDE.md` with `docs/agents/*.md`, which
+   `.claude/settings.json`, the issue forms, the labels, and an "Agent skills" section in `AGENTS.md` (an existing `CLAUDE.md` gets one line that points to it) with `docs/agents/*.md`, which
    tell other skills how to file issues and name ADRs. On `main` it creates the branch `aia/bootstrap`; it asks
    whether to open a pull request.
 4. If the system already exists, accept the offer of a *baseline issue*. It lists the kinds of sources worth linking:

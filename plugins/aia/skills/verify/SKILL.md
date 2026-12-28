@@ -5,7 +5,7 @@ description: Check an AI-Assisted Architecture instance for consistency. Runs ai
 
 # /aia:verify
 
-Specified in `docs/skills/verify.md` of the methodology (ADR-7). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md` first. `aia` means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+Specified in `docs/skills/verify.md` of the methodology (ADR-7). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. `aia launcher` prints the plugin, pinned and tooling versions; warn when they disagree.
 2. `git fetch origin`, then `aia verify --base origin/main --out build` (add `--readiness auto` on an

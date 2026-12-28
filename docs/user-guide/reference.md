@@ -27,6 +27,19 @@ act only after you confirm. A skill that writes files refuses to run on `main`.
 
 The build, which regenerates the outputs, is part of CI and not a skill.
 
+## Agents
+
+The skills are written once, in the Agent Skills format, and the `aia` plugin is packaged for three agents (ADR-77).
+
+| **Agent**      | **State**                        | **Pinned by bootstrap**                                  |
+|----------------|----------------------------------|----------------------------------------------------------|
+| Claude Code    | supported and tested             | yes, in `.claude/settings.json`                          |
+| GitHub Copilot | packaged, not yet tested         | not yet ([issue 83](https://github.com/MrMatAP/ai-assisted-architecture/issues/83)) |
+| Codex CLI      | packaged, untested, no tester    | not yet ([issue 82](https://github.com/MrMatAP/ai-assisted-architecture/issues/82)) |
+
+Bootstrap writes the agent instructions into `AGENTS.md`, which all three read. In Codex CLI the narrative reviewer
+cannot be limited to read-only tools; its instructions forbid edits, and the session's sandbox is the only other guard.
+
 ## Branches
 
 | **Branch**                    | **Created by**      | **Purpose**                                           |

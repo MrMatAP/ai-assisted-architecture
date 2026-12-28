@@ -230,11 +230,24 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     if (missing.length) own('.gitignore', `${ignore}${ignore && !ignore.endsWith('\n') ? '\n' : ''}${missing.join('\n')}\n`)
 
     for (const f of ['issue-tracker.md', 'triage-labels.md', 'domain.md']) create(`docs/agents/${f}`, readFileSync(join(TEMPLATES, 'agents', f), 'utf8'))
-    const agentFile = existsSync(join(root, 'CLAUDE.md')) ? 'CLAUDE.md' : 'AGENTS.md'
+    for (const f of agentInstructions(root)) own(f.path, f.content)
+    return files
+}
+
+const POINTER = 'The skills of the AI-Assisted Architecture methodology are configured in [AGENTS.md](AGENTS.md).'
+
+/** The "Agent skills" section in AGENTS.md, and in CLAUDE.md, when there is one, a pointer to it (ADR-77). */
+export function agentInstructions(root) {
     const section = `${SECTION_START}\n${readFileSync(join(TEMPLATES, 'agent-skills.md'), 'utf8').trim()}\n${SECTION_END}`
-    const text = existsSync(join(root, agentFile)) ? readFileSync(join(root, agentFile), 'utf8') : '# Agents\n'
     const re = new RegExp(`${SECTION_START}[\\s\\S]*?${SECTION_END}`)
-    own(agentFile, re.test(text) ? text.replace(re, section) : `${text.trimEnd()}\n\n${section}\n`)
+    const read = (f) => (existsSync(join(root, f)) ? readFileSync(join(root, f), 'utf8') : null)
+    const agents = read('AGENTS.md') ?? '# Agents\n'
+    const files = [{ path: 'AGENTS.md', content: re.test(agents) ? agents.replace(re, section) : `${agents.trimEnd()}\n\n${section}\n` }]
+    const claude = read('CLAUDE.md')
+    if (claude !== null) {
+        const pointer = `${SECTION_START}\n${POINTER}\n${SECTION_END}`
+        files.push({ path: 'CLAUDE.md', content: re.test(claude) ? claude.replace(re, pointer) : `${claude.trimEnd()}\n\n${pointer}\n` })
+    }
     return files
 }
 
@@ -272,6 +285,8 @@ export function upgrade(root, { version, sha }) {
     const files = [{ path: 'aia.json', content: json({ ...config, methodology: version }), mode: 'own' }]
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) files.push({ path: `.github/workflows/${w}`, content: stub(w, sha, version), mode: 'own' })
     files.push({ path: '.github/ISSUE_TEMPLATE/aia-challenge.yml', content: challengeForm(), mode: 'own' })
-    files.push({ path: '.claude/settings.json', content: json(settings(readJson(join(root, '.claude', 'settings.json')), version)), mode: 'own' })
+    const claudePin = readJson(join(root, '.claude', 'settings.json'))
+    if (claudePin) files.push({ path: '.claude/settings.json', content: json(settings(claudePin, version)), mode: 'own' })
+    for (const f of agentInstructions(root)) files.push({ ...f, mode: 'own' })
     return apply(root, files)
 }

@@ -5,8 +5,8 @@ description: Release a claim on a ticket of an AI-Assisted Architecture instance
 
 # /aia:unclaim
 
-Specified in `docs/skills/unclaim.md` of the methodology (ADR-73). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md` first. `aia`
-means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+Specified in `docs/skills/unclaim.md` of the methodology (ADR-73). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file. `aia`
+means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Ask which issue, and for an optional reason for the comment.
 2. `aia unclaim <issue> --dry-run`. If it refuses, tell the participant why, in its words, and **stop**: a closed issue
