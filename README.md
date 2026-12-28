@@ -59,8 +59,14 @@ the launcher then runs it instead of the released package.
 
 To keep the user guide and this README in step with the methodology, make the plugin available from this checkout and run
 `/update-docs` on the branch that changes an ADR or a skill specification (ADR-61). The marketplace is
-`.claude-plugin/marketplace.json`; no documented install step for a checkout exists yet. It drafts with the narrative writer,
-reviews with the narrative reviewer and asks you to confirm one page at a time. `test/docs.test.mjs` checks links,
+`.claude-plugin/marketplace.json`, and a checkout installs from its path:
+
+```sh
+claude plugin marketplace add . --scope local
+claude plugin install aia@aia --scope local
+```
+
+The skill drafts with the narrative writer, reviews with the narrative reviewer and asks you to confirm one page at a time. `test/docs.test.mjs` checks links,
 anchors, superseded ADR links, the version marker, the Reference tables and the paths named here on every build.
 
 ## Release
