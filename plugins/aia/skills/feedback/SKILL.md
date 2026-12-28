@@ -5,7 +5,7 @@ description: Raise a question or proposal about the AI-Assisted Architecture met
 
 # /aia:feedback
 
-Specified in `docs/skills/feedback.md` of the methodology (ADR-25). Read `references/RULES.md` first.
+Specified in `docs/skills/feedback.md` of the methodology (ADR-25). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file.
 `aia` means the launcher `node "<skill>/scripts/aia.mjs"`. It changes no files in the repository.
 
 Instances are often private; the methodology is public. **Nothing that names or describes this instance goes into the

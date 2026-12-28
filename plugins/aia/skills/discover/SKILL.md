@@ -5,9 +5,9 @@ description: Run Discovery for an AI-Assisted Architecture instance. Chart the r
 
 # /aia:discover
 
-Specified in `docs/skills/discover.md` of the methodology (ADR-11, ADR-24). Read `references/RULES.md`
-first. Adapted from Matt Pocock's wayfinder, grilling and domain-modeling skills (MIT, see
-`references/NOTICE.md`).
+Specified in `docs/skills/discover.md` of the methodology (ADR-11, ADR-24). Read `<skill>/references/RULES.md`
+first, where `<skill>` is the folder of this file. Adapted from Matt Pocock's wayfinder, grilling and domain-modeling skills (MIT, see
+`<skill>/references/NOTICE.md`).
 
 This skill changes **no files in the repository**: no ADR, no model change. Those come with `/aia:start`. It writes to
 GitHub and to `build/grilling/<issue>.md`, which git ignores.

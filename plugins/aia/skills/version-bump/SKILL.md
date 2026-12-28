@@ -5,8 +5,8 @@ description: Change the major.minor version of an AI-Assisted Architecture insta
 
 # /aia:version-bump
 
-Specified in `docs/skills/version-bump.md` of the methodology (ADR-23). Read `references/RULES.md`
-first. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
+Specified in `docs/skills/version-bump.md` of the methodology (ADR-23). Read `<skill>/references/RULES.md`
+first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Warn, without refusing, when `gh api user --jq .login` is not `roles.lead_architect` in `aia.json`.
 2. Ask: major or minor, and the reason.

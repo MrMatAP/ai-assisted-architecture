@@ -6,7 +6,7 @@ description: Start the decision for a resolved issue of an AI-Assisted Architect
 # /aia:start
 
 Specified in `docs/skills/start.md` of the methodology (ADR-4, ADR-11, ADR-14). Read
-`references/RULES.md` first. `aia` means the launcher
+`<skill>/references/RULES.md` first, where `<skill>` is the folder of this file. `aia` means the launcher
 `node "<skill>/scripts/aia.mjs"`.
 
 ## 1. Check the issue

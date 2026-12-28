@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply, bootstrapLabels, currentAnswers, foreignWorkflows, plan, upgrade } from '../src/bootstrap.mjs'
@@ -84,6 +84,15 @@ test('upgrade moves an older agent-skills section from CLAUDE.md to AGENTS.md (A
     assert.match(read(dir, 'AGENTS.md'), /## Agent skills/)
     assert.doesNotMatch(read(dir, 'CLAUDE.md'), /## Agent skills/)
     assert.match(read(dir, 'CLAUDE.md'), /AGENTS\.md/)
+})
+
+test('upgrade does not bring back an agent pin the instance deleted (ADR-77)', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    rmSync(join(dir, '.claude', 'settings.json'))
+    const written = upgrade(dir, { version: '0.2.0', sha: SHA })
+    assert.ok(!written.includes('.claude/settings.json'))
+    assert.equal(existsSync(join(dir, '.claude', 'settings.json')), false)
 })
 
 test('bootstrap stops at a workflow it does not manage', (t) => {

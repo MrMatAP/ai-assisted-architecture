@@ -5,7 +5,7 @@ description: Release a claim on a ticket of an AI-Assisted Architecture instance
 
 # /aia:unclaim
 
-Specified in `docs/skills/unclaim.md` of the methodology (ADR-73). Read `references/RULES.md` first. `aia`
+Specified in `docs/skills/unclaim.md` of the methodology (ADR-73). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file. `aia`
 means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Ask which issue, and for an optional reason for the comment.

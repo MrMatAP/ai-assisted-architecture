@@ -5,7 +5,7 @@ description: Raise or update the pull request of an aia/* branch of an AI-Assist
 
 # /aia:merge
 
-Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `references/RULES.md` first.
+Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file.
 `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. **Refuse** on `main` and on `integration/*`, and when the branch has no commits ahead of `origin/main`.

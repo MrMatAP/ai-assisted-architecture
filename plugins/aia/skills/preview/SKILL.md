@@ -5,8 +5,8 @@ description: Render the complete documentation of an AI-Assisted Architecture in
 
 # /aia:preview
 
-Specified in `docs/skills/preview.md` of the methodology (ADR-8, ADR-13). Read `references/RULES.md`
-first. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
+Specified in `docs/skills/preview.md` of the methodology (ADR-8, ADR-13). Read `<skill>/references/RULES.md`
+first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. `aia assemble --check`. If the model does not assemble, stop and report each error with its file.
 2. `aia render --out build/preview`. The output is laid out like `docs/architecture/`, stamped

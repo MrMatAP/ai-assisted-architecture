@@ -5,8 +5,8 @@ description: Set up an AI-Assisted Architecture instance in a clone of an existi
 
 # /aia:bootstrap
 
-Specified in `docs/skills/bootstrap.md` of the methodology (ADR-23, ADR-24). Read `references/RULES.md`
-first. Below, `aia` means the launcher:
+Specified in `docs/skills/bootstrap.md` of the methodology (ADR-23, ADR-24). Read `<skill>/references/RULES.md`
+first, where `<skill>` is the folder of this file. Below, `aia` means the launcher:
 `node "<skill>/scripts/aia.mjs"`.
 
 ## 1. Take stock

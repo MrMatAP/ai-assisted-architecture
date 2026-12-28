@@ -5,8 +5,8 @@ description: Hand off components and flows of an AI-Assisted Architecture instan
 
 # /aia:handoff
 
-Specified in `docs/skills/handoff.md` of the methodology (ADR-9, ADR-12). Read `references/RULES.md`
-first. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
+Specified in `docs/skills/handoff.md` of the methodology (ADR-9, ADR-12). Read `<skill>/references/RULES.md`
+first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Ask which elements to hand off. For a flow, offer the internal components it touches that are not handed off yet
    (readiness criterion 7).

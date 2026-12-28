@@ -55,7 +55,7 @@ On an existing instance it first asks what to change: configuration, or an upgra
 `git`, `gh label`, `gh issue create` (baseline), `gh pr create` when asked; `aia verify` on the result.
 
 On an upgrade it moves three pins together, writes the challenge issue form and creates the labels of the release: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
-marketplace `ref` in `.claude/settings.json`.
+marketplace `ref` in `.claude/settings.json`. An agent pin the instance deleted stays deleted (ADR-77).
 
 ## Leaves behind
 

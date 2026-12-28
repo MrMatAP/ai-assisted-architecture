@@ -42,7 +42,7 @@ The skills are specified in `docs/skills/` in agent-neutral terms; the plugin is
 | `.claude-plugin/marketplace.json` | the marketplace, listing the one plugin `aia`                                      |
 | `.claude/`                        | skills of this repository itself (and its own agents, if any), never shipped       |
 | `plugins/aia/`                    | the plugin: its manifest, skills, agents and the launcher `scripts/aia.mjs`        |
-| `plugins/aia/agent-definitions/`  | the narrative agents, once for every agent; `scripts/package-agents.mjs` generates the rest |
+| `plugins/aia/agent-definitions/`  | the narrative writer and reviewer, defined once for all three agents; `scripts/package-agents.mjs` generates the rest |
 | `packages/aia/`                   | the tooling package `@mrmatap/aia` with the `aia` command line                     |
 | `.github/workflows/build.yml`     | build, test, validate and release; versions as in [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md) |
 | `.github/workflows/aia-*.yml`     | the reusable workflows instances call: `aia-pr` (verify), `aia-main` (build, release, sync), `aia-notify` (mentions) |
@@ -56,7 +56,8 @@ npm test
 ```
 
 runs every test, including a check that the plugin's generated packaging is in step (ADR-77). After changing the
-launcher, `plugins/aia/RULES.md` or a narrative agent in `plugins/aia/agent-definitions/`, run `npm run package-agents`
+launcher, a shared file at the plugin's root such as `RULES.md` or `NOTICE.md`, the manifest
+`plugins/aia/.claude-plugin/plugin.json` or a narrative agent in `plugins/aia/agent-definitions/`, run `npm run package-agents`
 and commit what it writes: each skill's `scripts/` and `references/`, `agents/`, `codex/agents/` and `.codex-plugin/`. To try the plugin against a local checkout of the tooling, set `AIA_TOOLING_PATH` to `packages/aia`;
 the launcher then runs it instead of the released package.
 

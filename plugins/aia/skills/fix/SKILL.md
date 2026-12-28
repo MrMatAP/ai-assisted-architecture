@@ -5,7 +5,7 @@ description: Make a small fix to an AI-Assisted Architecture instance without an
 
 # /aia:fix
 
-Specified in `docs/skills/fix.md` of the methodology (ADR-14). Read `references/RULES.md` first. `aia`
+Specified in `docs/skills/fix.md` of the methodology (ADR-14). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file. `aia`
 means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Ask for a short description of the fix. It becomes the slug and the pull request title, `Fix: <description>`.

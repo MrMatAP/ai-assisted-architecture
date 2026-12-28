@@ -285,7 +285,8 @@ export function upgrade(root, { version, sha }) {
     const files = [{ path: 'aia.json', content: json({ ...config, methodology: version }), mode: 'own' }]
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) files.push({ path: `.github/workflows/${w}`, content: stub(w, sha, version), mode: 'own' })
     files.push({ path: '.github/ISSUE_TEMPLATE/aia-challenge.yml', content: challengeForm(), mode: 'own' })
-    files.push({ path: '.claude/settings.json', content: json(settings(readJson(join(root, '.claude', 'settings.json')), version)), mode: 'own' })
+    const claudePin = readJson(join(root, '.claude', 'settings.json'))
+    if (claudePin) files.push({ path: '.claude/settings.json', content: json(settings(claudePin, version)), mode: 'own' })
     for (const f of agentInstructions(root)) files.push({ ...f, mode: 'own' })
     return apply(root, files)
 }
