@@ -27,7 +27,9 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 - `.claude/settings.json`: the marketplace at `ref: v<methodology>` without auto-update, and the plugin enabled.
 - Issue forms with discipline and element dropdowns (ADR-11).
 - `.gitignore` entries for `build/`.
-- The agent-skills configuration: an "Agent skills" section in `AGENTS.md` or `CLAUDE.md` and `docs/agents/*.md`.
+- The agent-skills configuration: an "Agent skills" section in `AGENTS.md` and `docs/agents/*.md`. When the instance
+  has a `CLAUDE.md`, it gets one line that points to `AGENTS.md`; an upgrade moves an older section from there
+  (ADR-77). Only the Claude Code pin is written; the GitHub Copilot and Codex CLI pins follow once confirmed (#83, #82).
 - Labels: triage, `wayfinder:*`, `aia:challenge` and `aia:challenged` (ADR-76), `discipline::<name>` for each discipline on the roster.
 - The issue form for a challenge of an engineering spec (`aia-challenge.yml`).
 

@@ -59,4 +59,4 @@ Skills format (`SKILL.md`). This amends ADR-5, ADR-23, ADR-58 and ADR-75 by pros
   `npm run package-agents`; a test fails the build when the generated files are out of step.
 - The narrative writer and reviewer load in GitHub Copilot through its reading of the Claude Code plugin format; #83
   confirms this, together with their tool restrictions.
-- Instances bootstrapped before this decision keep their `CLAUDE.md` section until they upgrade.
+- An upgrade moves the "Agent skills" section of an older instance from `CLAUDE.md` to `AGENTS.md`.
