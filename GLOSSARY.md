@@ -227,7 +227,8 @@ The measurable condition under which a requirement counts as met.
 _Avoid_: KPI, definition of done
 
 **Engineer**:
-The participant who builds and changes a component or flow and to whom its engineering spec is assigned at hand-off.
+The participant who builds and changes a component or flow and to whom its engineering spec is assigned at hand-off. A
+flow's engineer is responsible for its end-to-end verification, coordinating with the engineers of its components.
 Replaces "engineering owner" (ADR-59).
 _Avoid_: developer, implementer, engineering owner
 
@@ -252,6 +253,7 @@ carries `aia:challenged` while a challenge is open (ADR-76).
 _Avoid_: objection, spec change request
 
 **Project Manager**:
-The person who gets the engineering specs implemented and monitors progress; a role outside the methodology's workflow,
-which does not describe it further (ADR-76).
+The person who gets the engineering specs implemented and monitors progress, and who involves Operations in the
+implementation together with the engineer; a role outside the methodology's workflow, which does not describe it
+further (ADR-76).
 _Avoid_: delivery lead, scrum master

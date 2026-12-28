@@ -1,6 +1,6 @@
 # Expert
 
-This page is for experts of a discipline such as compliance, security or operations. After reading it you know when you
+This page is for experts of a discipline such as compliance, security or operations, and for the teams named as the runtime contacts of a component. After reading it you know when you
 are asked to take part, how to be grilled on the topics of your discipline, how to raise a topic of your own, how to
 review a decision, and what your approval means. It assumes you have read [Concepts](concepts.md).
 
@@ -10,7 +10,7 @@ The highlighted steps are the ones in which you are asked to take part; the sect
 
 ## When you are asked
 
-You are named for a discipline in the instance's roster. Issues and model elements carry `discipline::<name>` labels,
+You are named for a discipline in the instance's roster, the `roles.disciplines` mapping in `aia.json`. Issues and model elements carry `discipline::<name>` labels,
 and you are consulted on every decision that touches yours. In practice you meet three requests:
 
 - **A grilling.** A participant, or you yourself, works out a question that touches your discipline, and you are asked
@@ -20,7 +20,8 @@ and you are consulted on every decision that touches yours. In practice you meet
 - **A pull request to review.** You are asked to review every pull request whose issue carries your discipline label,
   and every pull request that changes an element you approve.
 
-Until a component or flow is handed off, you are among its approvers when it carries your discipline label. The lead
+Until a component or flow is handed off, you are among its approvers when it carries your discipline label, unless your
+discipline is listed as consulted only (see below). The lead
 architect is its fallback when it carries none. Operability matters to every expert, and most to operations: when a
 ticket is about a component or flow, the grilling always asks which signals the element emits, how an incident is
 detected and handled, and what capacity and availability it needs.
@@ -69,7 +70,7 @@ You may raise a topic for any discipline, not only your own.
 
 ## I want to review a decision
 
-1. Open the pull request. Its title is `ADR-<n>: <title>`.
+1. Open the pull request. Its title is `ADR-<n>: <title>`, after the architecture decision record (ADR) it carries.
 2. Read the ADR first: it explains why the decision was made. Then check the model changes, which are what the
    architecture becomes.
 3. Check the verify summary in the pull request's comment. Errors the pull request introduces must be resolved or
@@ -83,7 +84,7 @@ needs missing? A comment that names the element and the requirement is more usef
 ### When disciplines disagree
 
 Raise the disagreement on the issue, where every expert concerned can see it, and say which requirement each side
-protects. The lead architect decides and may override, because they are the fallback for every role.
+protects. The lead architect is the fallback for every role and may approve on behalf of anyone or override a missing approval.
 
 ## What your approval means
 
@@ -108,7 +109,7 @@ component or flow is grilled, and you approve like any other expert. Your instan
 discipline that is consulted but never counted among the approvers, in which case an element with only that label falls
 back to the lead architect.
 
-When the engineer implements a spec, they involve you together with the project manager. Recording your approval of the
+When the engineer implements a spec, they involve you. Recording your approval of the
 implementation as a comment on the spec issue is recommended; nothing checks it.
 
 ### What is recorded about the team that runs an element
@@ -134,7 +135,7 @@ a participant with GitHub access to raise it.
 
 - A thumbs-up on a resolution comment is not an approval of the pull request. You still review the pull request.
 - Expecting your approval to block a merge. It does so only when the instance enforces approvals.
-- Assuming the methodology will tell you when something changes. It records you; it does not notify you.
+- Assuming the methodology will tell you when something changes. Except on issues grilled on the issue (`aia:on-issue`), where you are mentioned, it records you and does not notify you.
 
 ## Related
 

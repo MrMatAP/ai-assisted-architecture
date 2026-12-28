@@ -44,7 +44,7 @@ or you can work with an agent and the `/aia:*` skills, or both, per topic.
   then Participant.
 - **You are an expert for a discipline, operations included:** read Concepts, then Expert.
 - **You will build a component:** read Concepts, then Engineer.
-- **You will run a component:** read Concepts, then the Operations expert section of Expert.
+- **You are an Operations expert, or are named as the runtime contact of a component:** read Concepts, then Expert.
 
 One person may hold several roles, and in a small instance, for example a proof of concept, one person may hold all of
 them.

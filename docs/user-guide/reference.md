@@ -50,6 +50,7 @@ split into several ADRs, every pull request but the last says `Refs #<issue>` an
 | `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` | The triage state of an issue                              |
 | `component::…`, `flow::…`, `external::…`, `actor::…` | The model element an issue concerns, derived from the model and synced by the build |
 | `discipline::<name>`           | The discipline an issue or element concerns; its experts are consulted                       |
+| `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task` | A map of open questions, and its tickets |
 | `aia:on-issue`                 | The grilling happens in the comments of this issue                                           |
 | `aia:after-handoff`            | An open question that may stay open past hand-off (lead architect only)                      |
 | `eng-spec`                     | An engineering spec issue, published by the build                                            |

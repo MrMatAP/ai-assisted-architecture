@@ -98,7 +98,7 @@ keeps both requirements and renumbers yours. You confirm or edit it, and it neve
 
 ## I want to respond to review
 
-1. Read the reviewers' comments in the pull request. The approvers of the elements your ADR names, and the experts
+1. Read the comments on the pull request. The approvers of the elements your ADR names, and the experts
    for the issue's disciplines, are asked to review.
 2. Change what they ask for on your branch.
 3. Run `/aia:merge` again. It updates the pull request.
@@ -117,8 +117,9 @@ You are a facilitator when you relay questions to an expert who has no GitHub ac
 1. Send the expert a round of questions with the recommended answers, for example by email.
 2. When they answer, post the reply as a comment that starts with who answered and how it reached you, for example
    `**On behalf of:** Jane Example (compliance), by email on 2026-12-28`. It counts as their answer, not yours.
-3. For a pull request, post an approving review, or a comment whose first line is `**Approved**`, followed by
-   `**On behalf of:** <name>`. It counts as their approval; one review never counts for both of you.
+3. For a pull request, post their approval on their behalf, as an expert does for themselves (see
+   [Expert](expert.md#what-your-approval-means)), with `**On behalf of:** <name>`. It counts as their approval; one review
+   never counts for both of you.
 4. When the person disagrees afterwards, post their new statement the same way: the latest statement counts, and a
    `**Withdrawn**` comment withdraws an approval.
 

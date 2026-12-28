@@ -45,7 +45,7 @@ are on a discipline's roster; hand-off only assigns the spec to you.
 3. Read which component requirements satisfy each flow requirement.
 
 A flow is handed off together with or after all its components. A flow's engineer is responsible for its end-to-end
-verification, and coordinates the engineers who receive the specs of its components. It may be the same person.
+verification, and coordinates with the engineers who receive the specs of its components. It may be the same person.
 
 ## I want to turn a spec into a plan
 
@@ -80,7 +80,8 @@ A handed-off element changes through a normal decision.
 1. Open an issue for the change, with the labels of the element.
 2. Take part in the grilling. You may do this in the issue, as any participant does (see
    [Participant](participant.md)).
-3. When the decision's pull request is raised, review it. As the engineer you are the element's approver after hand-off.
+3. When the decision's pull request is raised, review it. As the engineer you are the element's approver after hand-off. An approval is an approving review, or a comment whose
+   first line starts with `**Approved**` (see [Expert](expert.md#what-your-approval-means)).
 4. After the merge, the build updates your spec issue from its source.
 
 Your approval is requested and, by default, not enforced: a merge is never blocked without it unless the instance turns
@@ -89,7 +90,7 @@ issue are still asked to review. Your approval covers the change to what you bui
 
 ## I want to involve Operations
 
-When you implement your spec, involve Operations together with the project manager. The runtime contacts recorded for a
+When you implement your spec, involve Operations, together with the project manager. The runtime contacts recorded for a
 component, an Ops team, an Ops head and a hotline, are in its spec and in the note on every pull request that touches
 it. Recording Operations' approval of the implementation as a comment on the spec issue is recommended; nothing checks
 it.

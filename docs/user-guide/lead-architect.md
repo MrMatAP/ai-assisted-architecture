@@ -123,8 +123,8 @@ You may assume every role, and you are the fallback for all of them.
 1. **Define topics to grill.** Add each as a ticket on the map with its discipline labels, so the experts concerned are
    asked. You take part in grilling them like any participant.
 2. **Approve on behalf of someone.** When an approver is missing, your approval satisfies every approval a decision
-   needs, whether it is the engineer's or an expert's. Approve with a pull request review, or a comment whose first line
-   starts with `**Approved**`.
+   needs, whether it is the engineer's or an expert's. Approve as an expert does (see
+   [Expert](expert.md#what-your-approval-means)).
 3. **Override.** Your approval overrides missing ones; use it knowingly, and say why in the comment.
 4. **Know what enforcement changes.** With `review.enforce` on, a missing approval blocks the merge, and yours is the way
    past it.
@@ -134,7 +134,7 @@ You typically wear an expert hat as well, and you may approve your own decisions
 
 ## I want to run an instance alone or in a small team
 
-When you are the only expert and the only engineer, name yourself on the roster for each discipline in use. Leave
+This is guidance. When you are the only expert and the only engineer, name yourself on the roster for each discipline in use. Leave
 `review.lead_self_approval` on, so approvals reduce to your own, and leave `review.enforce` off. The workflow does not
 change: you still grill, decide and hand off, and the record shows who held which hat.
 
