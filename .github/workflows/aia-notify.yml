@@ -10,7 +10,7 @@ on:
         type: string
         default: 26.15.1
       tooling:
-        description: npm package spec of the tooling; default @mrmatap/aia at the methodology version in aia.json
+        description: package spec of the tooling for npx; default the tarball attached to the GitHub Release of the methodology version in aia.json
         type: string
         default: ''
 
@@ -46,6 +46,6 @@ jobs:
         # Everyone an earlier aia-notify comment mentioned is already concerned.
         already=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --paginate \
           --jq '.[] | select(.body | startswith("<!-- aia-notify -->")) | .body' | grep -oE '@[A-Za-z0-9-]+' | sort -u | paste -sd, -)
-        body=$(npx --yes "${TOOLING:-@mrmatap/aia@${methodology}}" notify --label "$LABEL" --except "$already")
+        body=$(npx --yes --package "${TOOLING:-https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v${methodology}/mrmatap-aia-${methodology}.tgz}" aia notify --label "$LABEL" --except "$already")
         [ -n "$body" ] || { echo "Nobody new to mention for $LABEL"; exit 0; }
         jq -n --arg body "$body" '{body: $body}' | gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" --input - --silent

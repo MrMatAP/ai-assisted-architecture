@@ -19,7 +19,7 @@ on:
         type: string
         default: 26.15.1
       tooling:
-        description: npm package spec of the tooling; default @mrmatap/aia at the methodology version in aia.json
+        description: package spec of the tooling for npx; default the tarball attached to the GitHub Release of the methodology version in aia.json
         type: string
         default: ''
 
@@ -53,7 +53,7 @@ jobs:
         TOOLING: ${{ inputs.tooling }}
       run: |
         methodology=$(node -p "require('./aia.json').methodology")
-        echo "AIA_PACKAGE=${TOOLING:-@mrmatap/aia@${methodology}}" >> "$GITHUB_ENV"
+        echo "AIA_PACKAGE=${TOOLING:-https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v${methodology}/mrmatap-aia-${methodology}.tgz}" >> "$GITHUB_ENV"
         node -e '
           const c = require("./aia.json")
           const [major, minor] = String(c.version).split(".")
@@ -99,7 +99,7 @@ jobs:
         HEAD_SHA: ${{ steps.plan.outputs.head }}
         AUTO_MERGE: ${{ steps.config.outputs.auto_merge }}
       run: |
-        npx --yes "$AIA_PACKAGE" render --out docs/architecture --version "$VERSION"
+        npx --yes --package "$AIA_PACKAGE" aia render --out docs/architecture --version "$VERSION"
         if git diff --quiet && [ -z "$(git status --porcelain docs/architecture)" ]; then
           echo "The outputs are already current; no build needed."
           exit 0
@@ -118,7 +118,7 @@ jobs:
 
         # The default token starts no workflow for this pull request, so report aia-verify here.
         set +e
-        npx --yes "$AIA_PACKAGE" verify --base origin/main --branch "$branch" --out build
+        npx --yes --package "$AIA_PACKAGE" aia verify --base origin/main --branch "$branch" --out build
         status=$?
         set -e
         if [ "$status" = 0 ]; then state=success; else state=failure; fi
@@ -177,4 +177,4 @@ jobs:
       run: |
         git fetch -q origin main
         git switch -q --detach origin/main
-        npx --yes "$AIA_PACKAGE" sync --repo "$GITHUB_REPOSITORY" --sha "$(git rev-parse HEAD)"
+        npx --yes --package "$AIA_PACKAGE" aia sync --repo "$GITHUB_REPOSITORY" --sha "$(git rev-parse HEAD)"

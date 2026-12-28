@@ -4,7 +4,7 @@
 //   node "<skill>/scripts/aia.mjs" [--project <dir>] <command> [args]
 // The project defaults to the top of the git repository the launcher runs in.
 // It reads the methodology release pinned in the instance's aia.json and runs the tooling package at exactly that
-// version through npx, warning when the plugin itself is a different release. Node built-ins only: the plugin has no
+// version through npx, from the tarball attached to that GitHub Release (ADR-85), warning when the plugin itself is a different release. Node built-ins only: the plugin has no
 // dependencies of its own.
 //
 // AIA_TOOLING_PATH, when set, runs a local checkout of the tooling package instead of npx (for developing the
@@ -14,7 +14,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PACKAGE = '@mrmatap/aia'
+const RELEASES = 'https://github.com/MrMatAP/ai-assisted-architecture/releases/download'
+
+/** The tooling package attached to the GitHub Release of a methodology version (ADR-85). */
+export function toolingTarball(version) {
+    return `${RELEASES}/v${version}/mrmatap-aia-${version}.tgz`
+}
 const MANIFEST = join('.claude-plugin', 'plugin.json')
 
 /** The plugin's root: the nearest folder above the launcher that holds the plugin manifest. */
@@ -92,9 +97,9 @@ export function resolveTooling(project, env = process.env) {
         pinned,
         version,
         warnings,
-        source: `${PACKAGE}@${version}`,
+        source: toolingTarball(version),
         command: npx,
-        prefix: ['--yes', `${PACKAGE}@${version}`]
+        prefix: ['--yes', '--package', toolingTarball(version), 'aia']
     }
 }
 
