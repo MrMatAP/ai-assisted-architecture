@@ -97,8 +97,14 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
         if (!pr) continue
         const want = new Set(named.flatMap((id) => approversOf(instance, id)))
         for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::') && approving(x.slice(12)))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
+        // The lead architect may approve on behalf of anyone and override (ADR-71); on their own decision only if review.lead_self_approval allows it.
+        const lead = config?.roles?.lead_architect
+        const leadIsClaimant = Boolean(lead) && lead === a.data.claimed_by
+        const leadMayApprove = !leadIsClaimant || (config?.review?.lead_self_approval ?? true)
+        if (lead && leadMayApprove && approved.has(lead)) continue
         for (const login of [...want].sort()) {
-            if (approved.has(login) || login === a.data.claimed_by) continue
+            if (approved.has(login) && (login !== lead || leadMayApprove)) continue
+            if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
             findings.push(config?.review?.enforce ? { ...f, severity: 'error' } : f)
         }

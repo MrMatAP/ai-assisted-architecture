@@ -38,7 +38,7 @@ Ask in numbered rounds, each question with its recommendation (the current value
    (ADR-9, ADR-11). Suggest `operations` as a discipline, recommending its experts be the Ops team or head: they are
    consulted on decisions but never approve them (ADR-71).
 5. The **runtime-owner defaults**: Ops team, Ops head and hotline, used when a spec leaves them empty.
-6. `build.auto_merge` (on), `review.enforce` (off), `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
+6. `build.auto_merge` (on), `review.enforce` (off), `review.lead_self_approval` (on; written only when changed), `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
    needs an `ANTHROPIC_API_KEY` repository secret that the instance provides itself).
 7. `feedback.repository`: where methodology issues go, `MrMatAP/ai-assisted-architecture` by default, an
    organisation's own tracker, or `none`.

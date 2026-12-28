@@ -31,6 +31,28 @@ test('the claimant approves their own decision, and an approval counts', () => {
     assert.ok(!run(FIXTURE, data).some((f) => f.code === 'AIA-W005'))
 })
 
+test('the lead architect approves on behalf of anyone (ADR-71)', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { enforce: true }
+    })
+    const data = recorded()
+    assert.ok(run(dir, data).some((f) => f.code === 'AIA-W005'))
+    data.pullRequest.approvals = ['lead-login']
+    assert.ok(!run(dir, data).some((f) => f.code === 'AIA-W005'))
+})
+
+test('review.lead_self_approval decides whether the lead architect approves their own decision (ADR-71)', (t) => {
+    const dir = copyFixture(t)
+    const data = recorded()
+    data.pullRequest.approvals = ['lead-login']
+    assert.ok(!run(dir, data).some((f) => f.code === 'AIA-W005'), 'allowed by default')
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { lead_self_approval: false }
+    })
+    assert.ok(run(dir, data).some((f) => f.code === 'AIA-W005'), 'their own approval no longer counts')
+})
+
 test('review.enforce makes a missing approval an error', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {

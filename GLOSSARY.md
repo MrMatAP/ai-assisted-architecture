@@ -143,7 +143,8 @@ it. _Avoid_: waiver, exception, suppression
 ### People
 
 **Participant**:
-Anyone who takes part in designing the architecture, through issues, through git, or both.
+Anyone who takes part in the end-to-end design of the architecture, through issues, through git, or both. Every other
+role is a participant.
 _Avoid_: collaborator, user, stakeholder
 
 **Author**:
@@ -176,21 +177,25 @@ The comment that records an issue's resolution in a fixed template, from which a
 _Avoid_: summary, conclusion
 
 **Lead architect**:
-The participant accountable for the consistency of the whole architecture, and the fallback approver.
+The participant accountable for the consistency of the whole architecture, who spins up and leads the effort and takes
+part in defining the topics to be grilled. The fallback for every other role, who may always approve, on behalf of an
+approver or as an override, and who may assume every role and typically wears an expert hat as well. Approving their own
+decisions is the `review.lead_self_approval` option, on by default.
 _Avoid_: chief architect, architecture owner
 
-**Discipline expert**:
-A participant consulted on every decision touching their discipline, such as compliance or security. Experts for the
-`operations` discipline are consulted but never counted among a decision's approvers.
-_Avoid_: specialist, SME
+**Expert**:
+A participant grilled on the topics the lead architect defines for their discipline, such as compliance, security or
+operations, who may define new topics. Experts for a consulted-only discipline (`operations`) are never counted among a
+decision's approvers.
+_Avoid_: discipline expert, specialist, SME
 
 **Discipline label**:
 A `discipline::<name>` label on an issue or model element naming a discipline it concerns.
 _Avoid_: domain label, team label
 
 **Approver**:
-A participant whose approval a decision needs for a model element: its discipline experts or the lead architect
-before hand-off, its engineering owner after.
+A participant whose approval a decision needs for a model element, when approvals are enforced: its experts or the lead
+architect before hand-off, its engineer after. The lead architect may always approve instead.
 _Avoid_: owner (before hand-off), reviewer
 
 **Owner**:
@@ -225,22 +230,12 @@ _Avoid_: acceptance criterion (which is a success criterion)
 The measurable condition under which a requirement counts as met.
 _Avoid_: KPI, definition of done
 
-**Engineering owner**:
-The participant assigned a component's or flow's engineering spec, who builds and changes it.
-_Avoid_: developer, implementer
-
-**Runtime owner**:
-The operations team that runs a component or flow, recorded as an Ops team, Ops head and hotline rather than a
-GitHub login.
-_Avoid_: operator, support
-
 **Engineer**:
-The participant who builds and changes a component or flow and to whom its engineering spec is assigned; the
-approver of the element after hand-off. Replaces "engineering owner" (see issue 59).
+The participant who builds and changes a component or flow and to whom its engineering spec is assigned at hand-off.
+Replaces "engineering owner" (see issue 59).
 _Avoid_: developer, implementer, engineering owner
 
-**Operations**:
-The team that runs a component or flow, recorded as an Ops team, an Ops head and a hotline rather than a GitHub login.
-Consulted early through the `operations` discipline, but never an approver of a decision. Replaces "runtime owner"
-(see issue 59).
-_Avoid_: operator, support, runtime owner
+**Grilling variant**:
+How a participant is grilled: through `/aia:discover` for their discipline when they have git access and a private agent
+such as Claude, or through issues and a facilitator when they do not.
+_Avoid_: mode, channel
