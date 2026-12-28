@@ -14,6 +14,8 @@ Any branch. It needs no network except to merge the latest `main`, which it fetc
 The branch merged with the latest `main` in a scratch worktree, `main` itself for comparison, `docs/deferrals.yml`,
 `aia.json`, the pins of the plugin and the tooling.
 
+With the pull request's GitHub data it also compares the lead architect with `main`'s: a handover needs the approval of the outgoing or the incoming lead architect, both when review is enforced (AIA-W008, ADR-72).
+
 ## Writes
 
 `build/verify.json` and a Markdown report in `build/`; nothing in the repository's sources.

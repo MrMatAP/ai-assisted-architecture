@@ -47,9 +47,9 @@ export function approversOf(instance, id) {
 /**
  * @param {object} instance from loadInstance
  * @param {object} data from fetchGitHubData, or recorded: { users, issues, labels, openIssuesByLabel, pullRequest, now }
- * @param {{changedAdrs?: object[], readiness?: string[]}} context
+ * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null}} context
  */
-export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] } = {}) {
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null } = {}) {
     const findings = []
     const { config, doc, classification } = instance
     const users = data.users ?? {}
@@ -108,6 +108,18 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
             if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
             findings.push(config?.review?.enforce ? { ...f, severity: 'error' } : f)
+        }
+    }
+
+    // A handover: the lead architect differs from the base's (ADR-72). Either of the two approves, both with review.enforce.
+    const outgoing = baseConfig?.roles?.lead_architect
+    const incoming = config?.roles?.lead_architect
+    if (pr && outgoing && incoming && outgoing !== incoming) {
+        const enforce = Boolean(config?.review?.enforce)
+        const missing = enforce ? [outgoing, incoming].filter((l) => !approved.has(l)) : approved.has(outgoing) || approved.has(incoming) ? [] : [outgoing, incoming]
+        if (missing.length) {
+            const f = finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json')
+            findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }
 

@@ -55,7 +55,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     if (github?.data) {
         const changed = baseInfo ? changedFiles(root, base).files : new Set()
         const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
-        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness }))
+        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null }))
     } else if (github?.notice) notices.push(github.notice)
 
     // Deferrals turn deferrable errors into warnings; an entry nothing matches is itself reported.

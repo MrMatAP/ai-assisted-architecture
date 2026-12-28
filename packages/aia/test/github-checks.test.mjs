@@ -92,6 +92,31 @@ test('an operations expert approves like any other expert, unless the discipline
     assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['privacy-login'])
 })
 
+test('a change of the lead architect needs one approval, both with review.enforce (ADR-72)', (t) => {
+    const base = loadInstance(FIXTURE, { validateWithCalm: false }).config
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.roles.lead_architect = 'new-lead'
+    })
+    const handover = (data) => {
+        const instance = loadInstance(dir, { validateWithCalm: false })
+        return checkGitHub(instance, data, { baseConfig: base }).filter((f) => f.code === 'AIA-W008')
+    }
+    const data = recorded()
+    data.pullRequest.approvals = []
+    assert.deepEqual(fps(handover(data)), ['warning AIA-W008 lead-login new-lead'])
+    data.pullRequest.approvals = ['new-lead']
+    assert.deepEqual(handover(data), [], 'the incoming lead architect is enough')
+    data.pullRequest.approvals = ['lead-login']
+    assert.deepEqual(handover(data), [], 'so is the outgoing one')
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { enforce: true }
+    })
+    assert.deepEqual(fps(handover(data)), ['error AIA-W008 lead-login new-lead'], 'both are needed with enforcement')
+    data.pullRequest.approvals = ['lead-login', 'new-lead']
+    assert.deepEqual(handover(data), [])
+})
+
 test('a login that does not exist, and a story from an unresolved issue', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {

@@ -32,7 +32,7 @@ Ask in numbered rounds, each question with its recommendation (the current value
 
 1. The system's **name** and its **one-line description**. There is no default; insist on both.
 2. The **methodology release**: the latest release from step 1.3.
-3. The **lead architect**: the current user.
+3. The **lead architect**: the current user on a new instance, the configured one on an existing instance. Naming someone else is a handover (ADR-72): say so, write it on the bootstrap branch, and leave the approvals to the pull request.
 4. The **disciplines** and their **experts**, such as security, privacy or compliance. Check each login against the
    collaborators; an expert without GitHub is a roster entry `{ "name": "<name>" }` and takes part through a facilitator
    (ADR-9, ADR-11). Suggest `operations` as a discipline, recommending its experts be the Ops team or head: they are
