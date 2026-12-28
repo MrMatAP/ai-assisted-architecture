@@ -1,8 +1,8 @@
 # User guide
 
 This guide is for everyone who takes part in designing a system's architecture with the AI-Assisted Architecture
-methodology: architects, engineers, discipline experts such as compliance or security, and the people who will run the
-system. It describes release <!-- aia:version -->0.0.0-dev<!-- /aia:version --> of the methodology. After reading it you know how an architecture is designed
+methodology: architects, engineers, experts such as those for compliance, security or operations, and the people who will run
+the system. It describes release <!-- aia:version -->0.0.0-dev<!-- /aia:version --> of the methodology. After reading it you know how an architecture is designed
 with this methodology, what your role is, and which steps you take.
 
 ## The problem
@@ -23,7 +23,7 @@ The methodology keeps one repository per system, called an *instance*, and treat
   checks consistency. People review and approve everything before it reaches `main`.
 
 You do not need to use git to take part. You can contribute entirely through GitHub issues and pull request reviews,
-or you can work with Claude Code and the `/aia:*` skills, or both, per topic.
+or you can work with an agent and the `/aia:*` skills, or both, per topic.
 
 ## How this guide is organised
 
@@ -31,28 +31,27 @@ or you can work with Claude Code and the `/aia:*` skills, or both, per topic.
 |---------------------------------------------|-------------------------------------------------------------------------------|
 | [Concepts](concepts.md)                     | Understand everything the role pages assume: read it before any role page     |
 | [Lead architect](lead-architect.md)         | Set up an instance, steer the work and declare hand-offs                      |
-| [Participant](participant.md)               | Contribute to a decision, through issues or through git and Claude Code       |
-| [Discipline expert](discipline-expert.md)   | Review the decisions that touch your discipline                               |
+| [Participant](participant.md)               | Contribute to a decision, through issues or through git and an agent          |
+| [Expert](expert.md)                         | Be grilled on your discipline and review the decisions that touch it, operations included |
 | [Engineer](engineer.md)                     | Receive an engineering spec and take part in later changes                    |
-| [Operations](operations.md)                 | Know what is recorded about the teams that run a component, and what reaches you |
 | [Reference](reference.md)                   | Look up skills, labels, branch names, files and findings                      |
 
 ## Which path to take
 
 - **You open or comment on issues, or review pull requests:** read Concepts, then Participant.
-- **You draft decisions with Claude Code:** read Concepts, then Participant.
+- **You draft decisions with an agent:** read Concepts, then Participant.
 - **You are responsible for the whole architecture, or set up a new instance:** read Concepts, then Lead architect,
   then Participant.
-- **You are an expert for a discipline:** read Concepts, then Discipline expert.
+- **You are an expert for a discipline, operations included:** read Concepts, then Expert.
 - **You will build a component:** read Concepts, then Engineer.
-- **You will run a component:** read Concepts, then Operations.
+- **You are an Operations expert, or are named as the runtime contact of a component:** read Concepts, then Expert.
 
 One person may hold several roles, and in a small instance, for example a proof of concept, one person may hold all of
 them.
 
-> **Note** the roles Engineer and Operations are named *engineering owner* and *runtime owner* in some of the
-> methodology's older decision records and in its tooling. [Issue 59](https://github.com/MrMatAP/ai-assisted-architecture/issues/59)
-> aligns them; this guide already uses the new names.
+> **Note** the roles Engineer and Expert are named *engineering owner* and *discipline expert* in some of the
+> methodology's older decision records; read them through [ADR-59](../adr/0059-role-terms-engineer-expert-operations.md).
+> Operations is an expert, and the people who run a component are its runtime contacts.
 
 > **Note** the methodology is built but not yet released, so the installation steps on the
 > [Lead architect](lead-architect.md) page do not work yet.

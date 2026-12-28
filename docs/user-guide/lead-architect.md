@@ -1,7 +1,7 @@
 # Lead architect
 
 This page is for the lead architect. After reading it you can set up an instance, steer the work through its map, deal
-with deferrals, change the architecture version and declare hand-offs. It assumes you have read [Concepts](concepts.md).
+with deferrals, change the architecture version, declare hand-offs, act for another role, and hand the role over. It assumes you have read [Concepts](concepts.md).
 You also need the steps on the [Participant](participant.md) page, because you take part in decisions like anyone else.
 
 ![The lead architect's steps in the workflow, highlighted](assets/workflow-lead-architect.svg)
@@ -23,8 +23,9 @@ their visibility, access or settings.
 2. In your clone, run `/aia:bootstrap`. It interviews you in numbered rounds and proposes an answer to each question:
    the system's name and one-line description, the methodology release (the latest), the lead architect (you), the
    disciplines and their experts (checked against the repository's collaborators; an expert without a GitHub login may
-   be listed by name), the default Ops team, Ops head and hotline, whether the build's pull requests open with
-   auto-merge (on), whether reviews are enforced (off), and the branding (neutral, or your colours, font and logo).
+   be listed by name; it suggests `operations` as a discipline), the default runtime contacts (Ops team, Ops head and
+   hotline), whether the build's pull requests open with auto-merge (on), whether reviews are enforced (off), whether you
+   may approve your own decisions (on), and the branding (neutral, or your colours, font and logo).
 3. Confirm. The skill writes `aia.json`, the empty model, the folders for ADRs, narrative, specs, views and branding,
    the workflow files that call the methodology's reusable workflows, the pinned plugin settings in
    `.claude/settings.json`, the issue forms, the labels, and an "Agent skills" section in `AGENTS.md` or `CLAUDE.md` with `docs/agents/*.md`, which
@@ -50,9 +51,17 @@ their visibility, access or settings.
    ```
 
 > **Note** running `/aia:bootstrap` again on an existing instance first asks whether to change configuration or to
-> upgrade the methodology release. An upgrade moves three pins together: `methodology` in `aia.json`, the commit hash in
-> every workflow file, and the marketplace reference in `.claude/settings.json`. It refuses a release older than the
-> pinned one.
+> upgrade the methodology release. It proposes the configured lead architect, not you; naming someone else is a
+> handover (see below).
+
+## I want to upgrade the methodology release
+
+1. Run `/aia:bootstrap` and choose the upgrade. It asks for the target release and refuses one older than the pinned one.
+2. It creates a branch and moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow
+   file, and the marketplace reference in `.claude/settings.json`. It also writes the issue forms and creates the labels
+   the new release adds.
+3. Read the findings it reports: findings that a new release adds on existing content are warnings, not errors.
+4. Merge the pull request, and tell participants to update their plugin.
 
 ## I want to chart the work
 
@@ -63,7 +72,8 @@ their visibility, access or settings.
 3. Keep the map current as participants resolve tickets: each resolution adds a line to it, and new questions add
    tickets.
 4. Triage issues that others open outside the map. New ones carry `needs-triage`. Attach each to the map, keep it on its
-   own, or close it as `wontfix`. Discipline experts may triage issues for their discipline too.
+   own, or close it as `wontfix`. Experts may triage issues for their discipline too. When you define a topic to grill, add it as a ticket carrying the
+   discipline labels that apply, so the experts concerned are asked.
 5. Give a component or flow a sub-map only when its questions no longer fit on the root map.
 6. Mark an open question that may be settled during engineering with `aia:after-handoff`, so it does not hold back
    hand-off.
@@ -92,9 +102,9 @@ A deferral that is no longer needed shows up as a warning; ask the author to rem
 1. Check that the element is stable: its open questions are settled or labelled `aia:after-handoff`, and its spec has
    user stories, requirements and success criteria.
 2. Make sure its engineer is known as a GitHub login, and that the Ops team, Ops head and hotline are known, or covered
-   by the defaults in `aia.json`. A flow may omit Operations.
+   by the defaults in `aia.json`. A flow may omit the runtime contacts.
 3. Run `/aia:handoff` for the element. A flow is handed off with or after all its components, so name them together.
-   The skill records the owners, sets the hand-off date and runs the readiness check, then opens the pull request.
+   The skill records the engineer and the runtime contacts, sets the hand-off date and runs the readiness check, then opens the pull request.
 4. Resolve the criteria the check reports as failing, then review the pull request.
 5. Approve it. Your approval declares the hand-off. After the merge, the build publishes the engineering spec as an
    issue assigned to the engineer.
@@ -103,14 +113,64 @@ A handed-off element cannot go back to "not handed off" short of removal. When a
 closed with a comment naming the ADR. When every internal component and flow is handed off or removed and no ticket on
 the root map is open, close the map.
 
+Nobody approves the engineering spec itself: its engineer is assigned, and may challenge it. Your approval of the
+hand-off pull request is what declares the hand-off.
+
+## I want to act for another role
+
+You may assume every role, and you are the fallback for all of them.
+
+1. **Define topics to grill.** Add each as a ticket on the map with its discipline labels, so the experts concerned are
+   asked. You take part in grilling them like any participant.
+2. **Approve on behalf of someone.** When an approver is missing, your approval satisfies every approval a decision
+   needs, whether it is the engineer's or an expert's. Approve as an expert does (see
+   [Expert](expert.md#what-your-approval-means)).
+3. **Override.** Your approval overrides missing ones; use it knowingly, and say why in the comment.
+4. **Know what enforcement changes.** With `review.enforce` on, a missing approval blocks the merge, and yours is the way
+   past it.
+
+You typically wear an expert hat as well, and you may approve your own decisions; set `review.lead_self_approval` to
+`false` in `aia.json` to stop that.
+
+## I want to run an instance alone or in a small team
+
+This is guidance. When you are the only expert and the only engineer, name yourself on the roster for each discipline in use. Leave
+`review.lead_self_approval` on, so approvals reduce to your own, and leave `review.enforce` off. The workflow does not
+change: you still grill, decide and hand off, and the record shows who held which hat.
+
+## I want to hand over the lead architect role
+
+1. Open a pull request that changes `roles.lead_architect` in `aia.json`, or run `/aia:bootstrap` and name the new lead
+   architect on the bootstrap branch.
+2. Have the outgoing or the incoming lead architect approve it; when `review.enforce` is on, both must. `/aia:verify`
+   warns, or reports an error with enforcement, until they have.
+3. After the merge, the incoming lead architect reviews the root map, the open deferrals and the unclaimed tickets.
+   Nothing moves automatically: claimed issues stay with their claimants, and earlier deferrals and approvals stay valid.
+
+If the outgoing lead architect cannot be reached, a repository administrator decides under the repository's own rules.
+The role is a single login; a deputy is not part of the methodology.
+
 ## I want to follow the build
 
 Each merge produces a build pull request that regenerates the outputs. You are notified of it. With auto-merge on, it
 merges once its checks pass; review it when something looks wrong. Once it merges, a GitHub Release is created.
 
+## A first week
+
+An example, with the library system the tooling ships as a fixture:
+
+1. On Monday you run `/aia:bootstrap` in a clone of the library's repository, answer its questions, and merge the
+   bootstrap pull request.
+2. On Tuesday you run `/aia:discover` and chart the root map: lending, catalogue and membership as tickets, each with its
+   discipline labels.
+3. On Wednesday you grill the first ticket with the privacy expert, which resolves how a loan is recorded.
+4. On Thursday a participant turns the resolution into a decision with `/aia:start`, and you approve its pull request.
+5. By Friday the lending component has user stories, requirements and success criteria. You hand it off with
+   `/aia:handoff`, and its engineer receives the spec issue after the merge.
+
 ## Good practice
 
-- Name discipline experts when you set up the instance, so each is on the roster the labels refer to.
+- Name experts when you set up the instance, so each is on the roster the labels refer to.
 - Label an open question `aia:after-handoff` only when it can be settled during engineering; any other open issue on
   an element blocks its hand-off.
 
@@ -120,7 +180,10 @@ merges once its checks pass; review it when something looks wrong. Once it merge
 > overwrite it.
 
 - Changing the version inside a decision's pull request. Use `/aia:version-bump`.
-- Turning on `review.enforce` without telling the experts: merges that lack their approvals are then blocked.
+- Turning on `review.enforce` before the roster has experts for the discipline labels in use, or without telling the
+  experts: merges that lack their approvals are then blocked.
+- Adding a topic ticket without the discipline labels that apply: no expert is asked, and the grilling proceeds without
+  them.
 
 ## Related
 

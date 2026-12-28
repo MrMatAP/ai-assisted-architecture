@@ -31,7 +31,7 @@ only comment on issues are authorised separately.
 
 An instance holds **sources**, which people change, and **outputs**, which only the build writes. It also holds an
 **instance config**, `aia.json` at its root, and thin workflow files. It holds no tooling code: the methodology
-provides the tooling, the reusable workflows and the Claude Code plugin, all released together and pinned by version in
+provides the tooling, the reusable workflows and the plugin that packages the skills for an agent, all released together and pinned by version in
 `aia.json`.
 
 ## Sources
@@ -109,29 +109,39 @@ are stored on model elements; the build derives and syncs the others after every
 
 An instance may give several roles, or all of them, to one person.
 
-- A **participant** is anyone taking part.
-- The **lead architect** is accountable for the consistency of the whole architecture. They approve deferring a
-  discrepancy, declare a component or flow ready for hand-off, and are notified of the build's pull requests.
-- A **discipline expert**, for example for compliance or security, is consulted on every decision touching their
-  discipline. Issues and model elements carry `discipline::<name>` labels, and the instance config maps each discipline
-  to its experts. An expert may have no GitHub account; a **facilitator** then relays questions and posts the answers
-  on their behalf, stating who answered.
-- An **engineer** takes over a component or flow at hand-off. They build and change it, and its engineering spec is
-  assigned to them.
-- **Operations** runs a component or flow. It is recorded as an Ops team, an Ops head and a hotline, because
-  segregation of duties may keep it off GitHub.
+- A **participant** is anyone who takes part in the end-to-end design of the architecture. Every other role is a
+  participant.
+- The **lead architect** is accountable for the consistency of the whole architecture. They spin up and lead the effort,
+  take part in defining the topics to be grilled, approve deferring a discrepancy, declare a component or flow ready for
+  hand-off, and are notified of the build's pull requests. They are the fallback for every other role and may assume all
+  of them, typically wearing an expert hat as well.
+- An **expert**, for example for compliance, security or operations, is grilled on the topics the lead architect defines
+  for their discipline, and may define new topics. Issues and model elements carry `discipline::<name>` labels, and the
+  instance config maps each discipline to its experts. Operations is an expert for `discipline::operations`, like any
+  other. An expert may have no GitHub account; a **facilitator** then relays questions and posts the answers on their
+  behalf, stating who answered.
+- An **engineer** builds and changes a component or flow, and its engineering spec is assigned to them at hand-off. A
+  flow's engineer is responsible for its end-to-end verification and coordinates the engineers of its components.
+
+The people who run a component are recorded as its **runtime contacts**: an Ops team, an Ops head and a hotline, because
+segregation of duties may keep them off GitHub. A **project manager** gets the engineering specs implemented and
+monitors progress; the methodology names the role and does not describe it further.
 
 Each issue and ADR also records its **author** (who opened the issue), who **claimed** it, and its **contributors**.
 
 ### Who approves what
 
-Until hand-off, the **approvers** of a component or flow are the discipline experts for its discipline labels, or the
-lead architect when it has none. After hand-off, its engineer is its approver. A decision needs the
+Approvals are optional. By default the methodology requests reviews and does not block a merge without them; an instance
+can turn enforcement on. Until hand-off, the **approvers** of a component or flow are the experts for its discipline
+labels, or the lead architect when it has none. After hand-off, its engineer is its approver. A decision needs the
 approval of the approvers of every model element its ADR names, plus the experts for the discipline labels on its
-issue. The methodology requests these reviews but, by default, does not block a merge without them; an instance can
-turn enforcement on. Who may merge into `main` is managed outside the methodology.
+issue. An approval is an approving pull request review, or a comment whose first line starts with `**Approved**`.
 
-The reason for this rule is practical: engineers are rarely known until the whole architecture has settled, so
+The lead architect may always approve, on behalf of anyone or as an override. An instance may list disciplines that are
+consulted but never counted among the approvers. Nobody approves an engineering spec: its engineer may challenge it
+instead. Who may merge into `main` is managed outside the methodology.
+
+The reason for this design is practical: engineers are rarely known until the whole architecture has settled, so
 ownership cannot rest on the people who will build and run a component.
 
 ## Phases
@@ -143,9 +153,12 @@ with the destination "every component and flow ready for hand-off". Each item on
 ticket that depends on another waits until that one is resolved. Anyone can open an issue or comment on one; issues
 opened outside the map are triaged onto it. A large component or flow may get its own sub-map.
 
-A question is worked out by **grilling**: an AI interviews the person who claimed the issue, in numbered rounds, each
-question with a recommended answer, until they reach a shared understanding. By default this happens in the Claude Code session of the participant who claimed the issue, and only the result is posted. The participant who claimed the issue can ask for the grilling to happen on the issue instead. It then gets the label
-`aia:on-issue`, the rounds are posted as comments, and the approvers and experts concerned are mentioned and can answer.
+A question is worked out by **grilling**: an agent interviews the person who claimed the issue, in numbered rounds, each
+question with a recommended answer, until they reach a shared understanding. A participant with access to the git
+repository that holds the architecture and to an agent is grilled that way, and only the result is posted. A participant
+without it is grilled on the issue, with a facilitator's help. The participant who claimed the issue can also ask for the
+grilling to happen on the issue. It then gets the label `aia:on-issue`, the rounds are posted as comments, and the
+approvers and experts concerned are mentioned and can answer.
 
 Discovery of a question ends when its **resolution comment** is recorded on the issue. It follows a fixed template: the
 decision with reasons, the model elements it concerns, user stories, the alternatives rejected, follow-up issues and
@@ -153,7 +166,7 @@ contributors. The approvers and experts concerned confirm it with a thumbs-up or
 
 ### Decision
 
-Decision happens once per resolved issue, in a pull request. A participant uses Claude Code to turn the resolution into
+Decision happens once per resolved issue, in a pull request. A participant uses an agent to turn the resolution into
 an ADR together with the changes to the model, narrative and engineering spec sources it implies. They check the result
 for consistency and preview the documentation, merge in what others changed meanwhile, and raise the pull request.
 Review by the approvers and the experts is the sign-off. Merging closes the issue.
@@ -172,7 +185,7 @@ their contribution included. Participants who contribute only through issues get
 ### Hand-off
 
 Hand-off happens once per component or flow, when its architecture is stable enough to implement. A hand-off pull
-request records its engineer and its Operations, and a deterministic **readiness check** must pass:
+request records its engineer and its runtime contacts, and a deterministic **readiness check** must pass:
 
 1. The spec has at least one user story and one requirement, and every requirement has a success criterion.
 2. Every flow requirement that falls to it is satisfied.
@@ -234,12 +247,12 @@ so the repository is laid out so that every file has a single writer, or two con
 An instance's architecture is versioned `major.minor.micro`. GitHub Releases `vX.Y.Z` on `main` are the source of truth.
 The lead architect sets major.minor in `aia.json`, in a pull request of its own. Micro is the run number of the build,
 so it always increases. Local previews are stamped `<major>.<minor>.dev0`. The methodology itself has its own version, pinned in `aia.json` as `methodology`, which fixes the tooling,
-workflows and plugin an instance uses. A flow's engineer is whoever owns its end-to-end verification.
+workflows and plugin an instance uses. A flow's engineer is responsible for its end-to-end verification, in coordination with the engineers of its components.
 
 ## Skills
 
-The plugin's skills are named `/aia:<skill>` and run in Claude Code. Each page for a role names the skills it uses, and
+The skills are named `/aia:<skill>` and run in an agent that has the plugin. Each page for a role names the skills it uses, and
 the [reference](reference.md#skills) lists them all.
 
-Next: [Lead architect](lead-architect.md), [Participant](participant.md), [Discipline expert](discipline-expert.md),
-[Engineer](engineer.md) or [Operations](operations.md).
+Next: [Lead architect](lead-architect.md), [Participant](participant.md), [Expert](expert.md) or
+[Engineer](engineer.md).

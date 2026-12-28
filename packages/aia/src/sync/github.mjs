@@ -27,6 +27,7 @@ export function ghClient(repo) {
                 .filter((i) => !i.pull_request)
                 .map(issue),
         addLabels: (n, labels) => api(`${r}/issues/${n}/labels`, { method: 'POST', body: { labels } }),
+        removeLabel: (n, label) => api(`${r}/issues/${n}/labels/${encodeURIComponent(label)}`, { method: 'DELETE' }),
         createIssue: (i) => issue(api(`${r}/issues`, { method: 'POST', body: i })),
         updateIssue: (n, fields) => api(`${r}/issues/${n}`, { method: 'PATCH', body: fields }),
         comment: (n, body) => api(`${r}/issues/${n}/comments`, { method: 'POST', body: { body } })

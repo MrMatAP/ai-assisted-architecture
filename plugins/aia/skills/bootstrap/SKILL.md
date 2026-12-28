@@ -32,12 +32,13 @@ Ask in numbered rounds, each question with its recommendation (the current value
 
 1. The system's **name** and its **one-line description**. There is no default; insist on both.
 2. The **methodology release**: the latest release from step 1.3.
-3. The **lead architect**: the current user.
+3. The **lead architect**: the current user on a new instance, the configured one on an existing instance. Naming someone else is a handover (ADR-72): say so, write it on the bootstrap branch, and leave the approvals to the pull request.
 4. The **disciplines** and their **experts**, such as security, privacy or compliance. Check each login against the
    collaborators; an expert without GitHub is a roster entry `{ "name": "<name>" }` and takes part through a facilitator
-   (ADR-9, ADR-11).
-5. The **runtime-owner defaults**: Ops team, Ops head and hotline, used when a spec leaves them empty.
-6. `build.auto_merge` (on), `review.enforce` (off), `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
+   (ADR-9, ADR-11). Suggest `operations` as a discipline, recommending its experts be the Ops team or head: they are
+   experts like any other (ADR-71).
+5. The **runtime-contact defaults**: Ops team, Ops head and hotline, used when a spec leaves them empty.
+6. `build.auto_merge` (on), `review.enforce` (off), `review.lead_self_approval` (on) and `review.consulted_only` (none), both written only when changed, `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
    needs an `ANTHROPIC_API_KEY` repository secret that the instance provides itself).
 7. `feedback.repository`: where methodology issues go, `MrMatAP/ai-assisted-architecture` by default, an
    organisation's own tracker, or `none`.
@@ -76,7 +77,8 @@ Repeat the full set of answers back and wait for confirmation.
 1. The target release and its commit, as in step 1.3. Refuse a release older than `methodology` in `aia.json`.
 2. Branch as in step 3.1, then `aia bootstrap upgrade --to <x.y.z> --sha <commit>`. It moves the three pins together:
    `methodology` in `aia.json`, the commit hash in every workflow stub, and the marketplace `ref` in
-   `.claude/settings.json`.
+   `.claude/settings.json`. It also writes the challenge issue form (ADR-76). Then create the labels as in step 3.4
+   (`gh label create … --force` is safe to repeat), so `aia:challenge` and `aia:challenged` exist.
 3. `aia verify --base origin/main`; findings a new methodology release adds on existing content are warnings, not
    errors (ADR-7). Summarise them.
 4. Commit, push and open the pull request as in step 3.

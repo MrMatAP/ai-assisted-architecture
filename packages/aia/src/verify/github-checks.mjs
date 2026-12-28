@@ -8,10 +8,13 @@ const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
 export const isLogin = (s) => typeof s === 'string' && LOGIN.test(s)
 const DAY = 24 * 60 * 60 * 1000
 
+/** Disciplines whose experts are consulted on a decision but never counted among its approvers: review.consulted_only, empty by default (ADR-71). */
+const consultedOnly = (config) => new Set(config?.review?.consulted_only ?? [])
+
 /** Roster entries are logins, or { name } for experts without GitHub (ADR-11); this gives the login or the name. */
 export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
 
-/** Logins the instance names: the roster and the engineering owners. Roster entries that are names are skipped. */
+/** Logins the instance names: the roster and the engineers. Roster entries that are names are skipped. */
 export function namedLogins(instance) {
     const out = new Map()
     const roles = instance.config?.roles ?? {}
@@ -29,23 +32,36 @@ export function referencedIssues(instance) {
     return [...n].sort((a, b) => a - b)
 }
 
-/** The approvers of an element (ADR-9): its engineering owner after hand-off, else its discipline experts, else the lead architect. */
+/** The approvers of an element (ADR-9): its engineer after hand-off, else its experts (except those of a consulted-only discipline, ADR-71), else the lead architect. */
 export function approversOf(instance, id) {
     const roles = instance.config?.roles ?? {}
+    const approving = (d) => !consultedOnly(instance.config).has(d)
     const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
     if (spec?.data.handed_off && spec.data.owners?.engineering) return [spec.data.owners.engineering]
     const node = (instance.doc.nodes ?? []).find((n) => n['unique-id'] === id) ?? (instance.doc.flows ?? []).find((f) => f['unique-id'] === id)
-    const disciplines = (node?.metadata?.labels ?? []).filter((l) => l.startsWith('discipline::')).map((l) => l.slice(12))
+    const disciplines = (node?.metadata?.labels ?? []).filter((l) => l.startsWith('discipline::')).map((l) => l.slice(12)).filter(approving)
     const experts = disciplines.flatMap((d) => rosterPeople(roles.disciplines?.[d]))
     return experts.length ? [...new Set(experts)] : roles.lead_architect ? [roles.lead_architect] : []
+}
+
+/** Approval comments that count for nobody, with the reason (ADR-74): shown by /aia:verify, never a finding. */
+export function ignoredApprovals(instance, data) {
+    const known = new Set(namedLogins(instance).keys())
+    for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (s.data.owners?.engineering) known.add(s.data.owners.engineering)
+    for (const list of Object.values(instance.config?.roles?.disciplines ?? {})) for (const p of rosterPeople(list)) known.add(p)
+    return (data.pullRequest?.approvedBy ?? [])
+        .filter((a) => a.via === 'comment' && !known.has(a.name))
+        .map((a) => (a.name === a.by
+            ? `The approval comment of @${a.by} is ignored: @${a.by} is not the lead architect, an engineer or on a discipline roster.`
+            : `The approval comment of @${a.by} is ignored: '${a.name}', on whose behalf it was given, is not the lead architect, an engineer or on a discipline roster.`))
 }
 
 /**
  * @param {object} instance from loadInstance
  * @param {object} data from fetchGitHubData, or recorded: { users, issues, labels, openIssuesByLabel, pullRequest, now }
- * @param {{changedAdrs?: object[], readiness?: string[]}} context
+ * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null, changed?: Set<string>}} context
  */
-export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] } = {}) {
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, changed = new Set() } = {}) {
     const findings = []
     const { config, doc, classification } = instance
     const users = data.users ?? {}
@@ -91,13 +107,41 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
 
         // Approvals (ADR-9): the approvers of every element the ADR names, plus the experts for the issue's discipline labels.
         if (!pr) continue
+        const approving = (d) => !consultedOnly(config).has(d)
         const want = new Set(named.flatMap((id) => approversOf(instance, id)))
-        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::'))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
+        for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::') && approving(x.slice(12)))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
+        // The lead architect may approve on behalf of anyone and override (ADR-71); on their own decision only if review.lead_self_approval allows it.
+        const lead = config?.roles?.lead_architect
+        const leadIsClaimant = Boolean(lead) && lead === a.data.claimed_by
+        const leadMayApprove = !leadIsClaimant || (config?.review?.lead_self_approval ?? true)
+        if (lead && leadMayApprove && approved.has(lead)) continue
         for (const login of [...want].sort()) {
-            if (approved.has(login) || login === a.data.claimed_by) continue
+            if (approved.has(login) && (login !== lead || leadMayApprove)) continue
+            if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
             findings.push(config?.review?.enforce ? { ...f, severity: 'error' } : f)
         }
+    }
+
+    // A handover: the lead architect differs from the base's (ADR-72). Either of the two approves, both with review.enforce.
+    const outgoing = baseConfig?.roles?.lead_architect
+    const incoming = config?.roles?.lead_architect
+    if (pr && outgoing && incoming && outgoing !== incoming) {
+        const enforce = Boolean(config?.review?.enforce)
+        const missing = enforce ? [outgoing, incoming].filter((l) => !approved.has(l)) : approved.has(outgoing) || approved.has(incoming) ? [] : [outgoing, incoming]
+        if (missing.length) {
+            const f = finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json')
+            findings.push(enforce ? { ...f, severity: 'error' } : f)
+        }
+    }
+
+    // A hand-edited engineering spec issue with no open challenge, on a pull request touching its element (ADR-76).
+    for (const s of data.engSpecs ?? []) {
+        if (!s.edited || s.challenges?.length) continue
+        const [kind, id] = s.key.split('/')
+        const spec = instance.specs[kind]?.get(id)
+        const touched = [...changed].some((f) => f === spec?.file || f.endsWith(`/${id}.json`))
+        if (touched) findings.push(finding('AIA-W009', [s.key, `#${s.number}`], `the engineering spec issue #${s.number} of '${id}' was edited by hand and no open challenge names it; open a challenge, or leave the issue as the build keeps it`, spec?.file))
     }
 
     // Readiness criteria 3 and 6 (ADR-12).
@@ -108,8 +152,8 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
             findings.push(finding('AIA-E014', [id, 'criterion-3', `#${i.number}`], `#${i.number} is open and carries ${label}; settle it or have the lead architect label it aia:after-handoff`))
         }
         const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
-        const owner = spec?.data.owners?.engineering
-        if (owner && users[owner] === false) findings.push(finding('AIA-E014', [id, 'criterion-6', owner], `the engineering owner '${owner}' of '${id}' is not a GitHub login`, spec.file))
+        const engineer = spec?.data.owners?.engineering
+        if (engineer && users[engineer] === false) findings.push(finding('AIA-E014', [id, 'criterion-6', engineer], `the engineer '${engineer}' of '${id}' is not a GitHub login`, spec.file))
     }
     return findings
 }

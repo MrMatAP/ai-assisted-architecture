@@ -2,9 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { approversOf, checkGitHub } from '../src/verify/github-checks.mjs'
-import { fetchGitHubData } from '../src/verify/github-data.mjs'
+import { approversOf, checkGitHub, ignoredApprovals } from '../src/verify/github-checks.mjs'
+import { approvalStatements, fetchGitHubData } from '../src/verify/github-data.mjs'
 import { loadInstance } from '../src/verify/checks.mjs'
+import { markdown } from '../src/verify/report.mjs'
 import { copyFixture, editJson, editText, FIXTURE } from './helpers.mjs'
 
 const recorded = () => JSON.parse(readFileSync(new URL('./fixtures/github/library.json', import.meta.url), 'utf8'))
@@ -31,6 +32,28 @@ test('the claimant approves their own decision, and an approval counts', () => {
     assert.ok(!run(FIXTURE, data).some((f) => f.code === 'AIA-W005'))
 })
 
+test('the lead architect approves on behalf of anyone (ADR-71)', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { enforce: true }
+    })
+    const data = recorded()
+    assert.ok(run(dir, data).some((f) => f.code === 'AIA-W005'))
+    data.pullRequest.approvals = ['lead-login']
+    assert.ok(!run(dir, data).some((f) => f.code === 'AIA-W005'))
+})
+
+test('review.lead_self_approval decides whether the lead architect approves their own decision (ADR-71)', (t) => {
+    const dir = copyFixture(t)
+    const data = recorded()
+    data.pullRequest.approvals = ['lead-login']
+    assert.ok(!run(dir, data).some((f) => f.code === 'AIA-W005'), 'allowed by default')
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { lead_self_approval: false }
+    })
+    assert.ok(run(dir, data).some((f) => f.code === 'AIA-W005'), 'their own approval no longer counts')
+})
+
 test('review.enforce makes a missing approval an error', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
@@ -39,7 +62,7 @@ test('review.enforce makes a missing approval an error', (t) => {
     assert.equal(run(dir, recorded()).find((f) => f.code === 'AIA-W005').severity, 'error')
 })
 
-test('approvers: discipline experts, else the lead architect, after hand-off the engineering owner', (t) => {
+test('approvers: experts, else the lead architect, after hand-off the engineer', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::privacy'] }
@@ -49,6 +72,98 @@ test('approvers: discipline experts, else the lead architect, after hand-off the
     assert.deepEqual(approversOf(instance, 'members-db'), ['privacy-login'])
     assert.deepEqual(approversOf(instance, 'catalogue'), ['lead-login'])
     assert.deepEqual(approversOf(instance, 'lending'), ['eng-login'])
+})
+
+test('an operations expert approves like any other expert, unless the discipline is consulted-only (ADR-71)', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.roles.disciplines.operations = ['ops-login']
+    })
+    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+        n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations'] }
+    })
+    assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['ops-login'], 'counted by default')
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { consulted_only: ['operations'] }
+    })
+    assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['lead-login'], 'falls back to the lead architect')
+    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+        n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations', 'discipline::privacy'] }
+    })
+    assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['privacy-login'])
+})
+
+test('a change of the lead architect needs one approval, both with review.enforce (ADR-72)', (t) => {
+    const base = loadInstance(FIXTURE, { validateWithCalm: false }).config
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.roles.lead_architect = 'new-lead'
+    })
+    const handover = (data) => {
+        const instance = loadInstance(dir, { validateWithCalm: false })
+        return checkGitHub(instance, data, { baseConfig: base }).filter((f) => f.code === 'AIA-W008')
+    }
+    const data = recorded()
+    data.pullRequest.approvals = []
+    assert.deepEqual(fps(handover(data)), ['warning AIA-W008 lead-login new-lead'])
+    data.pullRequest.approvals = ['new-lead']
+    assert.deepEqual(handover(data), [], 'the incoming lead architect is enough')
+    data.pullRequest.approvals = ['lead-login']
+    assert.deepEqual(handover(data), [], 'so is the outgoing one')
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { enforce: true }
+    })
+    assert.deepEqual(fps(handover(data)), ['error AIA-W008 lead-login new-lead'], 'both are needed with enforcement')
+    data.pullRequest.approvals = ['lead-login', 'new-lead']
+    assert.deepEqual(handover(data), [])
+})
+
+test('approval comments and reviews: the latest statement per person wins (ADR-74)', () => {
+    const review = (login, state, at, body = '') => ({ user: { login }, state, submitted_at: at, body })
+    const comment = (login, body, at) => ({ user: { login }, body, created_at: at })
+    const reviews = [review('ann', 'APPROVED', '2026-12-01T10:00:00Z'), review('bob', 'CHANGES_REQUESTED', '2026-12-01T10:05:00Z')]
+    const comments = [
+        comment('bob', '**approved** looks fine', '2026-12-01T11:00:00Z'),
+        comment('ann', '**Withdrawn** found a problem', '2026-12-01T12:00:00Z'),
+        comment('cat', 'Approved, but not in the phrase', '2026-12-01T12:05:00Z'),
+        comment('fac', '**Approved**\n**On behalf of:** Jane Example (compliance), by email', '2026-12-01T12:10:00Z')
+    ]
+    const r = approvalStatements(reviews, comments)
+    assert.deepEqual(r.approvals, ['Jane Example', 'bob'])
+    assert.deepEqual(r.approvedBy.find((a) => a.name === 'Jane Example'), { name: 'Jane Example', by: 'fac', via: 'comment' })
+    assert.deepEqual(approvalStatements([review('ann', 'APPROVED', '2026-12-01T10:00:00Z')], [comment('ann', '**Approved**', '2026-12-02T10:00:00Z')]).approvals, ['ann'])
+})
+
+test('an approval comment from nobody on a roster is ignored, with the reason (ADR-74)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const data = recorded()
+    data.pullRequest.approvedBy = [
+        { name: 'lead-login', by: 'lead-login', via: 'comment' },
+        { name: 'dana', by: 'dana', via: 'comment' },
+        { name: 'Nobody Known', by: 'fac', via: 'comment' },
+        { name: 'dana', by: 'dana', via: 'review' }
+    ]
+    const lines = ignoredApprovals(instance, data)
+    assert.equal(lines.length, 2)
+    assert.match(lines[0], /@dana is ignored|approval comment of @dana is ignored/)
+    assert.match(lines[1], /'Nobody Known'.*is not/)
+})
+
+test('the verify comment lists ignored approvals as information, not as findings (ADR-74)', () => {
+    const md = markdown({ summary: { errors: 0, warnings: 0, advice: 0 }, findings: [], info: ['The approval comment of @dana is ignored: x.'], notices: [] })
+    assert.match(md, /### Information\n\n- ℹ️ The approval comment of @dana is ignored/)
+})
+
+test('a hand-edited spec issue without an open challenge is a warning on a pull request touching its element (ADR-76)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const spec = instance.specs.components.get('lending')
+    const data = recorded()
+    data.engSpecs = [{ number: 12, key: 'components/lending', edited: true, challenges: [] }]
+    const w009 = (changed, d = data) => checkGitHub(instance, d, { changed: new Set(changed) }).filter((f) => f.code === 'AIA-W009')
+    assert.deepEqual(fps(w009([spec.file])), ['warning AIA-W009 components/lending #12'])
+    assert.deepEqual(w009(['docs/adr/0001-x.md']), [], 'not touched')
+    assert.deepEqual(w009([spec.file], { ...data, engSpecs: [{ ...data.engSpecs[0], challenges: [50] }] }), [], 'an open challenge excuses it')
+    assert.deepEqual(w009([spec.file], { ...data, engSpecs: [{ ...data.engSpecs[0], edited: false }] }), [], 'not edited')
 })
 
 test('a login that does not exist, and a story from an unresolved issue', (t) => {

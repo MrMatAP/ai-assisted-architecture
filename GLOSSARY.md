@@ -99,7 +99,7 @@ passes only with explicit approval.
 _Avoid_: sanitiser, redaction
 
 **Skill**:
-A step of the workflow that a participant runs in Claude Code from the `aia` plugin, named `/aia:<skill>`.
+A step of the workflow that a participant runs in an agent from the `aia` plugin, named `/aia:<skill>`.
 _Avoid_: command, script
 
 **Build pull request**:
@@ -143,7 +143,8 @@ it. _Avoid_: waiver, exception, suppression
 ### People
 
 **Participant**:
-Anyone who takes part in designing the architecture, through issues, through git, or both.
+Anyone who takes part in the end-to-end design of the architecture, through issues, through git, or both. Every other
+role is a participant.
 _Avoid_: collaborator, user, stakeholder
 
 **Author**:
@@ -176,25 +177,26 @@ The comment that records an issue's resolution in a fixed template, from which a
 _Avoid_: summary, conclusion
 
 **Lead architect**:
-The participant accountable for the consistency of the whole architecture, and the fallback approver.
+The participant accountable for the consistency of the whole architecture, who spins up and leads the effort and takes
+part in defining the topics to be grilled. The fallback for every other role, who may always approve, on behalf of an
+approver or as an override, and who may assume every role and typically wears an expert hat as well. Approving their own
+decisions is the `review.lead_self_approval` option, on by default.
 _Avoid_: chief architect, architecture owner
 
-**Discipline expert**:
-A participant consulted on every decision touching their discipline, such as compliance or security.
-_Avoid_: specialist, SME
+**Expert**:
+A participant grilled on the topics the lead architect defines for their discipline, such as compliance, security or
+operations, who may define new topics. Experts for a discipline listed in `review.consulted_only` (none by default) are
+never counted among a decision's approvers.
+_Avoid_: discipline expert, specialist, SME
 
 **Discipline label**:
 A `discipline::<name>` label on an issue or model element naming a discipline it concerns.
 _Avoid_: domain label, team label
 
 **Approver**:
-A participant whose approval a decision needs for a model element: its discipline experts or the lead architect
-before hand-off, its engineering owner after.
-_Avoid_: owner (before hand-off), reviewer
-
-**Owner**:
-Whoever takes over a component or flow at hand-off, with an engineering and a runtime aspect.
-_Avoid_: lead, maintainer, steward
+A participant whose approval a decision needs for a model element, when approvals are enforced: its experts or the lead
+architect before hand-off, its engineer after. The lead architect may always approve instead.
+_Avoid_: owner, reviewer
 
 **Hand-off**:
 The reviewed transfer of a component or flow to engineering, after which its engineering spec is published.
@@ -224,21 +226,34 @@ _Avoid_: acceptance criterion (which is a success criterion)
 The measurable condition under which a requirement counts as met.
 _Avoid_: KPI, definition of done
 
-**Engineering owner**:
-The participant assigned a component's or flow's engineering spec, who builds and changes it.
-_Avoid_: developer, implementer
-
-**Runtime owner**:
-The operations team that runs a component or flow, recorded as an Ops team, Ops head and hotline rather than a
-GitHub login.
-_Avoid_: operator, support
-
 **Engineer**:
-The participant who builds and changes a component or flow and to whom its engineering spec is assigned; the
-approver of the element after hand-off. Replaces "engineering owner" (see issue 59).
+The participant who builds and changes a component or flow and to whom its engineering spec is assigned at hand-off. A
+flow's engineer is responsible for its end-to-end verification, coordinating with the engineers of its components.
+Replaces "engineering owner" (ADR-59).
 _Avoid_: developer, implementer, engineering owner
 
-**Operations**:
-The team that runs a component or flow, recorded as an Ops team, an Ops head and a hotline rather than a GitHub login.
-Replaces "runtime owner" (see issue 59).
-_Avoid_: operator, support, runtime owner
+**Runtime contacts**:
+The Ops team, Ops head and hotline recorded for a component at hand-off, rather than GitHub logins. Replaces "runtime
+owner" (ADR-59); the operations discipline's experts are consulted on its design (ADR-71).
+_Avoid_: runtime owner, operator, support
+
+**Grilling variant**:
+How a participant is grilled: through `/aia:discover` for their discipline when they have access to the git repository
+holding the architecture and to an agent for grilling, or on an issue with the help of a facilitator when they do not.
+_Avoid_: mode, channel
+
+**Handover**:
+A change of the lead architect: a pull request that changes `roles.lead_architect`, approved by the outgoing or the
+incoming lead architect, and by both when approvals are enforced (ADR-72).
+_Avoid_: succession, transfer
+
+**Challenge**:
+A regular issue labelled `aia:challenge` in which an engineer disputes a handed-off engineering spec; the spec issue
+carries `aia:challenged` while a challenge is open (ADR-76).
+_Avoid_: objection, spec change request
+
+**Project Manager**:
+The person who gets the engineering specs implemented and monitors progress, and who involves Operations in the
+implementation together with the engineer; a role outside the methodology's workflow, which does not describe it
+further (ADR-76).
+_Avoid_: delivery lead, scrum master

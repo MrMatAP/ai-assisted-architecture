@@ -28,13 +28,15 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 - Issue forms with discipline and element dropdowns (ADR-11).
 - `.gitignore` entries for `build/`.
 - The agent-skills configuration: an "Agent skills" section in `AGENTS.md` or `CLAUDE.md` and `docs/agents/*.md`.
-- Labels: triage, `wayfinder:*`, `discipline::<name>` for each discipline on the roster.
+- Labels: triage, `wayfinder:*`, `aia:challenge` and `aia:challenged` (ADR-76), `discipline::<name>` for each discipline on the roster.
+- The issue form for a challenge of an engineering spec (`aia-challenge.yml`).
 
 ## Asks
 
 The system's name and one-line description (no default), the methodology release (latest), the lead architect (the
-current user), the disciplines and their experts (checked against collaborators; a name without a login is allowed),
-runtime-owner defaults, `build.auto_merge` (on), `review.enforce` (off), `feedback.repository` (the methodology
+current user, or the configured one on an existing instance; a change is a handover, ADR-72), the disciplines and their experts (checked against collaborators; a name without a login is allowed; it suggests
+`operations`, whose experts are experts like any other, ADR-71),
+runtime-contact defaults, `build.auto_merge` (on), `review.enforce` (off), `review.lead_self_approval` (on) and `review.consulted_only` (none), both written only when changed, `feedback.repository` (the methodology
 repository), branding (neutral or the instance's colours, font and logo), whether to open a baseline issue for an
 existing system, whether to open a pull request.
 
@@ -50,7 +52,7 @@ On an existing instance it first asks what to change: configuration, or an upgra
 
 `git`, `gh label`, `gh issue create` (baseline), `gh pr create` when asked; `aia verify` on the result.
 
-On an upgrade it moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
+On an upgrade it moves three pins together, writes the challenge issue form and creates the labels of the release: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
 marketplace `ref` in `.claude/settings.json`.
 
 ## Leaves behind

@@ -28,6 +28,8 @@ lists deferred findings by fingerprint.
 | `AIA-W004` | warning | no | ADR-13 | A missing or empty Arc42 narrative |
 | `AIA-W005` | warning | yes | ADR-9 | An approval missing from the approvers of a decision (an error with review.enforce) |
 | `AIA-W006` | warning | no | ADR-10 | A proposed label on a decision's issue that no element named in its ADR matches |
+| `AIA-W008` | warning | yes | ADR-72 | A change of the lead architect without the approval of the outgoing or the incoming lead architect (both, and an error, with review.enforce) |
+| `AIA-W009` | warning | no | ADR-76 | An engineering spec issue edited by hand, with no open challenge, on a pull request that touches its element |
 | `AIA-A001` | advice | no | ADR-7 | AI advice: ADR content, a narrative or a requirement that does not match the model or its ADR |
 | `AIA-W007` | warning | no | ADR-10 | A proposed label older than labels.proposed_stale_days |
 

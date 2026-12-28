@@ -26,6 +26,9 @@ function fakeGitHub({ labels = [], issues = [] } = {}) {
         getIssue: (n) => (issue(n) ? { ...issue(n), labels: [...issue(n).labels] } : null),
         listIssues: (label) => state.issues.filter((i) => i.labels.includes(label)).map((i) => ({ ...i })),
         addLabels: (n, ls) => issue(n).labels.push(...ls),
+        removeLabel: (n, l) => {
+            issue(n).labels = issue(n).labels.filter((x) => x !== l)
+        },
         createIssue: (i) => {
             const created = { number: next++, state: 'open', ...i }
             state.issues.push(created)
@@ -110,6 +113,27 @@ test('handed-off elements get an eng-spec issue, kept in step and restored after
     assert.deepEqual(run(), [`eng-spec components/lending: updated #${lending.number}`])
     assert.match(gh.state.comments.at(-1).body, /Requirements added: R-2/)
     assert.deepEqual(run(), [])
+})
+
+test('aia:challenged follows the open challenges, and an edit says whether one exists (ADR-76)', async (t) => {
+    const gh = fakeGitHub({ issues: [{ number: 3, title: 'x' }] })
+    const { run } = await setup(t, gh)
+    run()
+    const lending = gh.state.issues.find((i) => i.title === 'Engineering spec: Lending')
+    const original = lending.body
+    gh.state.issues.push({ number: 50, title: 'The loan period is unclear', state: 'open', labels: ['aia:challenge'], assignees: [], body: `Challenges: #${lending.number}, #999\n\nWhy: unclear.` })
+    assert.deepEqual(run(), [`eng-spec components/lending: labelled aia:challenged #${lending.number}`])
+    assert.deepEqual(run(), [])
+
+    gh.state.issues.find((i) => i.number === lending.number).body = original.replace('A loan is recorded', 'A loan is sometimes recorded')
+    run()
+    assert.match(gh.state.comments.at(-1).body, /An open challenge exists \(#50\)/)
+
+    gh.state.issues.find((i) => i.number === 50).state = 'closed'
+    assert.deepEqual(run(), [`eng-spec components/lending: removed aia:challenged #${lending.number}`])
+    gh.state.issues.find((i) => i.number === lending.number).body = original.replace('A loan is recorded', 'A loan is often recorded')
+    run()
+    assert.match(gh.state.comments.at(-1).body, /No open challenge links this issue/)
 })
 
 test('the eng-spec issue of a removed element is closed', async (t) => {

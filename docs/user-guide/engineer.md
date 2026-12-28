@@ -1,8 +1,8 @@
 # Engineer
 
 This page is for the engineers who build and change a component or flow. After reading it you know how an engineering
-spec reaches you, what is in it, how you take part before and after hand-off, and how changes to what you build are made.
-It assumes you have read [Concepts](concepts.md).
+spec reaches you, what is in it, what to do when it is unclear, how you take part before and after hand-off, and how
+changes to what you build are made. It assumes you have read [Concepts](concepts.md).
 
 ![An engineer's steps in the workflow, highlighted](assets/workflow-engineer.svg)
 
@@ -18,8 +18,13 @@ the merge the build publishes the engineering spec as a GitHub issue:
 - It is assigned to you.
 - It links to the source file and the commit it was rendered from.
 
+Nobody approves a spec issue: your assignment and your right to challenge it (see below) make its acceptance implicit.
+Getting the specs implemented and monitoring progress is the task of a project manager, a role the methodology does not
+describe further.
+
 You may be named at hand-off only; nothing requires you to take part earlier. Participants rarely know their engineers
-until the architecture is settled.
+until the architecture is settled. If you are named early, you take part like any participant, and as an expert when you
+are on a discipline's roster; hand-off only assigns the spec to you.
 
 ## I have received a spec
 
@@ -37,22 +42,36 @@ until the architecture is settled.
 
 1. Read the end-to-end acceptance criteria.
 2. Read the budgets, such as end-to-end latency, and the failure handling.
-3. Read which component requirements satisfy each flow requirement. A flow is handed off together with or after all its
-   components, so each component's engineer sees their part of it. A flow's engineer is whoever owns its end-to-end
-   verification.
+3. Read which component requirements satisfy each flow requirement.
+
+A flow is handed off together with or after all its components. A flow's engineer is responsible for its end-to-end
+verification, and coordinates with the engineers who receive the specs of its components. It may be the same person.
+
+## I want to turn a spec into a plan
+
+The methodology does not track engineering tasks; this is guidance.
+
+1. List the requirements of your spec, with their ids.
+2. For each success criterion, write the test or check that would show it is met, and note the requirement id in it.
+3. Order the work by the interfaces and flows other engineers depend on, and say so on the spec issue.
+4. Keep the plan in your own repository, referencing the spec issue and the requirement ids.
+
+## I want to coordinate a flow
+
+1. Read the flow spec issue and the issues of its components, which it links.
+2. Mention the engineers of the components on the flow's spec issue when an end-to-end budget or an interface needs
+   agreeing, and keep the discussion there, so it stays with the spec.
+3. Verify the flow end to end once the components are built, against its acceptance criteria.
 
 ## I have a question about the spec
 
-1. Comment on the spec issue. Engineers discuss the spec there.
-2. If the answer changes what the architecture is, say so. Anyone can then open a regular issue for the question, which goes through Discovery.
+1. Comment on the spec issue. Engineers discuss the spec there. Comments never change the spec.
+2. If the answer changes what the architecture is, challenge the spec: open an issue with the challenge form of your
+   instance. It carries the label `aia:challenge` and a line `Challenges: #<spec issue>`, and goes through Discovery. The spec issue is marked as challenged while the challenge
+   is open.
 
-Spec issues are the place to discuss. Do not edit them: the build keeps each issue in step with its source and overwrites
-edits.
-
-## I want to track my own work
-
-Keep your own backlog in your own repositories. The methodology does not track engineering tasks, and the spec issue
-links to the source in the instance so you can follow it.
+Spec issues are the place to discuss. Do not edit them: the build keeps each issue in step with its source and restores
+edits, and says in its comment whether an open challenge exists.
 
 ## I want a change to what I build
 
@@ -61,9 +80,20 @@ A handed-off element changes through a normal decision.
 1. Open an issue for the change, with the labels of the element.
 2. Take part in the grilling. You may do this in the issue, as any participant does (see
    [Participant](participant.md)).
-3. When the decision's pull request is raised, review it. As the engineer you are the element's approver after hand-off,
-   so its decision needs your approval.
+3. When the decision's pull request is raised, review it. As the engineer you are the element's approver after hand-off. An approval is an approving review, or a comment whose
+   first line starts with `**Approved**` (see [Expert](expert.md#what-your-approval-means)).
 4. After the merge, the build updates your spec issue from its source.
+
+Your approval is requested and, by default, not enforced: a merge is never blocked without it unless the instance turns
+enforcement on. The lead architect may approve on your behalf, or override. Experts for the discipline labels on the
+issue are still asked to review. Your approval covers the change to what you build, not the architecture as a whole.
+
+## I want to involve Operations
+
+When you implement your spec, involve Operations, together with the project manager. The runtime contacts recorded for a
+component, an Ops team, an Ops head and a hotline, are in its spec and in the note on every pull request that touches
+it. Recording Operations' approval of the implementation as a comment on the spec issue is recommended; nothing checks
+it.
 
 ## When the element is removed
 
@@ -73,9 +103,14 @@ A decision that removes a handed-off element also closes its spec issue, with a 
 
 - Treating the spec issue as your backlog. It describes what to build; your tasks live in your own repository.
 - Expecting a changed spec without a decision. Changes arrive only through a merged decision.
+- Deviating from the spec without saying so. It is an implicit challenge of the architecture, and if it is not made
+  formally, the overall result is at risk.
+- Expecting your approval to block a merge. It does so only when the instance enforces approvals.
 
 ## Related
 
-Next: [Operations](operations.md), who run what you build.
+[Reference](reference.md) lists the skills, labels and the fields of the spec sources. Back to [Expert](expert.md).
 
-> **Learn more** [ADR-6](../adr/0006-engineering-spec-sources.md) describes the spec in full, [ADR-12](../adr/0012-hand-off-readiness.md) hand-off.
+> **Learn more** [ADR-6](../adr/0006-engineering-spec-sources.md) describes the spec in full,
+> [ADR-12](../adr/0012-hand-off-readiness.md) hand-off and
+> [ADR-76](../adr/0076-engineers-challenge-a-spec-and-nobody-approves-it.md) challenges.

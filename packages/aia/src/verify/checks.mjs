@@ -307,10 +307,10 @@ export function checkReadiness(instance, ids) {
             }
         }
         const owners = s.data.owners ?? {}
-        if (!owners.engineering) fail(id, 6, `'${id}' has no engineering owner`, s.file)
+        if (!owners.engineering) fail(id, 6, `'${id}' has no engineer`, s.file)
         if (kind === 'components') {
             for (const field of ['ops_team', 'ops_head', 'hotline']) {
-                if (!(owners.runtime?.[field] ?? defaults[field])) fail(id, 6, `'${id}' has no runtime owner field ${field}, and aia.json gives no default`, s.file, field)
+                if (!(owners.runtime?.[field] ?? defaults[field])) fail(id, 6, `'${id}' has no runtime contact ${field}, and aia.json gives no default`, s.file, field)
             }
         } else {
             for (const c of componentsInFlow(doc, classification, id)) {

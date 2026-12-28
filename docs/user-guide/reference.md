@@ -20,8 +20,9 @@ act only after you confirm. A skill that writes files refuses to run on `main`.
 | `/aia:preview`      | any branch      | Renders the complete documentation of the current branch into `build/preview`                                     | Participant, facilitator |
 | `/aia:merge`        | an `aia/*` branch | Merges `main` in, verifies, then raises the pull request or updates it                                            | Participant        |
 | `/aia:fix`          | any branch      | Starts a small fix without an issue                                                                               | Participant        |
-| `/aia:handoff`      | any branch      | Opens a hand-off pull request: records owners and runs the readiness check                                        | Lead architect     |
+| `/aia:handoff`      | any branch      | Opens a hand-off pull request: records the engineer and the runtime contacts and runs the readiness check                                        | Lead architect     |
 | `/aia:version-bump` | any branch      | Bumps the architecture version's major or minor and opens its pull request                                        | Lead architect     |
+| `/aia:unclaim`      | any branch      | Releases a claim: unassigns an issue and says so in a comment; refuses a closed issue or an open closing pull request | Participant, Lead architect |
 | `/aia:feedback`     | any branch      | Drafts a question or proposal about the methodology in generic terms and files it after confirmation              | Everyone           |
 
 The build, which regenerates the outputs, is part of CI and not a skill.
@@ -41,6 +42,20 @@ The build, which regenerates the outputs, is part of CI and not a skill.
 Pull request titles are `ADR-<n>: <title>`, `Fix: <description>`, `Hand off: <ids>` and `Version <x.y>`. The build's own pull request is titled `Build vX.Y.Z`. A pull request is
 squash-merged into one commit, with a `Co-authored-by` line for each contributor who has a GitHub login. For an issue
 split into several ADRs, every pull request but the last says `Refs #<issue>` and not `Closes`.
+
+## Labels
+
+| **Label**                      | **Meaning**                                                                                  |
+|--------------------------------|----------------------------------------------------------------------------------------------|
+| `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` | The triage state of an issue                              |
+| `component::…`, `flow::…`, `external::…`, `actor::…` | The model element an issue concerns, derived from the model and synced by the build |
+| `discipline::<name>`           | The discipline an issue or element concerns; its experts are consulted                       |
+| `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task` | A map of open questions, and its tickets |
+| `aia:on-issue`                 | The grilling happens in the comments of this issue                                           |
+| `aia:after-handoff`            | An open question that may stay open past hand-off (lead architect only)                      |
+| `eng-spec`                     | An engineering spec issue, published by the build                                            |
+| `aia:challenge`                | An issue in which an engineer challenges an engineering spec                                 |
+| `aia:challenged`               | An engineering spec issue while an open challenge names it, set by the build                 |
 
 ## Files and folders of an instance
 
@@ -68,20 +83,22 @@ split into several ADRs, every pull request but the last says `Refs #<issue>` an
 | `brand`                       | the path to the branding                                                                     | the neutral default   |
 | `roles.lead_architect`        | the lead architect's GitHub login                                                            | the person who set up |
 | `roles.disciplines`           | each discipline mapped to its experts, by login or by name                                   | none                  |
-| `runtime_defaults`            | default Ops team, Ops head and hotline for components                                        | none                  |
+| `runtime_defaults`            | default runtime contacts (Ops team, Ops head and hotline) for components                     | none                  |
 | `build.auto_merge`            | whether the build's pull requests open with auto-merge                                       | on                    |
 | `review.enforce`              | whether a merge without the approvers' approvals is blocked                                  | off                   |
+| `review.lead_self_approval`   | whether the lead architect's approval counts on decisions they claimed themselves            | on                    |
+| `review.consulted_only`       | disciplines whose experts are consulted but never counted among the approvers                | none                  |
 | `labels.proposed_stale_days`  | the age in days after which a proposed label is reported as stale                            | 5                     |
 | `verify.ai_advice_in_ci`      | whether CI also runs AI advice, which needs an API key as a repository secret                | off                   |
 | `feedback.repository`         | where `/aia:feedback` files issues; `none` keeps the draft in `build/feedback-<slug>.md`     | the methodology repository |
 
-The names `runtime_defaults` and `owners.runtime` still carry the older term "runtime owner" until
-[issue 59](https://github.com/MrMatAP/ai-assisted-architecture/issues/59) renames them.
+The names `runtime_defaults` and `owners.runtime` keep the older term "runtime" for the runtime contacts; the keys do not
+change (ADR-59).
 
 ## Spec sources
 
 A spec source in `docs/specs/` starts with front-matter naming the model element and, once handed off, its engineer and
-Operations:
+runtime contacts:
 
 ```markdown
 ---
@@ -102,7 +119,7 @@ owners:
 ```
 
 Below the front-matter, a spec source holds its user stories, its requirements with success criteria, its failure handling
-and its notes. The keys `engineering` and `runtime` are the older names of the Engineer and of Operations.
+and its notes. The key `engineering` names the engineer and `runtime` the runtime contacts.
 
 ## Findings and severities
 
@@ -131,5 +148,4 @@ The methodology's decision records are in [`docs/adr/`](../adr/) and the exact b
 [`docs/skills/`](../skills/). The [glossary](../../GLOSSARY.md) defines every term.
 
 Back to [Concepts](concepts.md), or to the page for your role: [Lead architect](lead-architect.md),
-[Participant](participant.md), [Discipline expert](discipline-expert.md), [Engineer](engineer.md) or
-[Operations](operations.md).
+[Participant](participant.md), [Expert](expert.md) or [Engineer](engineer.md).

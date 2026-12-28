@@ -13,7 +13,7 @@ private.
 ## Using the methodology
 
 Start with the **[user guide](docs/user-guide/introduction.md)**. It introduces the methodology and its concepts, and has
-a section for each role: lead architect, participant, discipline expert, engineer and operations.
+a section for each role: lead architect, participant, expert (operations included) and engineer.
 
 The methodology's own decisions are in [`docs/adr/`](docs/adr/), the specification of every skill in
 [`docs/skills/`](docs/skills/), and its vocabulary in the [glossary](GLOSSARY.md).
@@ -29,6 +29,9 @@ tag:
 * **Reusable GitHub workflows** for pull requests (verification), for `main` (the build, release and sync) and for issue
   notifications, which the instance calls from short workflow files.
 * **The plugin** holding the `/aia:*` skills and the narrative agents, which run the tooling at the pinned version.
+
+The skills are specified in `docs/skills/` in agent-neutral terms; the plugin is the packaging of them for one agent
+(ADR-75). Packaging them for another agent is tracked in [issue 77](https://github.com/MrMatAP/ai-assisted-architecture/issues/77).
 
 ## Repository layout
 

@@ -40,6 +40,11 @@ Numbered rounds, a recommendation per question, every question worded so that "y
 grill on the issue (`aia:on-issue`) only when the participant raises it. On an on-issue ticket, it asks who answered
 when a comment carries an "On behalf of" statement it cannot match to the roster.
 
+On a ticket about a component or flow it also asks, in a round of its own, the operability questions (ADR-71): the
+signals the element emits, how an incident is detected and handled and by whom, and its capacity and availability needs.
+The answers become requirements with success criteria. Operations is consulted through the `discipline::operations`
+label; the grilling does not wait for it.
+
 ## Refuses or stops when
 
 - The ticket is claimed by someone else.
