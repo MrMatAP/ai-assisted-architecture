@@ -158,6 +158,16 @@ A description, a label or metadata that changes nothing structural may skip the 
 3. Approve or comment. Reviews you post on behalf of an expert without GitHub start with `**On behalf of:** <name>`,
    followed by how the answer reached you.
 
+## I want to review a pull request that has no AI advice
+
+CI does not review narrative, so a pull request that changes narrative carries no narrative review of its own. It is
+the review of the pull request, and you are encouraged to ask for it.
+
+1. Check out the pull request's branch.
+2. Run `/aia:verify`. It reviews the narrative files the branch changes and reports each finding as `AIA-A002` advice
+   with its review rating (see [Concepts](concepts.md#checking-consistency)).
+3. Post the findings you agree with as comments on the pull request. The author decides, because advice never blocks.
+
 ## I have a question about the methodology
 
 Run `/aia:feedback`. It drafts a question or proposal in generic terms, checks it for your instance's names so that

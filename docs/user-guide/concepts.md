@@ -224,6 +224,21 @@ Every spec issue carries the label `eng-spec` and the labels of its component an
 - A **warning** is deterministic and never blocks.
 - **Advice** is an AI judgement, such as whether an ADR's prose matches the model. It never blocks.
 
+Advice has two sources, both run in the session of a participant who runs `/aia:verify`. `AIA-A001` compares the change
+with the model and with the ADRs it comes from. `AIA-A002` is the **narrative review**: the narrative reviewer checks the
+narrative files the branch changes, whoever wrote them, against the narrative style and the current ADRs, model and
+glossary. Each of its findings carries a **review rating**, which is not a severity:
+
+- **Critical** means a wrong or untraceable claim, a superseded ADR used as a source, or a page that cannot be
+  understood.
+- **Warning** means a misused glossary term, or an inconsistency of structure or voice.
+- **Suggestion** means better wording, a better example or content worth adding.
+
+CI runs the deterministic checks only. It does not review narrative yet, because that needs settings, such as which model
+and endpoint to use, that the methodology cannot test today. This is an open gap. A pull request that changes narrative
+therefore has no `AIA-A002` advice unless someone runs `/aia:verify` on its branch; see
+[Participant](participant.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
+
 An error may be **deferred** to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect
 approves. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them. The same check runs as a required check in CI, so
 consistency does not depend on people remembering to run it.
