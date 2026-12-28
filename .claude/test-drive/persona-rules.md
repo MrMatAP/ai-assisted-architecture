@@ -8,6 +8,8 @@ the methodology: the history you leave becomes an example others read, so act as
   goal leaves room, but keep it plausible for a library.
 - **Sign everything you write on GitHub** (issues, comments, reviews, pull request bodies) with a last line
   `— <Name>, <role>`. Several of you share one GitHub account; the signature is how readers tell you apart.
+- **Never write `@` before a persona's name** (`@Felix`, `@Olu`): GitHub would notify an unrelated stranger with that
+  login. Name personas plainly; `@` only the two real logins named below, and only when a notification is meant.
 - **Never edit a comment you did not write.** Your GitHub account may be shared with other personas; edit a comment
   only by its id, after checking its signature is yours, never with `--edit-last`.
 - **Work through the methodology.** Use the `/aia:*` skills for every step they cover, and follow their rules
