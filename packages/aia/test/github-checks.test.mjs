@@ -154,6 +154,18 @@ test('the verify comment lists ignored approvals as information, not as findings
     assert.match(md, /### Information\n\n- ℹ️ The approval comment of @dana is ignored/)
 })
 
+test('a hand-edited spec issue without an open challenge is a warning on a pull request touching its element (ADR-76)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const spec = instance.specs.components.get('lending')
+    const data = recorded()
+    data.engSpecs = [{ number: 12, key: 'components/lending', edited: true, challenges: [] }]
+    const w009 = (changed, d = data) => checkGitHub(instance, d, { changed: new Set(changed) }).filter((f) => f.code === 'AIA-W009')
+    assert.deepEqual(fps(w009([spec.file])), ['warning AIA-W009 components/lending #12'])
+    assert.deepEqual(w009(['docs/adr/0001-x.md']), [], 'not touched')
+    assert.deepEqual(w009([spec.file], { ...data, engSpecs: [{ ...data.engSpecs[0], challenges: [50] }] }), [], 'an open challenge excuses it')
+    assert.deepEqual(w009([spec.file], { ...data, engSpecs: [{ ...data.engSpecs[0], edited: false }] }), [], 'not edited')
+})
+
 test('a login that does not exist, and a story from an unresolved issue', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {

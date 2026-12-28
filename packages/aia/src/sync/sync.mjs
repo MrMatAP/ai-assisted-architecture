@@ -13,6 +13,31 @@ const MARKER = /\n*<!-- aia:eng-spec id=(\S+) sha=([0-9a-f]+) hash=([0-9a-f]+) -
 const PREFIXES = ['component', 'flow', 'external', 'actor']
 const hash = (s) => createHash('sha256').update(s.trim()).digest('hex').slice(0, 16)
 
+export const CHALLENGE = 'aia:challenge'
+export const CHALLENGED = 'aia:challenged'
+
+/** The spec issues a challenge issue names, from its `Challenges: #n` lines (ADR-76). */
+export function challengeTargets(body) {
+    return [...(body ?? '').matchAll(/^[ \t]*Challenges:[ \t]*(.+)$/gim)].flatMap((m) => [...m[1].matchAll(/#(\d+)/g)].map((x) => Number(x[1])))
+}
+
+/** Open challenge issues by the spec issue number they name. */
+export function openChallenges(challengeIssues) {
+    const by = new Map()
+    for (const c of challengeIssues) {
+        if (c.state !== 'open') continue
+        for (const n of challengeTargets(c.body)) by.set(n, [...(by.get(n) ?? []), c.number])
+    }
+    return by
+}
+
+/** Whether the body of an eng-spec issue was edited by hand: null without the marker, else the hash comparison (ADR-6). */
+export function specEdited(body) {
+    const m = MARKER.exec(body ?? '')
+    if (!m) return null
+    return hash(body.replace(MARKER, '').replaceAll(m[2], '@')) !== m[3]
+}
+
 /** The label set the model asks for: name, colour and description per element. */
 export function desiredLabels(instance, brand) {
     const colours = brand.labelColours ?? {}
@@ -137,6 +162,7 @@ export function changeSummary(before, after) {
 function syncSpecs(instance, names, gh, log, { repo, sha, outputs }) {
     const { root, doc, specs, classification: cls } = instance
     const all = gh.listIssues('eng-spec')
+    const challenged = openChallenges(gh.listIssues(CHALLENGE))
     const issues = new Map()
     for (const i of all) {
         const m = MARKER.exec(i.body)
@@ -187,11 +213,24 @@ function syncSpecs(instance, names, gh, log, { repo, sha, outputs }) {
             const changed = h !== stored
             if (!changed && !edited) continue
             const notes = []
-            if (edited) notes.push('The body of this issue was edited by hand; it belongs to the methodology and has been restored. Propose changes through a decision.')
+            if (edited) notes.push(`The body of this issue was edited by hand; it belongs to the methodology and has been restored. ${challenged.has(existing.number) ? `An open challenge exists (${challenged.get(existing.number).map((n) => `#${n}`).join(', ')}).` : 'No open challenge links this issue: open one with the `aia:challenge` label and a `Challenges: #' + existing.number + '` line.'} Propose changes through a decision.`)
             if (changed) notes.push(`Updated from ${sha.slice(0, 7)}:\n${changeSummary(current, content).join('\n')}`)
             gh.updateIssue(existing.number, { body, state: 'open' })
             gh.comment(existing.number, `${owner ? `@${owner} ` : ''}${notes.join('\n\n')}`)
             log.push(`eng-spec ${key}: ${[edited ? 'restored a hand edit' : null, changed ? 'updated' : null].filter(Boolean).join(' and ')} #${existing.number}`)
+        }
+    }
+    // aia:challenged follows the open challenges (ADR-76).
+    for (const [key, i] of issues) {
+        if (i.state === 'closed' && !(doc.nodes ?? []).concat(doc.flows ?? []).some((n) => n['unique-id'] === key.split('/')[1])) continue
+        const has = i.labels.includes(CHALLENGED)
+        const want = challenged.has(i.number)
+        if (want && !has) {
+            gh.addLabels(i.number, [CHALLENGED])
+            log.push(`eng-spec ${key}: labelled ${CHALLENGED} #${i.number}`)
+        } else if (!want && has) {
+            gh.removeLabel(i.number, CHALLENGED)
+            log.push(`eng-spec ${key}: removed ${CHALLENGED} #${i.number}`)
         }
     }
     // Close the issues of removed elements.

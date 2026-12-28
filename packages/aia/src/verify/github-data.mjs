@@ -2,6 +2,7 @@
 // no token, so verify skips those checks instead of failing.
 import { spawnSync } from 'node:child_process'
 import { derivedLabels } from '../structure.mjs'
+import { CHALLENGE, openChallenges, specEdited } from '../sync/sync.mjs'
 import { namedLogins, referencedIssues } from './github-checks.mjs'
 
 function gh(args, env = process.env) {
@@ -77,11 +78,18 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
         const list = json(gh(['api', `repos/${repo}/issues?labels=${encodeURIComponent(label)}&state=open&per_page=100`, '--paginate', '--slurp'])) ?? []
         openIssuesByLabel[label] = list.flat().filter((i) => !i.pull_request).map((i) => ({ number: i.number, labels: i.labels.map((l) => l.name) }))
     }
+    // The engineering spec issues, whether each was edited by hand, and the open challenges that name them (ADR-76).
+    const listIssues = (label, state) => (json(gh(['api', `repos/${repo}/issues?labels=${encodeURIComponent(label)}&state=${state}&per_page=100`, '--paginate', '--slurp'])) ?? []).flat().filter((i) => !i.pull_request)
+    const challenges = openChallenges(listIssues(CHALLENGE, 'open').map((i) => ({ number: i.number, state: i.state, body: i.body ?? '' })))
+    const engSpecs = listIssues('eng-spec', 'open').flatMap((i) => {
+        const key = /<!-- aia:eng-spec id=(\S+) /.exec(i.body ?? '')?.[1]
+        return key ? [{ number: i.number, key, edited: Boolean(specEdited(i.body)), challenges: challenges.get(i.number) ?? [] }] : []
+    })
     let pullRequest = null
     if (pr) {
         const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         pullRequest = { number: Number(pr), ...approvalStatements(reviews, comments) }
     }
-    return { data: { users, issues, labels, openIssuesByLabel, pullRequest, now: new Date().toISOString() }, notice: null }
+    return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, now: new Date().toISOString() }, notice: null }
 }

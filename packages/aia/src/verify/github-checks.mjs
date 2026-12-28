@@ -59,9 +59,9 @@ export function ignoredApprovals(instance, data) {
 /**
  * @param {object} instance from loadInstance
  * @param {object} data from fetchGitHubData, or recorded: { users, issues, labels, openIssuesByLabel, pullRequest, now }
- * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null}} context
+ * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null, changed?: Set<string>}} context
  */
-export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null } = {}) {
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, changed = new Set() } = {}) {
     const findings = []
     const { config, doc, classification } = instance
     const users = data.users ?? {}
@@ -133,6 +133,15 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
             const f = finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json')
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
+    }
+
+    // A hand-edited engineering spec issue with no open challenge, on a pull request touching its element (ADR-76).
+    for (const s of data.engSpecs ?? []) {
+        if (!s.edited || s.challenges?.length) continue
+        const [kind, id] = s.key.split('/')
+        const spec = instance.specs[kind]?.get(id)
+        const touched = [...changed].some((f) => f === spec?.file || f.endsWith(`/${id}.json`))
+        if (touched) findings.push(finding('AIA-W009', [s.key, `#${s.number}`], `the engineering spec issue #${s.number} of '${id}' was edited by hand and no open challenge names it; open a challenge, or leave the issue as the build keeps it`, spec?.file))
     }
 
     // Readiness criteria 3 and 6 (ADR-12).

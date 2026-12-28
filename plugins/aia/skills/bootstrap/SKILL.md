@@ -77,7 +77,8 @@ Repeat the full set of answers back and wait for confirmation.
 1. The target release and its commit, as in step 1.3. Refuse a release older than `methodology` in `aia.json`.
 2. Branch as in step 3.1, then `aia bootstrap upgrade --to <x.y.z> --sha <commit>`. It moves the three pins together:
    `methodology` in `aia.json`, the commit hash in every workflow stub, and the marketplace `ref` in
-   `.claude/settings.json`.
+   `.claude/settings.json`. It also writes the challenge issue form (ADR-76). Then create the labels as in step 3.4
+   (`gh label create … --force` is safe to repeat), so `aia:challenge` and `aia:challenged` exist.
 3. `aia verify --base origin/main`; findings a new methodology release adds on existing content are warnings, not
    errors (ADR-7). Summarise them.
 4. Commit, push and open the pull request as in step 3.

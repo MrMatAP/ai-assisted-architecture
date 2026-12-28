@@ -28,7 +28,8 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 - Issue forms with discipline and element dropdowns (ADR-11).
 - `.gitignore` entries for `build/`.
 - The agent-skills configuration: an "Agent skills" section in `AGENTS.md` or `CLAUDE.md` and `docs/agents/*.md`.
-- Labels: triage, `wayfinder:*`, `discipline::<name>` for each discipline on the roster.
+- Labels: triage, `wayfinder:*`, `aia:challenge` and `aia:challenged` (ADR-76), `discipline::<name>` for each discipline on the roster.
+- The issue form for a challenge of an engineering spec (`aia-challenge.yml`).
 
 ## Asks
 
@@ -51,7 +52,7 @@ On an existing instance it first asks what to change: configuration, or an upgra
 
 `git`, `gh label`, `gh issue create` (baseline), `gh pr create` when asked; `aia verify` on the result.
 
-On an upgrade it moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
+On an upgrade it moves three pins together, writes the challenge issue form and creates the labels of the release: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
 marketplace `ref` in `.claude/settings.json`.
 
 ## Leaves behind

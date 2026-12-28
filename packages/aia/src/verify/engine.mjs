@@ -56,7 +56,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     if (github?.data) {
         const changed = baseInfo ? changedFiles(root, base).files : new Set()
         const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
-        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null }))
+        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, changed }))
         info.push(...ignoredApprovals(instance, github.data))
     } else if (github?.notice) notices.push(github.notice)
 

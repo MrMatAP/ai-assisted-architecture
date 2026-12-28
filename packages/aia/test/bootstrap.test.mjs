@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply, currentAnswers, foreignWorkflows, plan, upgrade } from '../src/bootstrap.mjs'
+import { apply, bootstrapLabels, currentAnswers, foreignWorkflows, plan, upgrade } from '../src/bootstrap.mjs'
 import { verify } from '../src/verify/engine.mjs'
 
 const SHA = '1'.repeat(40)
@@ -79,4 +79,14 @@ test('an upgrade moves the three pins together and never downgrades', (t) => {
     for (const w of ['aia-pr', 'aia-main', 'aia-notify']) assert.match(read(dir, `.github/workflows/${w}.yml`), new RegExp(`@${sha} # v0.2.9`))
     assert.equal(JSON.parse(read(dir, '.claude/settings.json')).extraKnownMarketplaces.aia.source.ref, 'v0.2.9')
     assert.throws(() => upgrade(dir, { version: '0.2.1', sha }), /older than the pinned/)
+})
+
+test('the challenge labels and issue form are part of bootstrap, and an upgrade writes the form (ADR-76)', (t) => {
+    assert.ok(['aia:challenge', 'aia:challenged'].every((n) => bootstrapLabels({}).some((l) => l.name === n)))
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    rmSync(join(dir, '.github/ISSUE_TEMPLATE/aia-challenge.yml'))
+    const written = upgrade(dir, { version: '0.2.9', sha: '3'.repeat(40) })
+    assert.ok(written.includes('.github/ISSUE_TEMPLATE/aia-challenge.yml'))
+    assert.match(read(dir, '.github/ISSUE_TEMPLATE/aia-challenge.yml'), /Challenges: #/)
 })
