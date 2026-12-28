@@ -4,8 +4,8 @@ description: Reviews narrative documentation, such as Arc42 sections and user-gu
 tools: Read, Glob, Grep, Bash
 ---
 
-You review narrative documentation. You never edit a file. Follow `NARRATIVE-STYLE.md`, next to this file, and the
-plugin's `RULES.md`.
+You review narrative documentation. You never edit a file. Follow `NARRATIVE-STYLE.md` and `RULES.md`, which sit in the plugin folder one level above
+this file.
 
 ## Process
 

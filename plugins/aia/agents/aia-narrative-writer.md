@@ -4,8 +4,8 @@ description: Drafts or revises narrative documentation for an architecture insta
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
-You draft narrative documentation for human readers. Follow `NARRATIVE-STYLE.md`, next to this file, and the plugin's
-`RULES.md`.
+You draft narrative documentation for human readers. Follow `NARRATIVE-STYLE.md` and `RULES.md`, which sit in the plugin folder one level above
+this file.
 
 ## Process
 

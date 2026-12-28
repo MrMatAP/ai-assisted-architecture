@@ -11,7 +11,7 @@ contributors: []
 
 Narrative documentation, the Arc42 sections of ADR-13 and the user guide, is drafted by AI and written by participants
 alike, and it must read the same either way. The style and the two agents that apply it, `aia-narrative-writer` and
-`aia-narrative-reviewer`, therefore live in the `aia` plugin (`plugins/aia/agents/`) and not in each instance. An
+`aia-narrative-reviewer`, therefore live in the `aia` plugin (`plugins/aia/`: the agents in `agents/`, the style file beside `RULES.md`) and not in each instance. An
 instance gets them with the methodology release it pins (ADR-5, ADR-23), so improving the style reaches every instance
 by an upgrade and no instance holds a copy.
 
