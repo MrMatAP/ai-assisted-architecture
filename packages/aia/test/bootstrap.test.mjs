@@ -62,6 +62,30 @@ test('run again, it offers the current values and changes only its own files', (
     assert.deepEqual(changed, ['aia.json'])
 })
 
+test('the agent skills go into AGENTS.md, and CLAUDE.md only points to them (ADR-77)', (t) => {
+    const dir = emptyRepo(t)
+    writeFileSync(join(dir, 'CLAUDE.md'), '# Ours\n\nKeep this.\n')
+    apply(dir, plan(dir, ANSWERS))
+    assert.match(read(dir, 'AGENTS.md'), /## Agent skills/)
+    const claude = read(dir, 'CLAUDE.md')
+    assert.match(claude, /Keep this\./)
+    assert.match(claude, /\[AGENTS\.md\]\(AGENTS\.md\)/)
+    assert.doesNotMatch(claude, /## Agent skills/)
+    assert.deepEqual(apply(dir, plan(dir, ANSWERS)), [])
+})
+
+test('upgrade moves an older agent-skills section from CLAUDE.md to AGENTS.md (ADR-77)', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    const section = read(dir, 'AGENTS.md').match(/<!-- aia:agent-skills -->[\s\S]*<!-- \/aia:agent-skills -->/)[0]
+    writeFileSync(join(dir, 'CLAUDE.md'), `# Ours\n\n${section}\n`)
+    rmSync(join(dir, 'AGENTS.md'))
+    upgrade(dir, { version: '0.2.0', sha: SHA })
+    assert.match(read(dir, 'AGENTS.md'), /## Agent skills/)
+    assert.doesNotMatch(read(dir, 'CLAUDE.md'), /## Agent skills/)
+    assert.match(read(dir, 'CLAUDE.md'), /AGENTS\.md/)
+})
+
 test('bootstrap stops at a workflow it does not manage', (t) => {
     const dir = emptyRepo(t)
     mkdirSync(join(dir, '.github/workflows'), { recursive: true })

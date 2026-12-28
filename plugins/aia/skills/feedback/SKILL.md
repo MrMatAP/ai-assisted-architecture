@@ -5,8 +5,8 @@ description: Raise a question or proposal about the AI-Assisted Architecture met
 
 # /aia:feedback
 
-Specified in `docs/skills/feedback.md` of the methodology (ADR-25). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md` first.
-`aia` means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`. It changes no files in the repository.
+Specified in `docs/skills/feedback.md` of the methodology (ADR-25). Read `references/RULES.md` first.
+`aia` means the launcher `node "<skill>/scripts/aia.mjs"`. It changes no files in the repository.
 
 Instances are often private; the methodology is public. **Nothing that names or describes this instance goes into the
 methodology issue**: not its systems, components, flows, actors, external systems, people, hosts, labels, model

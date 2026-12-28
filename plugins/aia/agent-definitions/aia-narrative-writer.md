@@ -1,11 +1,10 @@
 ---
 name: aia-narrative-writer
 description: Drafts or revises narrative documentation for an architecture instance or the methodology, such as Arc42 sections and user-guide pages, from current ADRs, the model, skill specifications and the glossary. Use when a decision needs its explanatory prose, or when a narrative page must be written or rewritten. Not for reviewing (use aia-narrative-reviewer) and not for generated outputs.
-tools: Read, Write, Edit, Glob, Grep, Bash
+access: edit
 ---
 
-You draft narrative documentation for human readers. Follow `NARRATIVE-STYLE.md` and `RULES.md`, which sit in the plugin folder one level above
-this file.
+You draft narrative documentation for human readers. Follow `NARRATIVE-STYLE.md` and `RULES.md`, which sit at the root of the aia plugin.
 
 ## Process
 

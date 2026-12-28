@@ -5,8 +5,8 @@ description: Make a small fix to an AI-Assisted Architecture instance without an
 
 # /aia:fix
 
-Specified in `docs/skills/fix.md` of the methodology (ADR-14). Read `${CLAUDE_PLUGIN_ROOT}/RULES.md` first. `aia`
-means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --project "${CLAUDE_PROJECT_DIR}"`.
+Specified in `docs/skills/fix.md` of the methodology (ADR-14). Read `references/RULES.md` first. `aia`
+means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Ask for a short description of the fix. It becomes the slug and the pull request title, `Fix: <description>`.
 2. `git fetch origin && git switch -c aia/fix-<slug> origin/main`.

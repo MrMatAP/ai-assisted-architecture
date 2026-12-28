@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 export const VERSIONED = [
     new URL('../packages/aia/package.json', import.meta.url),
-    new URL('../plugins/aia/.claude-plugin/plugin.json', import.meta.url)
+    new URL('../plugins/aia/.claude-plugin/plugin.json', import.meta.url),
+    new URL('../plugins/aia/.codex-plugin/plugin.json', import.meta.url)
 ]
 
 /** Text files that show the release between <!-- aia:version --> markers; the stamp rewrites what is between them. */
