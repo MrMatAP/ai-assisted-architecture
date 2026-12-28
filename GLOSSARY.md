@@ -99,7 +99,7 @@ passes only with explicit approval.
 _Avoid_: sanitiser, redaction
 
 **Skill**:
-A step of the workflow that a participant runs in Claude Code from the `aia` plugin, named `/aia:<skill>`.
+A step of the workflow that a participant runs in an agent from the `aia` plugin, named `/aia:<skill>`.
 _Avoid_: command, script
 
 **Build pull request**:
