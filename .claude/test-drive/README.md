@@ -46,7 +46,11 @@ filed in this repository with the label `test-drive`, fixed, released, and the d
 2. The maintainer's identity, restricted to the example repository: a fine-grained token (owner: the maintainer,
    repository: `ai-assisted-architecture-example` only; Contents, Issues, Pull requests and Workflows read and write;
    Actions, Commit statuses and Metadata read), then
-   `GH_CONFIG_DIR=~/.config/aia-test-drive/gh-owner gh auth login --with-token < token-file`.
+   `GH_CONFIG_DIR=~/.config/aia-test-drive/gh-owner gh auth login --with-token --insecure-storage < token-file`.
+   `--insecure-storage` is essential: `gh` keys the system keychain by host and account, not by `GH_CONFIG_DIR`, so
+   without it this login replaces the maintainer's own `gh` login (and a later re-login would hand the personas the
+   maintainer's full token). Check with `gh auth status` under both configurations: the test-drive one must name its
+   `hosts.yml`, and must get 404 for any repository other than the example.
 3. The machine identity:
    `GH_CONFIG_DIR=~/.config/aia-test-drive/gh-machine gh auth login --hostname github.com --git-protocol https --web --scopes workflow`.
 4. After bootstrap, the repository settings that `aia bootstrap checklist` prints; personas never change settings.

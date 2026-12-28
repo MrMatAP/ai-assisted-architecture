@@ -25,6 +25,9 @@ unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN
 
 login_of() { GH_CONFIG_DIR="$config/gh-$1" gh api user --jq "$2" 2>/dev/null || die "the $1 identity is not logged in (see README.md, Setup)"; }
 owner_login=$(login_of owner .login)
+# The maintainer's identity must be the restricted token in its own hosts.yml, never the shared keychain entry.
+GH_CONFIG_DIR="$config/gh-owner" gh auth status 2>&1 | grep -q 'gh-owner/hosts.yml' \
+    || die "the owner identity must use --insecure-storage (see README.md, Setup)"
 machine_login=$(login_of machine .login)
 export GH_CONFIG_DIR="$config/gh-$identity"
 login=$(login_of "$identity" .login)
