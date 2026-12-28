@@ -7,7 +7,7 @@ claimed_by: MrMatAP
 contributors: []
 ---
 
-# Experts, an Engineer and optional approvals: Operations is an Expert that is consulted but never counted
+# Experts, an Engineer and optional approvals: Operations is an Expert like any other
 
 ADR-9 names a discipline expert, an owner with an engineering and a runtime aspect, and treats Operations as
 informational. The roles are fewer than that. Operations has constraints and requirements on the system and consumes
@@ -26,9 +26,10 @@ roles, the approvers and Operations being informational) and ADR-11 (who is gril
 2. **Operations is an expert.** Operations is an expert for `discipline::operations`, so there is no separate
    Operations role. The Ops team, Ops head and hotline stay recorded at
    hand-off as metadata of the component or flow (ADR-9); only their naming is open (#59).
-3. **Two ways to be grilled.** A participant with git access and a private agent such as Claude is grilled through
-   `/aia:discover` for their discipline. A participant without is grilled through issues and a facilitator (ADR-11).
-   The choice is the participant's and changes nothing about the decision.
+3. **Two ways to be grilled.** A participant who has access to the git repository holding the architecture and to an
+   agent for grilling is grilled through `/aia:discover` for their discipline. A participant without is grilled on an
+   issue with the help of a facilitator (ADR-11). The choice is the participant's and changes nothing about the
+   decision.
 4. **Approvals are optional.** Reviews are requested and approvals are enforced only when `review.enforce` is on
    (ADR-9). The approvers of an element are its experts, else the lead architect; after hand-off, its engineer. The lead
    architect may always approve, on behalf of any approver and as an override: their approval satisfies every approval
@@ -36,14 +37,15 @@ roles, the approvers and Operations being informational) and ADR-11 (who is gril
    `aia.json`, on by default.
 5. **Consulted-only disciplines.** An expert for a consulted-only discipline is grilled but never counted among the
    approvers, even with `review.enforce` on: an element with only that label falls back to the lead architect. The set
-   of consulted-only disciplines is `operations`.
+   is `review.consulted_only` in `aia.json` and is empty by default, so an expert for `operations` approves like any
+   other expert.
 6. **Input is ordinary requirements.** Constraints and requirements from experts, Operations included, are
    requirements in the spec source with success criteria, agreed in the resolution. There is no operational
    requirement type.
 7. **The implementation.** The methodology says Operations must be consulted on the implementation and recommends that
    its approval is recorded as a comment on the `eng-spec` issue. No skill or check requires or verifies it.
-8. **Operability in the grilling.** `/aia:discover` asks, on a ticket about a component or flow, which signals the
-   element emits, how an incident is detected and handled and by whom, and its capacity and availability needs, in a
+8. **Operability in the grilling.** Operability matters to every expert and especially to Operations. `/aia:discover`
+   asks, on a ticket about a component or flow, which signals the element emits, how an incident is detected and handled and by whom, and its capacity and availability needs, in a
    round of its own. The answers become requirements (6); the resolution template does not change.
 9. **Bootstrap suggests it.** `/aia:bootstrap` suggests `operations` as a discipline and does not add it by default.
 
@@ -59,7 +61,7 @@ roles, the approvers and Operations being informational) and ADR-11 (who is gril
 
 ## Consequences
 
-- `approversOf` and the issue-label approvals in `/aia:verify` skip consulted-only disciplines, and an approval by the
+- `approversOf` and the issue-label approvals in `/aia:verify` skip the disciplines in `review.consulted_only`, and an approval by the
   lead architect satisfies every approval of a decision, unless `review.lead_self_approval` is `false` and the lead
   architect claimed it (AIA-W005 is unchanged otherwise).
 - "Discipline expert" is "expert" in the glossary and the docs. The `discipline::` labels and `roles.disciplines` in

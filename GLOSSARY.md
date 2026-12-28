@@ -185,8 +185,8 @@ _Avoid_: chief architect, architecture owner
 
 **Expert**:
 A participant grilled on the topics the lead architect defines for their discipline, such as compliance, security or
-operations, who may define new topics. Experts for a consulted-only discipline (`operations`) are never counted among a
-decision's approvers.
+operations, who may define new topics. Experts for a discipline listed in `review.consulted_only` (none by default) are
+never counted among a decision's approvers.
 _Avoid_: discipline expert, specialist, SME
 
 **Discipline label**:
@@ -237,6 +237,6 @@ owner" (ADR-59); the operations discipline's experts are consulted on its design
 _Avoid_: runtime owner, operator, support
 
 **Grilling variant**:
-How a participant is grilled: through `/aia:discover` for their discipline when they have git access and a private agent
-such as Claude, or through issues and a facilitator when they do not.
+How a participant is grilled: through `/aia:discover` for their discipline when they have access to the git repository
+holding the architecture and to an agent for grilling, or on an issue with the help of a facilitator when they do not.
 _Avoid_: mode, channel

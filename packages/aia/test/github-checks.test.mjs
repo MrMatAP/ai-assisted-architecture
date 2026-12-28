@@ -73,7 +73,7 @@ test('approvers: experts, else the lead architect, after hand-off the engineer',
     assert.deepEqual(approversOf(instance, 'lending'), ['eng-login'])
 })
 
-test('a consulted-only discipline never counts among the approvers (ADR-71)', (t) => {
+test('an operations expert approves like any other expert, unless the discipline is consulted-only (ADR-71)', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
         c.roles.disciplines.operations = ['ops-login']
@@ -81,8 +81,11 @@ test('a consulted-only discipline never counts among the approvers (ADR-71)', (t
     editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations'] }
     })
-    const instance = loadInstance(dir, { validateWithCalm: false })
-    assert.deepEqual(approversOf(instance, 'members-db'), ['lead-login'], 'falls back to the lead architect')
+    assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['ops-login'], 'counted by default')
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { consulted_only: ['operations'] }
+    })
+    assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['lead-login'], 'falls back to the lead architect')
     editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations', 'discipline::privacy'] }
     })

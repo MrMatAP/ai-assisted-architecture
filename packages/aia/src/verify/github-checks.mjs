@@ -8,9 +8,8 @@ const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
 export const isLogin = (s) => typeof s === 'string' && LOGIN.test(s)
 const DAY = 24 * 60 * 60 * 1000
 
-/** Disciplines whose experts are consulted on a decision but never counted among its approvers (ADR-71). */
-export const CONSULTED_ONLY = new Set(['operations'])
-const approving = (d) => !CONSULTED_ONLY.has(d)
+/** Disciplines whose experts are consulted on a decision but never counted among its approvers: review.consulted_only, empty by default (ADR-71). */
+const consultedOnly = (config) => new Set(config?.review?.consulted_only ?? [])
 
 /** Roster entries are logins, or { name } for experts without GitHub (ADR-11); this gives the login or the name. */
 export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
@@ -36,6 +35,7 @@ export function referencedIssues(instance) {
 /** The approvers of an element (ADR-9): its engineer after hand-off, else its experts (except those of a consulted-only discipline, ADR-71), else the lead architect. */
 export function approversOf(instance, id) {
     const roles = instance.config?.roles ?? {}
+    const approving = (d) => !consultedOnly(instance.config).has(d)
     const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
     if (spec?.data.handed_off && spec.data.owners?.engineering) return [spec.data.owners.engineering]
     const node = (instance.doc.nodes ?? []).find((n) => n['unique-id'] === id) ?? (instance.doc.flows ?? []).find((f) => f['unique-id'] === id)
@@ -95,6 +95,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
 
         // Approvals (ADR-9): the approvers of every element the ADR names, plus the experts for the issue's discipline labels.
         if (!pr) continue
+        const approving = (d) => !consultedOnly(config).has(d)
         const want = new Set(named.flatMap((id) => approversOf(instance, id)))
         for (const l of (issue?.labels ?? []).filter((x) => x.startsWith('discipline::') && approving(x.slice(12)))) for (const p of rosterPeople(config?.roles?.disciplines?.[l.slice(12)])) want.add(p)
         // The lead architect may approve on behalf of anyone and override (ADR-71); on their own decision only if review.lead_self_approval allows it.
