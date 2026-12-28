@@ -64,7 +64,9 @@ trap 'rm -f "$prompt"' EXIT
 log="$work/logs/$(date +%Y%m%d-%H%M%S)-$persona.md"
 echo "turn.sh: $name as $login, $tag, log $log" >&2
 cd "$clone"
-claude -p "$goal" \
+# No MCP servers at all: the maintainer's account connectors (GitHub among them) would bypass the restricted token.
+ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p "$goal" \
+    --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --append-system-prompt "$(cat "$prompt")" \
     --plugin-dir "$plugin/plugins/aia" \
     --setting-sources project,local \

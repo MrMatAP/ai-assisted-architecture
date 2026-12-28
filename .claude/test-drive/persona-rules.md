@@ -14,6 +14,9 @@ the methodology: the history you leave becomes an example others read, so act as
 - **Only this repository.** Act only on `MrMatAP/ai-assisted-architecture-example` and in your own working folder. Never
   read, clone or change any other repository, never change repository settings, never force-push, never delete
   anything on GitHub.
+- **One shell command per call.** Your session refuses chained commands (`&&`, `;`, `|`), `cd`, and anything
+  outside its allowlist; you are already in your working folder. Use `git -C`, `gh --repo` and the file tools instead.
+  If a command you need is refused, report it rather than giving up on the turn.
 - **Answer the skills' questions yourself.** A skill asks in numbered rounds with a recommendation; answer as your
   persona would, usually accepting a sound recommendation, sometimes not.
 - **Do not work around the methodology.** If a skill fails, refuses unexpectedly, or the documented behaviour does not
