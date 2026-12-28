@@ -7,6 +7,20 @@ export const VERSIONED = [
     new URL('../plugins/aia/.claude-plugin/plugin.json', import.meta.url)
 ]
 
+/** Text files that show the release between <!-- aia:version --> markers; the stamp rewrites what is between them. */
+export const TEXTS = [new URL('../docs/user-guide/introduction.md', import.meta.url)]
+const MARKED = /(<!-- aia:version -->)([^<]*)(<!-- \/aia:version -->)/
+
+export function readText(file) {
+    return readFileSync(file, 'utf8').match(MARKED)?.[2]
+}
+
+export function writeText(file, version) {
+    const text = readFileSync(file, 'utf8')
+    if (!MARKED.test(text)) throw new Error(`${file.pathname}: no <!-- aia:version --> marker`)
+    writeFileSync(file, text.replace(MARKED, `$1${version}$3`))
+}
+
 export function read(file) {
     return JSON.parse(readFileSync(file, 'utf8')).version
 }

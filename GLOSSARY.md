@@ -232,3 +232,13 @@ _Avoid_: developer, implementer
 The operations team that runs a component or flow, recorded as an Ops team, Ops head and hotline rather than a
 GitHub login.
 _Avoid_: operator, support
+
+**Engineer**:
+The participant who builds and changes a component or flow and to whom its engineering spec is assigned; the
+approver of the element after hand-off. Replaces "engineering owner" (see issue 59).
+_Avoid_: developer, implementer, engineering owner
+
+**Operations**:
+The team that runs a component or flow, recorded as an Ops team, an Ops head and a hotline rather than a GitHub login.
+Replaces "runtime owner" (see issue 59).
+_Avoid_: operator, support, runtime owner
