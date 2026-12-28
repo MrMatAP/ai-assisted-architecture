@@ -15,13 +15,14 @@ private.
 Start with the **[user guide](docs/user-guide/introduction.md)**. It introduces the methodology and its concepts, and has
 a section for each role: lead architect, participant, discipline expert, engineer and operations.
 
-The methodology's decisions are in [`docs/adr/`](docs/adr/), the specification of every skill in
+The methodology's own decisions are in [`docs/adr/`](docs/adr/), the specification of every skill in
 [`docs/skills/`](docs/skills/), and its vocabulary in the [glossary](GLOSSARY.md).
 
 ## What this repository provides
 
-An instance of the methodology holds no tooling code: only its sources, its outputs, a config file and thin workflow
-files. This repository provides everything else, released together under one `vX.Y.Z` tag:
+An instance of the methodology holds no tooling code: only its own sources, its outputs, a config file and thin workflow
+files. This repository provides everything else required to apply the methodology, released together under one `vX.Y.Z` 
+tag:
 
 * **A tooling package** with the `aia` command line (`assemble`, `verify`, `render` and `sync`), depending on a pinned
   CALM CLI.
@@ -54,7 +55,7 @@ the launcher then runs it instead of the released package.
 
 ## Release
 
-The methodology is versioned like an instance, as described in
+The methodology itself is versioned like any of its instance, as described in
 [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md): the release build computes the version, writes it into the
 npm package, the plugin manifest and the user guide's introduction, and creates the GitHub Release `vX.Y.Z`. To check or
 stamp the version by hand:
@@ -63,7 +64,3 @@ stamp the version by hand:
 node scripts/check-versions.mjs <version>
 node scripts/stamp-version.mjs <version>
 ```
-
-## Open questions
-
-The open questions are tracked on the wayfinder map for this methodology in this repository's issues.
