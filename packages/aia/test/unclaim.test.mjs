@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkUnclaim, closingPullRequests, releaseComment, unpushedBranches } from '../src/unclaim.mjs'
+import { checkUnclaim, closedIssues, closingPullRequests, releaseComment, unpushedBranches } from '../src/unclaim.mjs'
 
 const issue = (over = {}) => ({ number: 42, state: 'open', assignees: ['ann'], ...over })
 
@@ -29,4 +29,9 @@ test('the release comment, and the branches with unpushed commits', () => {
     assert.equal(releaseComment({ caller: 'lee', assignees: ['ann'], reason: 'Ann is away.' }), 'Claim released by @lee (claimed by @ann). Ann is away.')
     const branches = [{ name: 'aia/42-x', ahead: 2 }, { name: 'aia/42.1-y', ahead: 0 }, { name: 'aia/420-z', ahead: 1 }, { name: 'aia/42.2-w', ahead: 3 }]
     assert.deepEqual(unpushedBranches(branches, 42), ['aia/42-x', 'aia/42.2-w'])
+})
+
+test('the issues a pull request body closes', () => {
+    assert.deepEqual(closedIssues('Closes #5\nRefs #6\nfixes #7, resolved #8'), [5, 7, 8])
+    assert.deepEqual(closedIssues(null), [])
 })

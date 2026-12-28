@@ -72,14 +72,15 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         if (users[login] === false) findings.push(finding('AIA-E016', login, `'${login}' is not a GitHub login`, source.startsWith('aia.json') ? 'aia.json' : source))
     }
 
-    // User stories come from resolved issues (ADR-6).
+    // User stories come from resolved issues (ADR-6); the tickets this pull request closes count as resolved (#87).
+    const closing = new Set((data.pullRequest?.closes ?? []).map(String))
     for (const kind of ['components', 'flows']) {
         for (const [id, s] of instance.specs[kind]) {
             for (const u of s.stories) {
                 for (const f of u.from.filter((x) => /^#\d+$/.test(x))) {
                     const i = issues[f.slice(1)]
                     if (!i) findings.push(finding('AIA-E009', [id, u.id, f], `${id}/${u.id} comes from ${f}, which does not exist`, s.file))
-                    else if (i.state !== 'closed' || i.state_reason === 'not_planned') findings.push(finding('AIA-E009', [id, u.id, f], `${id}/${u.id} comes from ${f}, which is not resolved`, s.file))
+                    else if (!closing.has(f.slice(1)) && (i.state !== 'closed' || i.state_reason === 'not_planned')) findings.push(finding('AIA-E009', [id, u.id, f], `${id}/${u.id} comes from ${f}, which is not resolved`, s.file))
                 }
             }
         }
