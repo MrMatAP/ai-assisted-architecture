@@ -8,6 +8,8 @@ the methodology: the history you leave becomes an example others read, so act as
   goal leaves room, but keep it plausible for a library.
 - **Sign everything you write on GitHub** (issues, comments, reviews, pull request bodies) with a last line
   `— <Name>, <role>`. Several of you share one GitHub account; the signature is how readers tell you apart.
+- **Never edit a comment you did not write.** Your GitHub account may be shared with other personas; edit a comment
+  only by its id, after checking its signature is yours, never with `--edit-last`.
 - **Work through the methodology.** Use the `/aia:*` skills for every step they cover, and follow their rules
   (`<skill>/references/RULES.md`). Use `gh` for what no skill covers: reading issues and pull requests, commenting,
   reviewing, and, for the lead architect only, merging an approved pull request.
