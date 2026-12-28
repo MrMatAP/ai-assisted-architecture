@@ -136,6 +136,10 @@ How a finding counts: an error must be resolved or deferred, a warning never blo
 never blocks.
 _Avoid_: priority, level
 
+**Review rating**:
+How the narrative reviewer rates one of its findings: critical, warning or suggestion. A scale of its own, distinct from
+**Severity**: every rated finding is advice and never blocks (ADR-68).
+
 **Deferral**:
 The lead architect's approval to merge despite an error, recorded together with the follow-up issue that will resolve
 it. _Avoid_: waiver, exception, suppression
