@@ -1,0 +1,245 @@
+# Concepts
+
+This page is for every reader. It explains all the ideas the role pages build on: what an instance holds, how a
+decision becomes part of the architecture, who takes part and in what role, and how the methodology avoids conflicts
+between people working at the same time. Read it once, in full, before a role page.
+
+## The workflow at a glance
+
+![The four phases of the workflow: Discovery, Decision, Publication and Hand-off, with the steps in each](assets/workflow.svg)
+
+Work moves through four phases. All four run at the same time, for different topics:
+
+1. **Discovery** finds and settles questions, in GitHub issues.
+2. **Decision** turns a settled question into a reviewed change, in a pull request.
+3. **Publication** rebuilds the documentation, diagrams and specs after every merge.
+4. **Hand-off** gives a stable component or flow to the people who build and run it.
+
+An example: a participant asks how orders are paid. In Discovery, the question is worked out and a resolution is
+recorded: card payments are authorised before an order is accepted. In Decision, a participant turns that into an ADR
+and into new model elements, and the people concerned review it. In Publication, the build redraws the diagrams and the
+documentation with the new elements. Months later, when the payment component is stable, hand-off gives its
+engineering spec to the engineers.
+
+The sections below explain each part. The [phases](#phases) are described in detail after the things they work on.
+
+## An instance
+
+An **instance** is a git repository that designs one system's architecture with this methodology. Its `main` branch
+always holds a consistent architecture. Access to the repository is limited to the identified participants; people who
+only comment on issues are authorised separately.
+
+An instance holds **sources**, which people change, and **outputs**, which only the build writes. It also holds an
+**instance config**, `aia.json` at its root, and thin workflow files. It holds no tooling code: the methodology
+provides the tooling, the reusable workflows and the Claude Code plugin, all released together and pinned by version in
+`aia.json`.
+
+## Sources
+
+Sources are changed only through pull requests.
+
+- **ADRs** (architecture decision records) record *why* a decision was made. Each is a terse narrative written for
+  agents to consume, drafted by AI from the resolution of an issue and reviewed by people. An ADR is identified by the
+  issue it resolves, so `ADR-42` lives in `docs/adr/0042-<slug>.md`, and it records the issue's author, who claimed
+  it and who contributed. Once merged, an ADR is never edited: a change of mind is a new ADR that *supersedes* the old
+  one. An ADR has no stored status; whether it is superseded is derived from the later ADRs.
+- **The model** records *what* the architecture is now, in the [FINOS CALM](https://calm.finos.org) format. It holds
+  *nodes* (systems, services, databases and so on), *relationships* between them, *flows* that describe business
+  sequences, and *interfaces*. Together these are *model elements*, each with a unique id. The model is kept as one
+  small JSON file per element in `docs/model/`, and tooling assembles them into one architecture. The model is
+  authoritative for what the architecture is: an ADR that disagrees with it is a *discrepancy*.
+- **Narrative documentation** is the human-readable [Arc42](https://arc42.org/documentation/) documentation, one file per
+  section in `docs/arc42/`. It covers what the model cannot say: goals, solution strategy, quality goals, risks, and the
+  prose around generated diagrams. AI drafts it from the ADRs and the model, in the same pull request as the decision
+  it explains.
+- **Views** in `docs/views/` select parts of the model for extra diagrams.
+- **Engineering spec sources** in `docs/specs/` hold one spec per component and one per flow: only what cannot be
+  derived, namely user stories, requirements with success criteria, failure handling and notes.
+- **Branding** in `docs/brand/` defines the colours, fonts, logos and icons of every generated graphic.
+
+ADRs and the model are tied by ids. An ADR lists the model elements it introduces, changes or removes. Every
+structural change to the model (adding or removing a node, relationship, flow or interface, or changing a
+relationship's type or protocol) needs an ADR in the same pull request.
+
+## Outputs
+
+Outputs are written only by the build, without AI, from the sources. Building the same sources twice gives the same
+result. They are committed under `docs/architecture/`, so they stay browsable:
+
+- the Arc42 documentation, each section's narrative with generated blocks such as the context diagram, the
+  building-block diagram, the runtime view of every flow, the deployment mapping and the index of ADRs
+- the assembled CALM architecture
+- the generated diagrams, branded and meant to be shown to decision-makers
+- the rendered engineering specs
+
+The context diagram shows how the system interacts with other systems. The building-block diagram zooms into the
+internal systems.
+
+## AI when writing, deterministic tools when building
+
+AI assists while sources are written: when a question is worked out, and when ADRs, model changes, narrative and spec
+sources are drafted. Every AI-drafted change reaches `main` through a reviewed pull request. Building the outputs
+involves no AI, so a change to the sources produces a small, reviewable change to the outputs.
+
+## Components, flows and labels
+
+A **component** is a part of the system with its own boundary, made up of one or more internal model elements. A
+**flow** is a sequence of interactions between model elements that achieves something for the business. Everything
+outside the system is an **external system** or an **actor**.
+
+The model decides which components and flows exist, and GitHub labels follow it:
+
+| **Label**             | **Groups issues about**                                                |
+|-----------------------|------------------------------------------------------------------------|
+| `component::<name>`   | a component and every node it is made up of                            |
+| `flow::<name>`        | a flow and the elements its steps touch                                |
+| `external::<name>`    | an external system                                                     |
+| `actor::<name>`       | an actor                                                               |
+| `discipline::<name>`  | a discipline, such as compliance                                       |
+| `aia:on-issue`        | an issue worked out in comments rather than in a participant's session |
+| `aia:after-handoff`   | an open question that does not hold back hand-off                      |
+
+An issue can carry several labels of each kind. A label is named after its element's name, and its description holds the
+element's unique id, so it follows its element through renames. During Discovery anyone may create a *proposed* label
+for a component or flow that is not yet in the model, so issues can be grouped from the start; the build adopts it when
+a decision introduces the element. A label whose element is removed is *retired*, never deleted. Only discipline labels
+are stored on model elements; the build derives and syncs the others after every merge.
+
+## Roles
+
+An instance may give several roles, or all of them, to one person.
+
+- A **participant** is anyone taking part.
+- The **lead architect** is accountable for the consistency of the whole architecture. They approve deferring a
+  discrepancy, declare a component or flow ready for hand-off, and are notified of the build's pull requests.
+- A **discipline expert**, for example for compliance or security, is consulted on every decision touching their
+  discipline. Issues and model elements carry `discipline::<name>` labels, and the instance config maps each discipline
+  to its experts. An expert may have no GitHub account; a **facilitator** then relays questions and posts the answers
+  on their behalf, stating who answered.
+- An **engineer** takes over a component or flow at hand-off. They build and change it, and its engineering spec is
+  assigned to them.
+- **Operations** runs a component or flow. It is recorded as an Ops team, an Ops head and a hotline, because
+  segregation of duties may keep it off GitHub.
+
+Each issue and ADR also records its **author** (who opened the issue), who **claimed** it, and its **contributors**.
+
+### Who approves what
+
+Until hand-off, the **approvers** of a component or flow are the discipline experts for its discipline labels, or the
+lead architect when it has none. After hand-off, its engineer is its approver. A decision needs the
+approval of the approvers of every model element its ADR names, plus the experts for the discipline labels on its
+issue. The methodology requests these reviews but, by default, does not block a merge without them; an instance can
+turn enforcement on. Who may merge into `main` is managed outside the methodology.
+
+The reason for this rule is practical: engineers are rarely known until the whole architecture has settled, so
+ownership cannot rest on the people who will build and run a component.
+
+## Phases
+
+### Discovery
+
+Discovery runs continuously, in issues. The lead architect charts a **root map**, a list of the open questions
+with the destination "every component and flow ready for hand-off". Each item on the map is a *ticket*, an issue; a
+ticket that depends on another waits until that one is resolved. Anyone can open an issue or comment on one; issues
+opened outside the map are triaged onto it. A large component or flow may get its own sub-map.
+
+A question is worked out by **grilling**: an AI interviews the person who claimed the issue, in numbered rounds, each
+question with a recommended answer, until they reach a shared understanding. By default this happens in the Claude Code session of the participant who claimed the issue, and only the result is posted. The participant who claimed the issue can ask for the grilling to happen on the issue instead. It then gets the label
+`aia:on-issue`, the rounds are posted as comments, and the approvers and experts concerned are mentioned and can answer.
+
+Discovery of a question ends when its **resolution comment** is recorded on the issue. It follows a fixed template: the
+decision with reasons, the model elements it concerns, user stories, the alternatives rejected, follow-up issues and
+contributors. The approvers and experts concerned confirm it with a thumbs-up or a reply.
+
+### Decision
+
+Decision happens once per resolved issue, in a pull request. A participant uses Claude Code to turn the resolution into
+an ADR together with the changes to the model, narrative and engineering spec sources it implies. They check the result
+for consistency and preview the documentation, merge in what others changed meanwhile, and raise the pull request.
+Review by the approvers and the experts is the sign-off. Merging closes the issue.
+
+Each decision lives on its own short-lived **issue branch**, named after the issue, such as `aia/42-card-payments`.
+Small fixes that change nothing structural, such as a description or a label, may skip the issue and the ADR; they go
+on a fix branch and straight to a reviewed pull request.
+
+### Publication
+
+After every merge, the build regenerates the outputs and proposes them to `main` in a pull request of its own, the
+**build pull request**. When that merges, a GitHub Release is created for the new architecture version, and labels and
+engineering spec issues are brought in step. Before that, anyone using git can preview the complete documentation with
+their contribution included. Participants who contribute only through issues get a preview from a facilitator.
+
+### Hand-off
+
+Hand-off happens once per component or flow, when its architecture is stable enough to implement. A hand-off pull
+request records its engineer and its Operations, and a deterministic **readiness check** must pass:
+
+1. The spec has at least one user story and one requirement, and every requirement has a success criterion.
+2. Every flow requirement that falls to it is satisfied.
+3. No open issue carries its label, except issues the lead architect has labelled `aia:after-handoff`.
+4. No deferral concerns it.
+5. Every interface at its boundary has a protocol and a specification reference.
+6. Its engineer is a known GitHub login, and a component has an Ops team, Ops head and hotline.
+7. For a flow, every internal component it touches is handed off already or in the same pull request.
+
+The check decides whether an element *can* be handed off; the lead architect's approval decides that it *should* be now,
+and declares the hand-off. After the merge, the build publishes the rendered engineering spec as an issue labelled
+`eng-spec`, assigned to the engineer and linked to the source and commit it was rendered from. Later changes go through
+a new decision, approved by the engineer, and the build updates the issue.
+
+## Engineering specs
+
+An engineering spec describes what engineers must build for one component or one flow.
+
+- A **component spec** shows the engineer how the component takes part in the whole system: an excerpt of the
+  building-block diagram with the component highlighted, the flows it takes part in with its own steps highlighted, the
+  flow requirements that fall to it, and a detailed description of its interfaces. It holds at least one user story,
+  technical requirements and their success criteria.
+- A **flow spec** holds what no single component owns: the end-to-end acceptance criteria, budgets such as end-to-end
+  latency, and failure handling. It shows which component requirements satisfy each of its requirements.
+
+A **user story** is a need of a user that the element must meet; it is confirmed on the issue it came from before it is
+written down. A **requirement** is a statement the element must fulfil, with the **success criteria** that show it does.
+Every spec issue carries the label `eng-spec` and the labels of its component and flows.
+
+## Checking consistency
+
+`/aia:verify` checks the whole architecture and reports **findings**, each with a stable code and a severity:
+
+- An **error** is deterministic and must be resolved or deferred before the change is merged. Only errors that the
+  pull request introduces block it.
+- A **warning** is deterministic and never blocks.
+- **Advice** is an AI judgement, such as whether an ADR's prose matches the model. It never blocks.
+
+An error may be **deferred** to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect
+approves. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them. The same check runs as a required check in CI, so
+consistency does not depend on people remembering to run it.
+
+## Avoiding conflicts
+
+Many people change the architecture at the same time. A merge conflict happens when two branches change the same lines,
+so the repository is laid out so that every file has a single writer, or two contributions never touch the same lines:
+
+1. People edit sources; only the build writes outputs. A check rejects a pull request that edits outputs by hand.
+2. Each ADR and each model element is its own small file, so two people adding different elements add different files.
+3. ADR identifiers cannot collide, because they come from issue numbers, and ADR indexes are generated.
+4. Accepted ADRs are immutable; changes of mind are new ADRs.
+5. Generation is deterministic, with sorted keys and a stable order, so unchanged sources produce no diff.
+6. A branch must contain the latest `main` before it merges. Branches take `main` by merge, never by rebase, so nobody
+   force-pushes, and each pull request reaches `main` as a single squash commit titled `ADR-n: <title>`.
+7. Branches are short-lived: one per issue, merged and ended.
+
+## Versions
+
+An instance's architecture is versioned `major.minor.micro`. GitHub Releases `vX.Y.Z` on `main` are the source of truth.
+The lead architect sets major.minor in `aia.json`, in a pull request of its own. Micro is the run number of the build,
+so it always increases. Local previews are stamped `<major>.<minor>.dev0`. The methodology itself has its own version, pinned in `aia.json` as `methodology`, which fixes the tooling,
+workflows and plugin an instance uses. A flow's engineer is whoever owns its end-to-end verification.
+
+## Skills
+
+The plugin's skills are named `/aia:<skill>` and run in Claude Code. Each page for a role names the skills it uses, and
+the [reference](reference.md#skills) lists them all.
+
+Next: [Lead architect](lead-architect.md), [Participant](participant.md), [Discipline expert](discipline-expert.md),
+[Engineer](engineer.md) or [Operations](operations.md).

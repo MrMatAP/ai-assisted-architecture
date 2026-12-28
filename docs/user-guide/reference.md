@@ -1,0 +1,135 @@
+# Reference
+
+This page is for looking things up: the skills, the branches they create, the files of an instance, the instance config and
+the checks. Concepts are explained on the [Concepts](concepts.md) page.
+
+## Skills
+
+Every skill is named `/aia:<skill>`. All of them follow the same rules: they run the tooling at the release pinned in
+`aia.json`, never write under `docs/architecture/`, never push to `main` or merge a pull request, bring `main` into a
+branch by merge and never by rebase, never force-push, ask in numbered rounds with a recommendation per question, and
+act only after you confirm. A skill that writes files refuses to run on `main`.
+
+| **Skill**           | **Run from**    | **What it does**                                                                                                  | **Used by**        |
+|---------------------|-----------------|-------------------------------------------------------------------------------------------------------------------|--------------------|
+| `/aia:bootstrap`    | any branch      | Sets up an instance, changes its configuration or upgrades its methodology release through an interview           | Lead architect     |
+| `/aia:discover`     | any branch      | Charts a map, or claims a ticket and grills it to a resolution, locally by default or on the issue when asked     | Lead architect, Participant |
+| `/aia:start`        | any branch      | Takes a resolved issue, creates its branch and drafts the ADR and the other sources                               | Participant        |
+| `/aia:catchup`      | an `aia/*` branch | Merges the latest `main` into the branch and runs `/aia:verify`                                                   | Participant        |
+| `/aia:verify`       | any branch      | Checks consistency and reports errors, warnings and AI advice                                                     | Everyone           |
+| `/aia:preview`      | any branch      | Renders the complete documentation of the current branch into `build/preview`                                     | Participant, facilitator |
+| `/aia:merge`        | an `aia/*` branch | Merges `main` in, verifies, then raises the pull request or updates it                                            | Participant        |
+| `/aia:fix`          | any branch      | Starts a small fix without an issue                                                                               | Participant        |
+| `/aia:handoff`      | any branch      | Opens a hand-off pull request: records owners and runs the readiness check                                        | Lead architect     |
+| `/aia:version-bump` | any branch      | Bumps the architecture version's major or minor and opens its pull request                                        | Lead architect     |
+| `/aia:feedback`     | any branch      | Drafts a question or proposal about the methodology in generic terms and files it after confirmation              | Everyone           |
+
+The build, which regenerates the outputs, is part of CI and not a skill.
+
+## Branches
+
+| **Branch**                    | **Created by**      | **Purpose**                                           |
+|-------------------------------|---------------------|-------------------------------------------------------|
+| `aia/<issue>-<slug>`          | `/aia:start`        | a decision                                            |
+| `aia/<issue>.<n>-<slug>`      | `/aia:start`        | one part of an issue split into several ADRs          |
+| `aia/fix-<slug>`              | `/aia:fix`          | a small fix without an issue                          |
+| `aia/handoff-<first-id>`      | `/aia:handoff`      | a hand-off                                            |
+| `aia/version-<major>.<minor>` | `/aia:version-bump` | a change of the architecture version                  |
+| `aia/bootstrap`               | `/aia:bootstrap`    | setting up or reconfiguring the instance              |
+| `integration/<timestamp>`     | the build           | regenerated outputs                                   |
+
+Pull request titles are `ADR-<n>: <title>`, `Fix: <description>`, `Hand off: <ids>` and `Version <x.y>`. The build's own pull request is titled `Build vX.Y.Z`. A pull request is
+squash-merged into one commit, with a `Co-authored-by` line for each contributor who has a GitHub login. For an issue
+split into several ADRs, every pull request but the last says `Refs #<issue>` and not `Closes`.
+
+## Files and folders of an instance
+
+| **Path**                  | **Holds**                                                                            | **Written by** |
+|---------------------------|--------------------------------------------------------------------------------------|----------------|
+| `aia.json`                | the instance config                                                                  | people         |
+| `docs/adr/`               | ADRs, `NNNN-<slug>.md`                                                               | people         |
+| `docs/model/`             | model fragments, one JSON file per node, relationship or flow                        | people         |
+| `docs/arc42/`             | narrative, one file per Arc42 section, with `assets/` for hand-drawn illustrations   | people         |
+| `docs/views/`             | selections of the model for extra diagrams                                           | people         |
+| `docs/specs/`             | engineering spec sources: `components/<id>.md` and `flows/<id>.md`                   | people         |
+| `docs/brand/`             | colours, fonts, logos and icons                                                      | people         |
+| `docs/deferrals.yml`      | deferred findings, each with a follow-up issue and a reason                          | people         |
+| `docs/architecture/`      | the generated outputs, including `calm/architecture.json`                            | the build only |
+| `build/`                  | local previews and grilling notes; ignored by git                                    | skills         |
+
+## The instance config
+
+`aia.json` at the instance's root holds:
+
+| **Key**                       | **Meaning**                                                                                  | **Default**           |
+|-------------------------------|----------------------------------------------------------------------------------------------|-----------------------|
+| `version`                     | the architecture version's major.minor                                                       | set by the lead architect |
+| `methodology`                 | the pinned methodology release                                                               | the latest at set-up  |
+| `brand`                       | the path to the branding                                                                     | the neutral default   |
+| `roles.lead_architect`        | the lead architect's GitHub login                                                            | the person who set up |
+| `roles.disciplines`           | each discipline mapped to its experts, by login or by name                                   | none                  |
+| `runtime_defaults`            | default Ops team, Ops head and hotline for components                                        | none                  |
+| `build.auto_merge`            | whether the build's pull requests open with auto-merge                                       | on                    |
+| `review.enforce`              | whether a merge without the approvers' approvals is blocked                                  | off                   |
+| `labels.proposed_stale_days`  | the age in days after which a proposed label is reported as stale                            | 5                     |
+| `verify.ai_advice_in_ci`      | whether CI also runs AI advice, which needs an API key as a repository secret                | off                   |
+| `feedback.repository`         | where `/aia:feedback` files issues; `none` keeps the draft in `build/feedback-<slug>.md`     | the methodology repository |
+
+The names `runtime_defaults` and `owners.runtime` still carry the older term "runtime owner" until
+[issue 59](https://github.com/MrMatAP/ai-assisted-architecture/issues/59) renames them.
+
+## Spec sources
+
+A spec source in `docs/specs/` starts with front-matter naming the model element and, once handed off, its engineer and
+Operations:
+
+```markdown
+---
+id: checkout
+kind: component
+handed_off: 2026-12-28
+owners:
+  engineering: dave
+  runtime:
+    ops_team: Payments Operations
+    ops_head: Jane Example
+    hotline: "+00 000 000 000"
+---
+
+## User stories
+- **US-1** As a customer, I want to pay by card, so that I can complete my order.
+  - *From:* #42
+```
+
+Below the front-matter, a spec source holds its user stories, its requirements with success criteria, its failure handling
+and its notes. The keys `engineering` and `runtime` are the older names of the Engineer and of Operations.
+
+## Findings and severities
+
+`/aia:verify` reports findings with a stable code: `AIA-E…` for errors, `AIA-W…` for warnings and `AIA-A…` for advice. Some warnings can be deferred like errors, and a missing approval is a
+warning that becomes an error when `review.enforce` is on.
+
+| **Severity** | **Blocks a merge**                                         | **Can be deferred**                 |
+|--------------|------------------------------------------------------------|-------------------------------------|
+| Error        | yes, when the pull request introduces it                   | most can; the ones listed below cannot |
+| Warning      | no                                                         | not needed                          |
+| Advice       | no                                                         | not needed                          |
+
+Errors that cannot be deferred include a model that fails validation, outputs edited by hand, a structural change without
+an ADR, an internal node outside any component, and label names that are not unique. A deferral is an entry in
+`docs/deferrals.yml`:
+
+```yaml
+- finding: AIA-E021 checkout/R-3
+  issue: 57
+  reason: Latency budget to be agreed with the payments team.
+```
+
+## Where to read more
+
+The methodology's decision records are in [`docs/adr/`](../adr/) and the exact behaviour of each skill in
+[`docs/skills/`](../skills/). The [glossary](../../GLOSSARY.md) defines every term.
+
+Back to [Concepts](concepts.md), or to the page for your role: [Lead architect](lead-architect.md),
+[Participant](participant.md), [Discipline expert](discipline-expert.md), [Engineer](engineer.md) or
+[Operations](operations.md).
