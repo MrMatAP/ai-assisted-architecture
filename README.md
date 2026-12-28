@@ -55,7 +55,7 @@ the launcher then runs it instead of the released package.
 
 ## Release
 
-The methodology itself is versioned like any of its instance, as described in
+The methodology itself is versioned like any of its instances, as described in
 [ADR-23](docs/adr/0023-instance-bootstrap-and-versioning.md): the release build computes the version, writes it into the
 npm package, the plugin manifest and the user guide's introduction, and creates the GitHub Release `vX.Y.Z`. To check or
 stamp the version by hand:
