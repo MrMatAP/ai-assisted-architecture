@@ -44,6 +44,18 @@ export function approversOf(instance, id) {
     return experts.length ? [...new Set(experts)] : roles.lead_architect ? [roles.lead_architect] : []
 }
 
+/** Approval comments that count for nobody, with the reason (ADR-74): shown by /aia:verify, never a finding. */
+export function ignoredApprovals(instance, data) {
+    const known = new Set(namedLogins(instance).keys())
+    for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (s.data.owners?.engineering) known.add(s.data.owners.engineering)
+    for (const list of Object.values(instance.config?.roles?.disciplines ?? {})) for (const p of rosterPeople(list)) known.add(p)
+    return (data.pullRequest?.approvedBy ?? [])
+        .filter((a) => a.via === 'comment' && !known.has(a.name))
+        .map((a) => (a.name === a.by
+            ? `The approval comment of @${a.by} is ignored: @${a.by} is not the lead architect, an engineer or on a discipline roster.`
+            : `The approval comment of @${a.by} is ignored: '${a.name}', on whose behalf it was given, is not the lead architect, an engineer or on a discipline roster.`))
+}
+
 /**
  * @param {object} instance from loadInstance
  * @param {object} data from fetchGitHubData, or recorded: { users, issues, labels, openIssuesByLabel, pullRequest, now }

@@ -2,9 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { approversOf, checkGitHub } from '../src/verify/github-checks.mjs'
-import { fetchGitHubData } from '../src/verify/github-data.mjs'
+import { approversOf, checkGitHub, ignoredApprovals } from '../src/verify/github-checks.mjs'
+import { approvalStatements, fetchGitHubData } from '../src/verify/github-data.mjs'
 import { loadInstance } from '../src/verify/checks.mjs'
+import { markdown } from '../src/verify/report.mjs'
 import { copyFixture, editJson, editText, FIXTURE } from './helpers.mjs'
 
 const recorded = () => JSON.parse(readFileSync(new URL('./fixtures/github/library.json', import.meta.url), 'utf8'))
@@ -115,6 +116,42 @@ test('a change of the lead architect needs one approval, both with review.enforc
     assert.deepEqual(fps(handover(data)), ['error AIA-W008 lead-login new-lead'], 'both are needed with enforcement')
     data.pullRequest.approvals = ['lead-login', 'new-lead']
     assert.deepEqual(handover(data), [])
+})
+
+test('approval comments and reviews: the latest statement per person wins (ADR-74)', () => {
+    const review = (login, state, at, body = '') => ({ user: { login }, state, submitted_at: at, body })
+    const comment = (login, body, at) => ({ user: { login }, body, created_at: at })
+    const reviews = [review('ann', 'APPROVED', '2026-12-01T10:00:00Z'), review('bob', 'CHANGES_REQUESTED', '2026-12-01T10:05:00Z')]
+    const comments = [
+        comment('bob', '**approved** looks fine', '2026-12-01T11:00:00Z'),
+        comment('ann', '**Withdrawn** found a problem', '2026-12-01T12:00:00Z'),
+        comment('cat', 'Approved, but not in the phrase', '2026-12-01T12:05:00Z'),
+        comment('fac', '**Approved**\n**On behalf of:** Jane Example (compliance), by email', '2026-12-01T12:10:00Z')
+    ]
+    const r = approvalStatements(reviews, comments)
+    assert.deepEqual(r.approvals, ['Jane Example', 'bob'])
+    assert.deepEqual(r.approvedBy.find((a) => a.name === 'Jane Example'), { name: 'Jane Example', by: 'fac', via: 'comment' })
+    assert.deepEqual(approvalStatements([review('ann', 'APPROVED', '2026-12-01T10:00:00Z')], [comment('ann', '**Approved**', '2026-12-02T10:00:00Z')]).approvals, ['ann'])
+})
+
+test('an approval comment from nobody on a roster is ignored, with the reason (ADR-74)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const data = recorded()
+    data.pullRequest.approvedBy = [
+        { name: 'lead-login', by: 'lead-login', via: 'comment' },
+        { name: 'dana', by: 'dana', via: 'comment' },
+        { name: 'Nobody Known', by: 'fac', via: 'comment' },
+        { name: 'dana', by: 'dana', via: 'review' }
+    ]
+    const lines = ignoredApprovals(instance, data)
+    assert.equal(lines.length, 2)
+    assert.match(lines[0], /@dana is ignored|approval comment of @dana is ignored/)
+    assert.match(lines[1], /'Nobody Known'.*is not/)
+})
+
+test('the verify comment lists ignored approvals as information, not as findings (ADR-74)', () => {
+    const md = markdown({ summary: { errors: 0, warnings: 0, advice: 0 }, findings: [], info: ['The approval comment of @dana is ignored: x.'], notices: [] })
+    assert.match(md, /### Information\n\n- ℹ️ The approval comment of @dana is ignored/)
 })
 
 test('a login that does not exist, and a story from an unresolved issue', (t) => {

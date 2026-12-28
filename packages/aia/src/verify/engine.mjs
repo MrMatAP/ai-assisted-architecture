@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { checkGitHub } from './github-checks.mjs'
+import { checkGitHub, ignoredApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -52,10 +52,12 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     if (readiness === 'auto') readiness = handedOffNow(instance, baseInstance)
     if (readiness.length) findings.push(...checkReadiness(instance, readiness))
     const notices = []
+    const info = []
     if (github?.data) {
         const changed = baseInfo ? changedFiles(root, base).files : new Set()
         const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
         findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null }))
+        info.push(...ignoredApprovals(instance, github.data))
     } else if (github?.notice) notices.push(github.notice)
 
     // Deferrals turn deferrable errors into warnings; an entry nothing matches is itself reported.
@@ -74,7 +76,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
-    return { base: baseInfo, readiness, notices, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+    return { base: baseInfo, readiness, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
 }
 
 /** Ids whose spec source has handed_off now but not on the base. */

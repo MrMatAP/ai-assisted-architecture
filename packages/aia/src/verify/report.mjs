@@ -25,5 +25,6 @@ export function markdown(result) {
         if (!list.length) continue
         out.push('', `### ${{ error: 'Errors', warning: 'Warnings', advice: 'Advice' }[sev]}`, '', ...list.map(line))
     }
+    if (result.info?.length) out.push('', '### Information', '', ...result.info.map((i) => `- ℹ️ ${i}`))
     return out.join('\n') + '\n'
 }

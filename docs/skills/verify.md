@@ -14,7 +14,7 @@ Any branch. It needs no network except to merge the latest `main`, which it fetc
 The branch merged with the latest `main` in a scratch worktree, `main` itself for comparison, `docs/deferrals.yml`,
 `aia.json`, the pins of the plugin and the tooling.
 
-With the pull request's GitHub data it also compares the lead architect with `main`'s: a handover needs the approval of the outgoing or the incoming lead architect, both when review is enforced (AIA-W008, ADR-72).
+With the pull request's GitHub data it also compares the lead architect with `main`'s: a handover needs the approval of the outgoing or the incoming lead architect, both when review is enforced (AIA-W008, ADR-72). Approvals are the latest statement per person: an approving review, or a pull request comment starting with `**Approved**`, withdrawn by `**Withdrawn**`, a requested change or a dismissal (ADR-74). Approval comments from people on no roster, and who are not an engineer or the lead architect, are listed as information with the reason.
 
 ## Writes
 

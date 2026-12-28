@@ -15,6 +15,34 @@ export function hasToken(env = process.env) {
     return gh(['auth', 'status'], env).ok
 }
 
+/**
+ * Who has approved: the latest statement per person across reviews and comments (ADR-74). An approving review, or a
+ * comment whose first line starts with `**Approved**`, approves; a `**Withdrawn**` comment, a CHANGES_REQUESTED or a
+ * DISMISSED review withdraws. A statement that has `**On behalf of:** <name>` (first line of a review, next line of a
+ * comment) counts for that person and never also for the facilitator who posted it (ADR-11).
+ * @returns {{approvals: string[], approvedBy: {name: string, by: string, via: 'review'|'comment'}[]}}
+ */
+export function approvalStatements(reviews, comments) {
+    const BEHALF = /^\*\*On behalf of:\*\*\s*([^(,\n]+)/
+    const statements = []
+    for (const r of reviews) {
+        if (!r.user || !['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) continue
+        statements.push({ at: r.submitted_at ?? '', by: r.user.login, via: 'review', approve: r.state === 'APPROVED', behalf: BEHALF.exec(r.body ?? '')?.[1]?.trim() })
+    }
+    for (const c of comments) {
+        if (!c.user) continue
+        const [first = '', ...rest] = (c.body ?? '').trim().split('\n')
+        const approve = /^\*\*Approved\*\*/i.test(first)
+        if (!approve && !/^\*\*Withdrawn\*\*/i.test(first)) continue
+        statements.push({ at: c.created_at ?? '', by: c.user.login, via: 'comment', approve, behalf: BEHALF.exec(rest.find((l) => BEHALF.test(l)) ?? '')?.[1]?.trim() })
+    }
+    statements.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+    const latest = new Map()
+    for (const s of statements) latest.set(s.behalf ?? s.by, s)
+    const approved = [...latest].filter(([, s]) => s.approve).sort(([a], [b]) => (a < b ? -1 : 1))
+    return { approvals: approved.map(([name]) => name), approvedBy: approved.map(([name, s]) => ({ name, by: s.by, via: s.via })) }
+}
+
 export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env = process.env } = {}) {
     if (!repo) return { data: null, notice: 'GitHub checks skipped: no repository (pass --repo or set GITHUB_REPOSITORY)' }
     if (!hasToken(env)) return { data: null, notice: 'GitHub checks skipped: no GitHub token (GH_TOKEN, GITHUB_TOKEN or gh auth login)' }
@@ -52,15 +80,8 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
     let pullRequest = null
     if (pr) {
         const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
-        // An approving review that starts with "**On behalf of:** <name>" counts for that expert, never also for the
-        // facilitator who posted it (ADR-11).
-        const latest = new Map()
-        for (const r of reviews) {
-            if (!r.user || !['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) continue
-            const behalf = /^\*\*On behalf of:\*\*\s*([^(,\n]+)/.exec(r.body ?? '')?.[1]?.trim()
-            latest.set(behalf ?? r.user.login, r.state)
-        }
-        pullRequest = { number: Number(pr), approvals: [...latest].filter(([, s]) => s === 'APPROVED').map(([l]) => l).sort() }
+        const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
+        pullRequest = { number: Number(pr), ...approvalStatements(reviews, comments) }
     }
     return { data: { users, issues, labels, openIssuesByLabel, pullRequest, now: new Date().toISOString() }, notice: null }
 }
