@@ -240,3 +240,18 @@ _Avoid_: runtime owner, operator, support
 How a participant is grilled: through `/aia:discover` for their discipline when they have access to the git repository
 holding the architecture and to an agent for grilling, or on an issue with the help of a facilitator when they do not.
 _Avoid_: mode, channel
+
+**Handover**:
+A change of the lead architect: a pull request that changes `roles.lead_architect`, approved by the outgoing or the
+incoming lead architect, and by both when approvals are enforced (ADR-72).
+_Avoid_: succession, transfer
+
+**Challenge**:
+A regular issue labelled `aia:challenge` in which an engineer disputes a handed-off engineering spec; the spec issue
+carries `aia:challenged` while a challenge is open (ADR-76).
+_Avoid_: objection, spec change request
+
+**Project Manager**:
+The person who gets the engineering specs implemented and monitors progress; a role outside the methodology's workflow,
+which does not describe it further (ADR-76).
+_Avoid_: delivery lead, scrum master
