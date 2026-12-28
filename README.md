@@ -13,7 +13,7 @@ private.
 ## Using the methodology
 
 Start with the **[user guide](docs/user-guide/introduction.md)**. It introduces the methodology and its concepts, and has
-a section for each role: lead architect, participant, discipline expert, engineer and operations.
+a section for each role: lead architect, participant, expert (operations included) and engineer.
 
 The methodology's own decisions are in [`docs/adr/`](docs/adr/), the specification of every skill in
 [`docs/skills/`](docs/skills/), and its vocabulary in the [glossary](GLOSSARY.md).

@@ -15,7 +15,7 @@ const approving = (d) => !CONSULTED_ONLY.has(d)
 /** Roster entries are logins, or { name } for experts without GitHub (ADR-11); this gives the login or the name. */
 export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
 
-/** Logins the instance names: the roster and the engineering owners. Roster entries that are names are skipped. */
+/** Logins the instance names: the roster and the engineers. Roster entries that are names are skipped. */
 export function namedLogins(instance) {
     const out = new Map()
     const roles = instance.config?.roles ?? {}
@@ -33,7 +33,7 @@ export function referencedIssues(instance) {
     return [...n].sort((a, b) => a - b)
 }
 
-/** The approvers of an element (ADR-9): its engineering owner after hand-off, else its discipline experts (except those of a consulted-only discipline, ADR-71), else the lead architect. */
+/** The approvers of an element (ADR-9): its engineer after hand-off, else its experts (except those of a consulted-only discipline, ADR-71), else the lead architect. */
 export function approversOf(instance, id) {
     const roles = instance.config?.roles ?? {}
     const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
@@ -118,8 +118,8 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [] }
             findings.push(finding('AIA-E014', [id, 'criterion-3', `#${i.number}`], `#${i.number} is open and carries ${label}; settle it or have the lead architect label it aia:after-handoff`))
         }
         const spec = instance.specs.components.get(id) ?? instance.specs.flows.get(id)
-        const owner = spec?.data.owners?.engineering
-        if (owner && users[owner] === false) findings.push(finding('AIA-E014', [id, 'criterion-6', owner], `the engineering owner '${owner}' of '${id}' is not a GitHub login`, spec.file))
+        const engineer = spec?.data.owners?.engineering
+        if (engineer && users[engineer] === false) findings.push(finding('AIA-E014', [id, 'criterion-6', engineer], `the engineer '${engineer}' of '${id}' is not a GitHub login`, spec.file))
     }
     return findings
 }

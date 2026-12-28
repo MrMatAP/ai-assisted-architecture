@@ -61,7 +61,7 @@ test('review.enforce makes a missing approval an error', (t) => {
     assert.equal(run(dir, recorded()).find((f) => f.code === 'AIA-W005').severity, 'error')
 })
 
-test('approvers: discipline experts, else the lead architect, after hand-off the engineering owner', (t) => {
+test('approvers: experts, else the lead architect, after hand-off the engineer', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::privacy'] }

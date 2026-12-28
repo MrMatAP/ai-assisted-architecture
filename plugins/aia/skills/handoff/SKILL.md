@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Hand off components and flows of an AI-Assisted Architecture instance to engineering. Records owners and handed_off in their spec sources on an aia/handoff-<id> branch, runs the readiness check, and raises the "Hand off" pull request. Use for "hand off", "ready for engineering" or "assign an engineering owner".
+description: Hand off components and flows of an AI-Assisted Architecture instance to engineering. Records the engineer, runtime contacts and handed_off in their spec sources on an aia/handoff-<id> branch, runs the readiness check, and raises the "Hand off" pull request. Use for "hand off", "ready for engineering" or "assign an engineer".
 ---
 
 # /aia:handoff
@@ -11,9 +11,9 @@ first. `aia` means the launcher `node "${CLAUDE_PLUGIN_ROOT}/scripts/aia.mjs" --
 1. Ask which elements to hand off. For a flow, offer the internal components it touches that are not handed off yet
    (readiness criterion 7).
 2. `git fetch origin && git switch -c aia/handoff-<first-id> origin/main`.
-3. For each element, ask for its owners: an engineering owner (a GitHub login) and, for a component, the runtime
-   owner (Ops team, Ops head, hotline; `runtime_defaults` in `aia.json` fill what is left out). Suggest the experts
-   on the roster for its disciplines. Accept a login that `gh api users/<login>` does not know, or a team name, with a
+3. For each element, ask for its engineer (a GitHub login) and, for a component, its runtime
+   contacts (Ops team, Ops head, hotline; `runtime_defaults` in `aia.json` fill what is left out). Suggest the experts
+   on the roster for its disciplines, those for `operations` included. Accept a login that `gh api users/<login>` does not know, or a team name, with a
    warning.
 4. `aia handoff --id <id> --engineering <login> [--ops-team …] [--ops-head …] [--hotline …]` for each element.
 5. `aia verify --base origin/main --readiness auto --github --out build`. If any **AIA-E014** remains, **stop**. List

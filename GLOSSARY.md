@@ -196,11 +196,7 @@ _Avoid_: domain label, team label
 **Approver**:
 A participant whose approval a decision needs for a model element, when approvals are enforced: its experts or the lead
 architect before hand-off, its engineer after. The lead architect may always approve instead.
-_Avoid_: owner (before hand-off), reviewer
-
-**Owner**:
-Whoever takes over a component or flow at hand-off, with an engineering and a runtime aspect.
-_Avoid_: lead, maintainer, steward
+_Avoid_: owner, reviewer
 
 **Hand-off**:
 The reviewed transfer of a component or flow to engineering, after which its engineering spec is published.
@@ -232,8 +228,13 @@ _Avoid_: KPI, definition of done
 
 **Engineer**:
 The participant who builds and changes a component or flow and to whom its engineering spec is assigned at hand-off.
-Replaces "engineering owner" (see issue 59).
+Replaces "engineering owner" (ADR-59).
 _Avoid_: developer, implementer, engineering owner
+
+**Runtime contacts**:
+The Ops team, Ops head and hotline recorded for a component at hand-off, rather than GitHub logins. Replaces "runtime
+owner" (ADR-59); the operations discipline's experts are consulted on its design (ADR-71).
+_Avoid_: runtime owner, operator, support
 
 **Grilling variant**:
 How a participant is grilled: through `/aia:discover` for their discipline when they have git access and a private agent

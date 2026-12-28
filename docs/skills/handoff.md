@@ -16,7 +16,7 @@ runtime defaults.
 
 ## Writes
 
-In each spec source's front-matter: `owners` (engineering owner, runtime owners, possibly from the defaults) and
+In each spec source's front-matter: `owners` (the engineer, the runtime contacts, possibly from the defaults) and
 `handed_off: <date>`.
 
 ## Asks
