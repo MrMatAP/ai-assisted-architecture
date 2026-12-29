@@ -16,6 +16,16 @@ export function git(root, args, { allowFail = false } = {}) {
     return r.status === 0 ? r.stdout : null
 }
 
+/** The GitHub repository of a remote URL, as owner/name, or null: https://github.com/o/n(.git) or git@github.com:o/n(.git). */
+export function githubRepo(url) {
+    return /github\.com[:/]([^/\s]+\/[^/\s]+?)(?:\.git)?\/?$/.exec((url ?? '').trim())?.[1] ?? null
+}
+
+/** The repository named by --repo, else GITHUB_REPOSITORY, else the GitHub repository of the origin remote. */
+export function defaultRepo(root, env = process.env) {
+    return env.GITHUB_REPOSITORY || githubRepo(git(root, ['remote', 'get-url', 'origin'], { allowFail: true }))
+}
+
 export const isRepo = (root) => git(root, ['rev-parse', '--is-inside-work-tree'], { allowFail: true })?.trim() === 'true'
 
 /**

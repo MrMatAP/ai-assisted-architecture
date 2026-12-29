@@ -8,6 +8,7 @@ import { loadInstance } from '../verify/checks.mjs'
 import { fetchGitHubData } from '../verify/github-data.mjs'
 import { markdown } from '../verify/report.mjs'
 import { toolingVersion } from '../cli.mjs'
+import { defaultRepo } from '../git.mjs'
 
 export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <name>] [--readiness <id,...>]
            [--out <dir>] [--format text|json|markdown] [--no-validate]
@@ -25,7 +26,7 @@ export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <nam
   --no-validate        skip the CALM CLI
   --github             also run the checks that need GitHub data (logins, approvals, proposed labels, story
                        issues, readiness criteria 3 and 6); skipped with a notice without a token
-  --repo <owner/name>  the repository (default: GITHUB_REPOSITORY)
+  --repo <owner/name>  the repository (default: GITHUB_REPOSITORY, else the origin remote)
   --pr <n>             the pull request whose approvals count
   --github-data <file> use recorded GitHub data instead of fetching it
 
@@ -43,7 +44,7 @@ export async function run(args) {
     let format = 'text'
     let github = false
     let githubData = null
-    let repo = process.env.GITHUB_REPOSITORY ?? null
+    let repo = null
     let pr = null
     for (let i = 0; i < rest.length; i++) {
         const a = rest[i]
@@ -70,7 +71,7 @@ export async function run(args) {
         const instance = loadInstance(project, { validateWithCalm: false })
         // For "auto", fetch the open issues of every handed-off element; the checks only use those handed off now.
         const ids = opts.readiness === 'auto' ? ['components', 'flows'].flatMap((k) => [...instance.specs[k]].filter(([, s]) => s.data.handed_off).map(([id]) => id)) : opts.readiness
-        opts.github = fetchGitHubData(instance, { repo, pr, readiness: ids })
+        opts.github = fetchGitHubData(instance, { repo: repo ?? defaultRepo(project), pr, readiness: ids })
     }
     const result = { tooling: toolingVersion(), ...verify(project, opts) }
     for (const n of result.notices ?? []) console.error(`notice: ${n}`)
