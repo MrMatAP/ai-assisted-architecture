@@ -46,7 +46,7 @@ export function approvalStatements(reviews, comments) {
 }
 
 export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env = process.env } = {}) {
-    if (!repo) return { data: null, notice: 'GitHub checks skipped: no repository (pass --repo or set GITHUB_REPOSITORY)' }
+    if (!repo) return { data: null, notice: 'GitHub checks skipped: no repository (pass --repo, set GITHUB_REPOSITORY or add a GitHub origin remote)' }
     if (!hasToken(env)) return { data: null, notice: 'GitHub checks skipped: no GitHub token (GH_TOKEN, GITHUB_TOKEN or gh auth login)' }
     const [owner, name] = repo.split('/')
     const users = {}

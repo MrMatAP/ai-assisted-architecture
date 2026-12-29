@@ -1,7 +1,7 @@
 // aia sync [--project <dir>] [--repo owner/name] [--sha <commit>] [--outputs <dir>] [--dry-run]
 // The side effects on GitHub after outputs have merged (ADR-8): labels, ADR issue labels, eng-spec issues.
 import { takeProject } from '../project.mjs'
-import { git } from '../git.mjs'
+import { defaultRepo, git } from '../git.mjs'
 import { loadInstance } from '../verify/checks.mjs'
 import { loadBrand } from '../render/brand.mjs'
 import { ghClient } from '../sync/github.mjs'
@@ -10,7 +10,7 @@ import { sync } from '../sync/sync.mjs'
 export const usage = `aia sync [--project <dir>] [--repo owner/name] [--sha <commit>] [--outputs <dir>] [--dry-run]
 
   Bring GitHub in line with the merged outputs: labels from the model, element labels on ADR issues, and eng-spec
-  issues for handed-off elements. --repo defaults to GITHUB_REPOSITORY, --sha to GITHUB_SHA or HEAD. --dry-run
+  issues for handed-off elements. --repo defaults to GITHUB_REPOSITORY, else the origin remote, --sha to GITHUB_SHA or HEAD. --dry-run
   reads GitHub and prints what would change, without changing it.`
 
 /** Wrap a client so that writes are recorded instead of made. */
@@ -26,7 +26,7 @@ export async function run(args) {
         return 0
     }
     const { project, rest } = takeProject(args)
-    let repo = process.env.GITHUB_REPOSITORY ?? null
+    let repo = null
     let sha = process.env.GITHUB_SHA ?? null
     let outputs = 'docs/architecture'
     let dry = false
@@ -40,8 +40,9 @@ export async function run(args) {
             return 2
         }
     }
+    repo ??= defaultRepo(project)
     if (!repo) {
-        console.error('aia sync: no repository; pass --repo owner/name or set GITHUB_REPOSITORY')
+        console.error('aia sync: no repository; pass --repo owner/name, set GITHUB_REPOSITORY or add a GitHub origin remote')
         return 2
     }
     sha ??= git(project, ['rev-parse', 'HEAD']).trim()
