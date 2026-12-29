@@ -41,6 +41,7 @@
       "Read(//Users/*/projects/**)",
       "Read(~/.config/aia-test-drive/**)",
       "Read(~/.ssh/**)",
+      "Read(~/.claude/**)",
       "Edit(//Users/*/projects/**)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
