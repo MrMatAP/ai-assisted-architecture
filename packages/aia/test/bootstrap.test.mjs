@@ -95,6 +95,17 @@ test('upgrade does not bring back an agent pin the instance deleted (ADR-77)', (
     assert.equal(existsSync(join(dir, '.claude', 'settings.json')), false)
 })
 
+test('changing the settings of an instance does not bring back an agent pin it deleted (ADR-77)', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    rmSync(join(dir, '.claude', 'settings.json'))
+    const next = { ...ANSWERS, roles: { ...ANSWERS.roles, lead_architect: 'next-lead' } }
+    const written = apply(dir, plan(dir, next))
+    assert.ok(!written.includes('.claude/settings.json'))
+    assert.equal(existsSync(join(dir, '.claude', 'settings.json')), false)
+    assert.equal(JSON.parse(read(dir, 'aia.json')).roles.lead_architect, 'next-lead')
+})
+
 test('bootstrap stops at a workflow it does not manage', (t) => {
     const dir = emptyRepo(t)
     mkdirSync(join(dir, '.github/workflows'), { recursive: true })

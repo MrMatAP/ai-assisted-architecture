@@ -223,7 +223,10 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) own(`.github/workflows/${w}`, stub(w, answers.sha, answers.methodology))
     own('.github/ISSUE_TEMPLATE/aia-question.yml', issueForm(Object.keys(next.roles?.disciplines ?? {}).sort(), elementLabels))
     own('.github/ISSUE_TEMPLATE/aia-challenge.yml', challengeForm())
-    own('.claude/settings.json', json(settings(readJson(join(root, '.claude', 'settings.json')), answers.methodology)))
+    // A new instance gets the Claude Code pin; an existing one keeps it only if present: it may delete the pins of an
+    // agent it does not use (ADR-77).
+    const claudePin = readJson(join(root, '.claude', 'settings.json'))
+    if (!config || claudePin) own('.claude/settings.json', json(settings(claudePin, answers.methodology)))
 
     const ignore = existsSync(join(root, '.gitignore')) ? readFileSync(join(root, '.gitignore'), 'utf8') : ''
     const missing = ['build/'].filter((l) => !ignore.split('\n').includes(l))
