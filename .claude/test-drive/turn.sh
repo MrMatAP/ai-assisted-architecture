@@ -16,6 +16,9 @@ def="$here/../agents/test-drive-$persona.md"
 identity=$(sed -n 's/^identity: //p' "$def")
 name=$(sed -n 's/^Sign as `— \([^,]*\),.*/\1/p' "$def")
 [ -n "$identity" ] && [ -n "$name" ] || die "$def needs identity: and a 'Sign as' line"
+# The persona's model (front-matter model:), overridden for one turn by AIA_TEST_DRIVE_MODEL.
+model=${AIA_TEST_DRIVE_MODEL:-$(sed -n 's/^model: //p' "$def")}
+model=${model:-sonnet}
 
 repo=MrMatAP/ai-assisted-architecture-example
 methodology=https://github.com/MrMatAP/ai-assisted-architecture.git
@@ -62,14 +65,15 @@ trap 'rm -f "$prompt"' EXIT
 } > "$prompt"
 
 log="$work/logs/$(date +%Y%m%d-%H%M%S)-$persona.md"
-echo "turn.sh: $name as $login, $tag, log $log" >&2
+echo "turn.sh: $name as $login, $tag, $model, log $log" >&2
 cd "$clone"
 # No MCP servers at all: the maintainer's account connectors (GitHub among them) would bypass the restricted token.
 ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p "$goal" \
     --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --append-system-prompt "$(cat "$prompt")" \
+    --model "$model" \
     --plugin-dir "$plugin/plugins/aia" \
     --setting-sources project,local \
     --settings "$here/persona-settings.json" \
     --permission-mode dontAsk \
-    --output-format text < /dev/null | tee "$log"
+    --output-format text < /dev/null | { echo "<!-- model: $model, release: $tag -->"; cat; } | tee "$log"

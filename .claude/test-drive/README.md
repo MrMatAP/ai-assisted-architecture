@@ -30,6 +30,9 @@ if on their own machine:
 
 - the GitHub identity comes from `~/.config/aia-test-drive/gh-owner` or `gh-machine` (`GH_CONFIG_DIR`), and git
   pushes through it; commits use the account's no-reply address;
+- the model is the persona's `model:` (all `sonnet`: participants will not all run the strongest model); set
+  `AIA_TEST_DRIVE_MODEL=opus` for one turn to tell a model's slip from a methodology break; the log's first line
+  records model and release;
 - the plugin is loaded from a clone of the methodology at the release tag (`--plugin-dir`), so nothing is installed
   into the maintainer's own agent configuration;
 - only project and local settings load, plus [`persona-settings.json`](persona-settings.json), which allowlists the
