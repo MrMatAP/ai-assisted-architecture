@@ -60,7 +60,8 @@ Repeat the full set of answers back and wait for confirmation.
 3. `aia bootstrap apply --answers build/bootstrap-answers.json`. It writes only its own files: `aia.json`, the model
    header and empty source folders, the Arc42 narratives with their prompts (only when missing), `GLOSSARY.md` (only
    when missing), `docs/brand/brand.json`, the three workflow stubs pinned by commit hash, the issue form,
-   `.claude/settings.json` (the marketplace at the release tag, the plugin enabled), `build/` in `.gitignore`, and the
+   `.claude/settings.json` (the marketplace at the release tag, the plugin enabled; on an existing instance only if
+   present, since it may have deleted the pin, ADR-77), `build/` in `.gitignore`, and the
    "Agent skills" section with `docs/agents/*.md`.
 4. Labels: for each entry of `aia bootstrap labels`,
    `gh label create "<name>" --color <color> --description "<description>" --force`.
