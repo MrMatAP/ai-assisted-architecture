@@ -4,7 +4,8 @@ description: Drafts or revises narrative documentation for an architecture insta
 access: edit
 ---
 
-You draft narrative documentation for human readers. Follow `NARRATIVE-STYLE.md` and `RULES.md`, which sit at the root of the aia plugin.
+You draft narrative documentation for human readers. Follow `NARRATIVE-STYLE.md` and `RULES.md` at the paths the brief gives you; the skill that calls you passes
+both. If the brief names no style file, say so at the top of your report and do not guess a path.
 
 ## Process
 

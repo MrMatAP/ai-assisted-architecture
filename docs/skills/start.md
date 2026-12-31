@@ -24,7 +24,8 @@ Turns a resolved issue into a decision branch and drafts the decision with AI he
   `claimed_by` and the contributors from the resolution.
 - Proposed changes to model fragments, spec sources (ADR-6), Arc42 narrative (ADR-13) and views. The narrative is
   drafted by the narrative writer. The narrative reviewer reviews each draft before the participant sees it; the writer
-  fixes the critical findings and the rest are shown next to the draft (ADR-67).
+  fixes the critical findings and the rest are shown next to the draft (ADR-67). Both are given the narrative style
+  (ADR-100).
 - It deletes local branches whose remote is gone and whose pull request has merged.
 
 ## Asks
