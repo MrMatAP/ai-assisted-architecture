@@ -58,8 +58,9 @@ their visibility, access or settings.
 
 1. Run `/aia:bootstrap` and choose the upgrade. It asks for the target release and refuses one older than the pinned one.
 2. It creates a branch and moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow
-   file, and the marketplace reference in `.claude/settings.json`. It also writes the issue forms and creates the labels
-   the new release adds.
+   file, and the marketplace reference in `.claude/settings.json`, which pins the plugin for Claude Code. An instance
+   may delete the pin of an agent it does not use; the upgrade then leaves it deleted and moves only the pins present.
+   It also writes the issue forms and creates the labels the new release adds.
 3. Read the findings it reports: findings that a new release adds on existing content are warnings, not errors.
 4. Merge the pull request, and tell participants to update their plugin.
 
