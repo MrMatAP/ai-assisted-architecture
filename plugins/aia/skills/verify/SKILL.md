@@ -17,7 +17,8 @@ Specified in `docs/skills/verify.md` of the methodology (ADR-7). Read `<skill>/r
    the sources. Check the ADR content against the model, the Arc42 narratives against the model, and each requirement
    against the ADR it comes from. Report up to ten points as **AIA-A001** advice, naming the file. Advice never blocks.
    Then have `aia-narrative-reviewer` review the narrative files that `git diff origin/main...HEAD` changes, whoever
-   wrote them (ADR-68), and report each finding as **AIA-A002** advice with its rating in full, critical first.
+   wrote them (ADR-68), with `<skill>/references/NARRATIVE-STYLE.md` and `<skill>/references/RULES.md` in its brief
+   (ADR-100), and report each finding as **AIA-A002** advice with its rating in full, critical first.
 5. For each introduced error, offer to fix it, or for a deferrable one to draft an entry in `docs/deferrals.yml`:
    `- finding: <fingerprint>`, `issue: <follow-up issue>`, `reason: …`. Offer to open the follow-up issue. Change
    a file only when the participant accepts.

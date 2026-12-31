@@ -29,6 +29,18 @@ test('no shared skill or rule names one agent\'s variables (ADR-77)', () => {
     for (const f of texts) assert.doesNotMatch(readFileSync(f, 'utf8'), /\$\{CLAUDE_|\$\{PLUGIN_ROOT/, f)
 })
 
+test('every skill that calls a narrative agent ships the style and the rules, and passes them (ADR-100)', () => {
+    const callers = skills.filter((s) => definitions.some((d) => readFileSync(join(PLUGIN, 'skills', s, 'SKILL.md'), 'utf8').includes(d)))
+    assert.deepEqual(callers.sort(), ['catchup', 'start', 'verify'])
+    for (const s of callers) {
+        for (const f of ['NARRATIVE-STYLE.md', 'RULES.md']) {
+            assert.ok(existsSync(join(PLUGIN, 'skills', s, 'references', f)), `${s}: references/${f}`)
+            assert.match(readFileSync(join(PLUGIN, 'skills', s, 'SKILL.md'), 'utf8'), new RegExp(`<skill>/references/${f.replace('.', '\\.')}`), `${s} passes ${f}`)
+        }
+    }
+    for (const d of definitions) assert.doesNotMatch(readFileSync(join(PLUGIN, 'agent-definitions', `${d}.md`), 'utf8'), /root of the aia plugin/, d)
+})
+
 test('every narrative agent is packaged for each agent, and the manifests agree (ADR-77)', () => {
     assert.deepEqual(definitions.sort(), ['aia-narrative-reviewer', 'aia-narrative-writer'])
     for (const d of definitions) {

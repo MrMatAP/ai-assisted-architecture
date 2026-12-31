@@ -10,7 +10,7 @@ An `aia/*` branch other than `integration/*`; no uncommitted changes, or the par
 
 ## Reads
 
-The branch, the latest `main`, the verify findings.
+The branch, the latest `main`, the verify findings, the narrative style.
 
 ## Writes
 
@@ -29,8 +29,10 @@ It never rebases, never resolves a conflict automatically, and never rewrites an
 
 ## Runs
 
-`git fetch`, `git merge origin/main`; `aia assemble` and `aia verify` on the result.
+`git fetch`, `git merge origin/main`; `aia assemble` and `aia verify` on the result; the narrative reviewer on the
+narrative files the merge changed, with the narrative style (ADR-100).
 
 ## Leaves behind
 
-The merged branch, not pushed, and a verify report of the discrepancies the merge introduced.
+The merged branch, not pushed, a verify report of the discrepancies the merge introduced, and the narrative
+reviewer's advice on the narrative the merge changed.
