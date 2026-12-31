@@ -32,7 +32,9 @@ only comment on issues are authorised separately.
 An instance holds **sources**, which people change, and **outputs**, which only the build writes. It also holds an
 **instance config**, `aia.json` at its root, and thin workflow files. It holds no tooling code: the methodology
 provides the tooling, the reusable workflows and the plugin that packages the skills for an agent, all released together and pinned by version in
-`aia.json`.
+`aia.json`. The skills run the tooling of the pinned release through `npx`, from the tarball attached to that release on
+GitHub, so a participant needs Node.js and access to GitHub Releases and the npm registry, from which the tooling's
+dependencies come.
 
 ## Sources
 
