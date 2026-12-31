@@ -83,7 +83,8 @@ Elements concerned: component::lending. Confirmed by: the participant, the priva
    ignores, stamped as a preview.
 4. When others have merged into `main` in the meantime, run `/aia:catchup`. It merges the latest `main` into your
    branch, never rebasing, then runs `/aia:verify` and shows each conflict with a proposed resolution for you to
-   confirm. It never rewrites another participant's ADR.
+   confirm. It never rewrites another participant's ADR. When the merge changes narrative files, the narrative reviewer
+   reviews them; its findings are advice and never block.
 5. Run `/aia:merge` to raise the pull request. It merges `main` in again, verifies, and asks you to confirm the title
    and body. The pull request is titled `ADR-<n>: <title>` and closes the issue.
 

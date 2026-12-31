@@ -228,9 +228,10 @@ Every spec issue carries the label `eng-spec` and the labels of its component an
 
 Advice has two sources. `AIA-A001` compares the change with the model and with the ADRs it comes from; it runs in the
 session of a participant who runs `/aia:verify`, and in CI when `verify.ai_advice_in_ci` is on. `AIA-A002` is the
-**narrative review** and runs only in that session: the narrative reviewer checks the
-narrative files the branch changes, whoever wrote them, against the narrative style and the current ADRs, model and
-glossary. Each of its findings carries a **review rating**, which is not a severity:
+**narrative review** and runs only in a participant's session, not yet in CI (see below): `/aia:verify` has the
+narrative reviewer check the narrative files the branch changes, whoever wrote them, and `/aia:catchup` the narrative
+files its merge of `main` changes. The reviewer checks them against the methodology's narrative style, which the skill passes to it, and
+the current ADRs, model and glossary. Each of its findings carries a **review rating**, which is not a severity:
 
 - **Critical** means a wrong or untraceable claim, a superseded ADR used as a source, or a page that cannot be
   understood.

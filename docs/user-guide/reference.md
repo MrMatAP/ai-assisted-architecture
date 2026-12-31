@@ -15,7 +15,7 @@ act only after you confirm. A skill that writes files refuses to run on `main`.
 | `/aia:bootstrap`    | any branch      | Sets up an instance, changes its configuration or upgrades its methodology release through an interview           | Lead architect     |
 | `/aia:discover`     | any branch      | Charts a map, or claims a ticket and grills it to a resolution, locally by default or on the issue when asked     | Lead architect, Participant |
 | `/aia:start`        | any branch      | Takes a resolved issue, creates its branch and drafts the ADR and the other sources                               | Participant        |
-| `/aia:catchup`      | an `aia/*` branch | Merges the latest `main` into the branch and runs `/aia:verify`                                                   | Participant        |
+| `/aia:catchup`      | an `aia/*` branch | Merges the latest `main` into the branch, runs `/aia:verify` and reviews narrative the merge changed (advice)   | Participant        |
 | `/aia:verify`       | any branch      | Checks consistency and reports errors, warnings and AI advice                                                     | Everyone           |
 | `/aia:preview`      | any branch      | Renders the complete documentation of the current branch into `build/preview`                                     | Participant, facilitator |
 | `/aia:merge`        | an `aia/*` branch | Merges `main` in, verifies, then raises the pull request or updates it                                            | Participant        |
