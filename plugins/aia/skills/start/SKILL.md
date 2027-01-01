@@ -18,7 +18,16 @@ Specified in `docs/skills/start.md` of the methodology (ADR-4, ADR-11, ADR-14). 
    `gh pr list --state all --search "<n> in:body" --json number,body` with `Closes #<n>` or `Refs #<n>` in its body.
 3. **Warn**, without refusing, about approvers and experts concerned (ADR-9) who have not confirmed the resolution with
    a 👍 or a reply. Skip this when `review.approvals` in `aia.json` is `ignore` (ADR-120).
-4. If a local branch `aia/<n>-*` or `aia/<n>.*` exists, **stop** and offer to switch to it.
+4. **Objections** (ADR-119): `aia objections --issue <n> --format json > build/start/<n>-objections.json`. For each
+   person it lists as having given a 👎 without a reason, ask them on the issue for an `**Objection**` reply. For the
+   **unsettled** objections, by `mode`:
+   - `enforced`: **refuse**. Name each objection and say to have the lead architect settle it (a **Dissent** entry in a
+     revised resolution) or to revise the resolution.
+   - `notification`: **stop** before drafting, show each objection with its author and reason, and go on only when the
+     participant confirms. `/aia:merge` then lists them in the pull request.
+   - `ignore`: list them once and go on.
+   Objections from people not concerned are shown as information.
+5. If a local branch `aia/<n>-*` or `aia/<n>.*` exists, **stop** and offer to switch to it.
 
 ## 2. Clean up and branch
 

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { parse, stringify as yaml } from 'yaml'
 import { splitFrontMatter } from './frontmatter.mjs'
 import { git } from './git.mjs'
+import { objectionLine } from './objections.mjs'
 import { slug } from './structure.mjs'
 
 const pad = (n) => String(n).padStart(4, '0')
@@ -39,6 +40,8 @@ export function draftAdr(d) {
         claimed_by: d.claimedBy,
         contributors: r.contributors.filter((c) => c !== d.claimedBy),
         ...(d.supersedes?.length ? { supersedes: d.supersedes } : {}),
+        // Who dissented, so a missing approval of theirs is reported with the dissent on record (ADR-119).
+        ...(r.dissent?.length ? { dissent: r.dissent.map((x) => x.person).filter(Boolean) } : {}),
         introduces: r.elements.introduces,
         changes: r.elements.changes,
         removes: r.elements.removes,
@@ -51,7 +54,9 @@ export function draftAdr(d) {
         d.context?.trim() || '<!-- One to three sentences of context: why this needed deciding. -->',
         '',
         points.length === 1 ? points[0] : points.map((p, i) => `${i + 1}. ${p}`).join('\n'),
-        ...(r.alternatives.length ? ['', '## Considered Options', '', ...r.alternatives.map((a) => `- ${a}`)] : [])
+        ...(r.alternatives.length || r.dissent?.length
+            ? ['', '## Considered Options', '', ...r.alternatives.map((a) => `- ${a}`), ...(r.dissent ?? []).map((x) => `- Held by ${x.text}`)]
+            : [])
     ]
     return { id, file, text: `---\n${frontMatter(front)}---\n\n${body.join('\n')}\n` }
 }
@@ -131,6 +136,9 @@ export function pullRequestText(root, o) {
         title = 'Bootstrap the instance'
         lines.push(o.description ?? 'Sets up the instance with `/aia:bootstrap` (ADR-23).')
     }
+    // Objections the participant went on despite (ADR-119, notification), for reviewers and the lead architect.
+    const unsettled = o.objections?.unsettled ?? []
+    if (unsettled.length) lines.push('', '**Unsettled objections:**', ...unsettled.map((x) => `- ${objectionLine(x, o.objections.issue)}`))
     const added = deferralsAdded(root, o.base)
     if (added.length) lines.push('', '**Deferrals added:**', ...added.map((d) => `- \`${d.finding}\` → #${d.issue}: ${d.reason ?? ''}`))
     if (o.verify) {

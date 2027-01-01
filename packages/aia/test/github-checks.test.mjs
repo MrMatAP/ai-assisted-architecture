@@ -375,3 +375,14 @@ test('missing approvals say whom to ask, and consulted experts are listed (ADR-1
     assert.deepEqual(consultedExperts(instance, recorded(), [adr3]), [], 'none without consulted_only')
     assert.deepEqual(consultedExperts({ ...consultedInstance, config: { ...consultedInstance.config, review: { consulted_only: [d], approvals: 'ignore' } } }, recorded(), [adr3]), [])
 })
+
+test('a missing approval of someone whose dissent is recorded says so (ADR-119)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const adr3 = instance.adrs.find((a) => a.data.id === 'ADR-3')
+    const first = checkGitHub(instance, recorded(), { changedAdrs: [adr3] }).find((f) => f.code === 'AIA-W005')
+    const login = first.ids[1]
+    const withDissent = { ...adr3, data: { ...adr3.data, dissent: [login] } }
+    const f = checkGitHub(instance, recorded(), { changedAdrs: [withDissent] }).find((x) => x.code === 'AIA-W005' && x.ids[1] === login)
+    assert.match(f.message, /their dissent is recorded in the ADR \(ADR-119\)$/)
+    assert.equal(f.fingerprint, first.fingerprint, 'deferrals still match')
+})

@@ -97,9 +97,11 @@ You are asked to confirm a resolution when you are an approver of an element it 
 disciplines.
 
 1. Read the resolution comment: the decision with its reasons, the elements concerned and the alternatives rejected.
-2. Give it a thumbs-up, or reply with what must change.
+2. Give it a thumbs-up, or reply with what must change. To object, start the reply with `**Objection**` and give your
+   reason; [When disciplines disagree](expert.md#when-disciplines-disagree) says what happens next.
 
-`/aia:start` warns when the approvers have not confirmed the resolution.
+`/aia:start` warns when the approvers have not confirmed the resolution, and handles objections as
+[When disciplines disagree](expert.md#when-disciplines-disagree) describes.
 
 ## I want to release a ticket I will not finish
 

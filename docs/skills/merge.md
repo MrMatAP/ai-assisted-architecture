@@ -22,6 +22,7 @@ The branch, the latest `main`, the ADR and its front-matter, the verify findings
   - the gist of the ADR
   - the elements introduced, changed, removed or concerned
   - the deferrals added
+  - the objections to the resolution that no **Dissent** entry records, under **Unsettled objections** (ADR-119)
   - a summary of the verify findings
   - one `Co-authored-by` trailer per contributor with a login, so the squash commit reads as ADR-14 shows
 

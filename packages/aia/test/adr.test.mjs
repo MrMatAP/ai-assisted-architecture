@@ -89,3 +89,12 @@ test('bootstrap, reconfiguration and upgrade pull requests have a body (#99)', (
     assert.match(settings.body, /^Changes the configuration/)
     assert.match(pullRequestText(dir, { branch: 'aia/bootstrap', base: 'base' }).body, /^Sets up the instance/)
 })
+
+test('the pull request lists the objections the participant went on despite (ADR-119)', (t) => {
+    const dir = copyFixture(t)
+    gitInit(dir)
+    sh(dir, 'git', 'branch', 'base')
+    const objections = { issue: 42, unsettled: [{ by: 'privacy-login', disciplines: ['privacy'], reason: 'renewals leak reading habits.' }] }
+    const body = pullRequestText(dir, { branch: 'aia/fix-typo', base: 'base', objections }).body
+    assert.match(body, /\*\*Unsettled objections:\*\*\n- @privacy-login \(privacy\): renewals leak reading habits\. \(objection to the resolution on #42\)/)
+})

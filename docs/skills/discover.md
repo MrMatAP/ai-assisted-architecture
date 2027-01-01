@@ -51,6 +51,8 @@ label; the grilling does not wait for it.
 - The ticket is claimed by someone else.
 - It is asked to answer its own questions: a grilling resolves only with the human.
 - The participant does not confirm the shared understanding: nothing is recorded.
+- A question is disputed between experts concerned after a further round: it mentions the lead architect to decide,
+  and posts no resolution until they have; their decision goes into the resolution's **Dissent** (ADR-119).
 
 ## Runs
 

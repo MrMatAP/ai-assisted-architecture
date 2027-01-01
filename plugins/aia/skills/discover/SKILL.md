@@ -85,6 +85,11 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
    does not wait for an answer.
    After every round, append the questions, the answers and what they settled to `build/grilling/<issue>.md`, so an
    interrupted grilling can resume.
+   **Disputes** (ADR-119). When experts concerned answer a question differently, ask one further round aimed at
+   converging. If they still differ, mark the question *disputed* in `build/grilling/<issue>.md` with each position,
+   who holds it and their reason, and mention the lead architect on the issue to decide. Post no resolution while a
+   question is disputed. The lead architect's decision settles it, even when they hold one of the positions, and goes
+   into **Dissent**.
 6. **On the issue** only when the participant asks for it: add `aia:on-issue`, post each round as a comment, and read
    the replies since the last round before the next. A reply that starts with `**On behalf of:** <name> (<discipline>)`
    counts as that person's answer; if the name matches no roster entry, ask the participant who answered. Taxonomy
@@ -110,7 +115,12 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
      - #<n> <title>
      ### Contributors
      - @<login>, or <name> (via @<facilitator login>)
+     ### Dissent
+     - @<login or name> (<discipline>): <position>, because <reason>. Settled by the lead architect: <decision>, because <why>.
      ```
+
+     **Dissent** is optional: one entry per position the lead architect settled against, and "(a party)" after
+     "the lead architect" when they held one of the positions.
 
      Leave a section with "None" rather than dropping it. Terms the grilling settled go into **Decision** as
      "Term *X*: definition", for `/aia:start` to add to `GLOSSARY.md`. Before posting, write it to
@@ -122,7 +132,8 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
    - New tickets the answer surfaced (create, then wire blocking), fog that became specifiable (graduate it into
      tickets and remove it from **Not yet specified**), and tickets now beyond the destination (close them and add a
      line under **Out of scope**).
-   - Ask the approvers and experts concerned (ADR-9) to confirm with a 👍 or a reply.
+   - Ask the approvers and experts concerned (ADR-9) to confirm with a 👍 or a reply, or to object with a reply that
+     starts with `**Objection**` and gives the reason (ADR-119).
 9. **Clean up**: delete `build/grilling/<issue>.md` and the resolution draft. Leave the ticket **open**; tell the participant that
    `/aia:start <issue>` drafts the decision.
 

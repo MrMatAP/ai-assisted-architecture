@@ -59,6 +59,12 @@ export function parseResolution(text) {
         if (relayed) return { name: relayed[1].trim(), via: relayed[2] }
         return c.replace(/^@/, '')
     })
+    // The optional Dissent section (ADR-119): "@priya (privacy): <position>, because <reason>. Settled by the lead
+    // architect: <decision>." One entry per position the lead architect settled.
+    const dissent = bullets(sections.Dissent ?? '').map((text) => {
+        const m = /^@?([^(:]+?)\s*(?:\(([^)]*)\))?\s*:/.exec(text)
+        return { person: m ? m[1].trim() : null, discipline: m?.[2]?.trim() ?? null, text }
+    })
     const followUps = bullets(sections['Follow-ups'] ?? '').flatMap((f) => (/#(\d+)/.exec(f) ? [Number(/#(\d+)/.exec(f)[1])] : []))
     return {
         decision,
@@ -67,6 +73,7 @@ export function parseResolution(text) {
         alternatives: bullets(sections.Alternatives ?? ''),
         followUps,
         contributors,
+        dissent,
         terms,
         problems
     }
