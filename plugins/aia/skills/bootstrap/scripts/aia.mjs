@@ -82,9 +82,14 @@ export function resolveTooling(project, env = process.env) {
     if (pinned === null) {
         warnings.push(`no aia.json in ${project}: using the plugin's own release ${plugin}`)
     } else if (pinned !== plugin && !isDevVersion(plugin)) {
+        // One machine runs one methodology release at a time (#94): the user-level marketplace follows the last add.
         warnings.push(
-            `the plugin is release ${plugin} but this instance pins ${pinned}; the tooling runs at ${pinned}, ` +
-                'while the skill instructions come from the plugin'
+            `the plugin is release ${plugin} but this instance pins ${pinned}. The tooling runs at ${pinned}; the skill ` +
+                'instructions come from the plugin. One machine runs one methodology release at a time, so the plugin ' +
+                `follows the instance whose marketplace was added last. To work here, reinstall it from this pin: ` +
+                `claude plugin marketplace remove aia; claude plugin marketplace add ` +
+                `MrMatAP/ai-assisted-architecture#v${pinned} --sparse .claude-plugin plugins; ` +
+                'claude plugin update aia@aia; then restart Claude Code'
         )
     }
     if (env.AIA_TOOLING_PATH) {
