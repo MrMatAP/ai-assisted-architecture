@@ -1,7 +1,8 @@
 # User guide
 
-This guide describes how to design a system's architecture with the AI-Assisted Architecture methodology, and which
-steps each role takes in the workflow shown below.
+This guide is for everyone who takes part in designing a system's architecture with the AI-Assisted Architecture
+methodology. This is the main table of contents. Start with the [Introduction](introduction.md) to find role-based
+paths through this documentation.
 
 ## Contents
 
