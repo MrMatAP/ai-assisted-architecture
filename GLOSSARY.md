@@ -102,6 +102,12 @@ _Avoid_: sanitiser, redaction
 A step of the workflow that a participant runs in an agent from the `aia` plugin, named `/aia:<skill>`.
 _Avoid_: command, script
 
+**Decision pull request**:
+The pull request that `/aia:merge` raises from an issue branch, holding one ADR and the source changes it implies,
+titled `ADR-<n>: <title>`. Its approvers review it, and its merge closes the issue it resolves; when the issue is
+split into several ADRs, only the last one's merge closes it.
+_Avoid_: ADR PR, feature PR
+
 **Build pull request**:
 The pull request through which the build proposes regenerated outputs to `main`, titled with the next architecture
 version.
@@ -205,6 +211,12 @@ _Avoid_: owner, reviewer
 **Hand-off**:
 The reviewed transfer of a component or flow to engineering, after which its engineering spec is published.
 _Avoid_: release, sign-off
+
+**Hand-off pull request**:
+The pull request that `/aia:handoff` raises from `aia/handoff-<first-id>`, titled `Hand off: <ids>`, recording the
+engineer and the runtime contacts of the elements it names once their readiness check passes. The lead architect's
+approval declares the hand-off.
+_Avoid_: release PR, sign-off PR
 
 **Readiness check**:
 The deterministic criteria a component or flow must meet before it can be handed off.

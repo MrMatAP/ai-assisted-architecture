@@ -79,7 +79,7 @@ A handed-off element changes through a normal decision.
 
 1. Open an issue for the change, with the labels of the element.
 2. Take part in the grilling. You may do this in the issue, as any participant does (see
-   [Participant](participant.md)).
+   [All participants](all-participants.md)).
 3. When the decision's pull request is raised, review it. As the engineer you are the element's approver after hand-off. An approval is an approving review, or a comment whose
    first line starts with `**Approved**` (see [Expert](expert.md#what-your-approval-means)).
 4. After the merge, the build updates your spec issue from its source.

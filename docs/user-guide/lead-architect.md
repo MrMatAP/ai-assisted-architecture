@@ -2,7 +2,7 @@
 
 This page is for the lead architect. After reading it you can set up an instance, steer the work through its map, deal
 with deferrals, change the architecture version, declare hand-offs, act for another role, and hand the role over. It assumes you have read [Concepts](concepts.md).
-You also need the steps on the [Participant](participant.md) page, because you take part in decisions like anyone else.
+You also need the steps on the [All participants](all-participants.md) page, because you take part in decisions like anyone else.
 
 ![The lead architect's steps in the workflow, highlighted](assets/workflow-lead-architect.svg)
 
@@ -58,8 +58,9 @@ their visibility, access or settings.
 
 1. Run `/aia:bootstrap` and choose the upgrade. It asks for the target release and refuses one older than the pinned one.
 2. It creates a branch and moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow
-   file, and the marketplace reference in `.claude/settings.json`. It also writes the issue forms and creates the labels
-   the new release adds.
+   file, and the marketplace reference in `.claude/settings.json`, which pins the plugin for Claude Code. An instance
+   may delete the pin of an agent it does not use; the upgrade then leaves it deleted and moves only the pins present.
+   It also writes the issue forms and creates the labels the new release adds.
 3. Read the findings it reports: findings that a new release adds on existing content are warnings, not errors.
 4. Merge the pull request, and tell participants to update their plugin.
 
@@ -187,7 +188,7 @@ An example, with the library system the tooling ships as a fixture:
 
 ## Related
 
-[Reference](reference.md) for the skills, `aia.json` and branch names. Next: [Participant](participant.md).
+[Reference](reference.md) for the skills, `aia.json` and branch names. Next: [All participants](all-participants.md).
 
 > **Learn more** [skill specifications](../skills/) describe each skill exactly; [ADR-23](../adr/0023-instance-bootstrap-and-versioning.md) covers bootstrap and versioning,
 > [ADR-12](../adr/0012-hand-off-readiness.md) hand-off readiness.

@@ -78,7 +78,7 @@ You may raise a topic for any discipline, not only your own.
 4. Approve, or comment on the lines that must change. The author updates the pull request and you review again.
 
 When the pull request changes narrative and the verify comment on it shows no narrative review, run `/aia:verify` on its branch, as
-[Participant](participant.md#i-want-to-review-a-pull-request-that-has-no-ai-advice) describes.
+[All participants](all-participants.md#i-want-to-review-a-pull-request-that-has-no-ai-advice) describes.
 
 A good review for your discipline asks four things: does the decision say what must hold for your discipline, does the
 model show it, do the requirements carry success criteria that would show it holds, and is anything your discipline

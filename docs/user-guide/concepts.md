@@ -2,37 +2,107 @@
 
 This page is for every reader. It explains all the ideas the role pages build on: what an instance holds, how a
 decision becomes part of the architecture, who takes part and in what role, and how the methodology avoids conflicts
-between people working at the same time. Read it once, in full, before a role page.
+between people working at the same time. Read it once, in full.
 
 ## The workflow at a glance
 
-![The four phases of the workflow: Discovery, Decision, Publication and Hand-off, with the steps in each](assets/workflow.svg)
+![Flow diagram of the four phases, Discovery, Decision, Publication and Hand-off: the aia skills that move a ticket from open to claimed, resolved and closed; three kinds of pull request, the decision, build and hand-off pull requests, each in its own colour and all merging into main; and every merge except a build pull request starting the build](assets/workflow.svg)
 
-Work moves through four phases. All four run at the same time, for different topics:
+Every question of the architecture passes through the following four phases in order, but different questions can run
+through these phases concurrently.
 
-1. **Discovery** finds and settles questions, in GitHub issues.
-2. **Decision** turns a settled question into a reviewed change, in a pull request.
-3. **Publication** rebuilds the documentation, diagrams and specs after every merge.
-4. **Hand-off** gives a stable component or flow to the people who build and run it.
+1. **Discovery** works out open questions for the overall architecture. The lead architect charts them in an initial
+   *map* of *tickets*. Maps and tickets are GitHub issues with different labels in the *instance* repository. A
+   participant claims a ticket and is grilled on it with `/aia:discover` until the answer is clear. The result is the
+   ticket's *resolution comment*.
+2. **Decision** turns a resolved ticket into a reviewed change. `/aia:start` drafts an architecture decision record
+   (ADR) and the changes it implies to the model, narrative and spec sources, on a dedicated branch. `/aia:merge` raises
+   a *decision pull request*, and the approvers review it. Reviews are always requested; an instance can be configured
+   to block merging it into `main` until its approvers approve, by setting `review.enforce` in the instance
+   configuration. Once merged, the decision is part of the architecture on `main` and the ticket is closed.
+3. **Publication** follows every merge of a pull request into `main` other than a *build pull request*, the one the
+   build raises itself. The build regenerates the documentation and diagrams into `docs/architecture`, the assembled
+   [FINOS CALM](https://calm.finos.org) model from the sources into `docs/architecture/calm/architecture.json` and the
+   rendered engineering specs into `docs/architecture/specs`. It then raises a build pull request to merge the artefacts
+   it generated into `main`.
+4. **Hand-off** gives a stable component or flow to the people who build and run it. The lead architect runs
+   `/aia:handoff`. Once its pull request merges, the build renders the engineering spec from its source in
+   `docs/specs/`; once the build pull request merges too, it publishes the spec as an issue labelled `eng-spec`,
+   assigned to the engineer.
 
-An example: a participant asks how orders are paid. In Discovery, the question is worked out and a resolution is
-recorded: card payments are authorised before an order is accepted. In Decision, a participant turns that into an ADR
-and into new model elements, and the people concerned review it. In Publication, the build redraws the diagrams and the
-documentation with the new elements. Months later, when the payment component is stable, hand-off gives its
-engineering spec to the engineers.
+An end-to-end example:
 
-The sections below explain each part. The [phases](#phases) are described in detail after the things they work on.
+- **Discovery:** The lead architect charts the root map with `/aia:discover` and adds the ticket "How are orders
+  paid?" and labels it `discipline::security`. A participant claims it and is grilled with `/aia:discover`. The
+  resolution comment records that card payments are authorised before an order is accepted, by a new Payments
+  component.
+- **Decision:** The participant runs `/aia:start`, which drafts the ADR, the Payments FINOS CALM model fragment, its
+  placeholder spec source and the architectural narrative the decision touches; they accept, edit or skip each file.
+  `/aia:merge` raises the decision pull request. The approvers of the pull request are the configured experts mapped to
+  the security discipline because the ticket that originated it had the `discipline::security` label assigned, and
+  the lead architect because the introduced component has no discipline label assigned yet.
+- **Publication:** After the merge, the build redraws the building-block diagram with Payments, adds Payments to the
+  documentation and proposes the outputs in a build pull request. Once that merges, the build creates the release and
+  the `component::payments` label.
+- **Hand-off:** Once Payments' questions are resolved and its spec source has user stories, requirements and success
+  criteria, the lead architect runs `/aia:handoff` and names its engineer and runtime contacts. After the merge, the
+  build publishes the engineering spec as an issue assigned to that engineer.
 
-## An instance
+## Roles
+
+This methodology declares several roles. They may be distributed or assigned to a single person depending on the size
+of the team applying it.
+
+- A **participant** is the umbrella role for anyone who takes part in the end-to-end design of the architecture.
+- The **lead architect** is accountable for the consistency of the whole architecture. They spin up and lead the effort,
+  take part in defining the topics to be grilled, approve deferring any discrepancies and declare components or flows
+  ready for hand-off. The lead architect is the fallback for every other role and may assume all of them, typically
+  wearing an expert hat as well.
+- An **expert**, for example for compliance, security or operations, is grilled on the topics the lead architect defines
+  for their discipline. Experts may raise additional topics that arise when they are grilled. The lead architect
+  configures a mapping between disciplines and experts, which are then carried by issues and model elements in the form
+  of a `discipline::<name>` label. This explicitly includes the operations discipline, who are experts for their own
+  subject area.
+- An expert may have no GitHub account; a **facilitator** then relays questions and posts the answers on
+  their behalf, stating who answered.
+- An **engineer** builds and changes a component or flow, and its engineering spec is assigned to them at hand-off. A
+  flow's engineer is responsible for its end-to-end verification and coordinates the engineers of its components.
+- The people who operate a component are recorded as its **runtime contacts** in the instance configuration: an Ops
+  team, an Ops head and a hotline. Segregation of duties (SoD) rules may keep them off the repository.
+- A **project manager** gets the engineering specs implemented and monitors progress.
+
+Each issue and ADR also records its **author** (who opened the issue), who **claimed** it, and its **contributors**.
+
+### Approvals
+
+Approvals on decisions are optional by default, but the lead architect can configure them to be enforced. Unless
+enforced, the methodology mechanics will only request reviews without blocking their merge. Who is asked to approve
+depends on the individuals configured as experts for the discipline the decision is labeled with. The lead architect may
+configure disciplines to be consulted rather than approve. When approvals are enforced, this then requires both an
+approval and separately that the consultation has occurred.
+
+Approvals on engineering specs for components or flows that have been handed off are by the engineer the spec has been
+handed off to. The lead architect can always approve on behalf of anyone or as an override. The reason for this is
+practical: engineers are rarely known until the whole architecture has settled, so ownership cannot rest on the people who will build and run a component.
+
+An approval or confirmation of consultancy is given by approving a pull request review, or a comment whose first line
+starts with `**Approved**` or `**Consulted**` respectively.
+
+## An Instance
 
 An **instance** is a git repository that designs one system's architecture with this methodology. Its `main` branch
-always holds a consistent architecture. Access to the repository is limited to the identified participants; people who
-only comment on issues are authorised separately.
+always holds a consistent architecture and its issues contain the map and tickets with questions to be worked out.
+Access to the repository is granted using GitHubs own mechanisms, further constraints on each participants role is
+configured by the lead architect in the instance configuration.
 
 An instance holds **sources**, which people change, and **outputs**, which only the build writes. It also holds an
-**instance config**, `aia.json` at its root, and thin workflow files. It holds no tooling code: the methodology
-provides the tooling, the reusable workflows and the plugin that packages the skills for an agent, all released together and pinned by version in
-`aia.json`.
+**instance configuration** `aia.json` at its root. All tooling is provided by the methodology repository and pinned to
+a specific version in the instance configuration.
+
+> **IMPORTANT**:
+> Participants contributing to the architecture via an agent and the skills provided by the methodology repository
+> require a node interpreter accessible to their agent.
+> Participants without access to an agent or git may contribute via issue comments.
 
 ## Sources
 
@@ -75,6 +145,55 @@ result. They are committed under `docs/architecture/`, so they stay browsable:
 The context diagram shows how the system interacts with other systems. The building-block diagram zooms into the
 internal systems.
 
+## What is made, by whom, and where
+
+Each phase leaves artefacts behind, in the repository or on GitHub. This table lists where each lives, who makes it,
+when, and who may change it.
+
+| **Artefact**                                                                                             | **Where**                                                               | **Made by**                                                              | **When**                                                                     | **Who changes it**                                                                         |
+|----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|--------------------------------------------------------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| ***Set-up***                                                                                             |                                                                         |                                                                          |                                                                              |                                                                                            |
+| The repository                                                                                           | GitHub                                                                  | the lead architect, by hand; `/aia:bootstrap` never creates repositories | once                                                                         | the lead architect                                                                         |
+| Instance config, workflow stubs, folder skeleton with the Arc42 prompts as comments, labels, issue forms | `aia.json`, `.github/`, `docs/`, labels on GitHub                       | `/aia:bootstrap`, on `aia/bootstrap` or the current branch               | at set-up, and at each reconfiguration or upgrade                            | the lead architect, through `/aia:bootstrap`; the version through `/aia:version-bump`      |
+| Baseline issue, for an existing system                                                                   | a GitHub issue                                                          | `/aia:bootstrap`, when you accept its offer                              | at set-up                                                                    | worked through Discovery like any ticket                                                   |
+| ***Discovery***                                                                                          |                                                                         |                                                                          |                                                                              |                                                                                            |
+| Root map and tickets                                                                                     | GitHub issues labelled `wayfinder:*`                                    | the lead architect, with `/aia:discover`; anyone may open an issue       | throughout Discovery                                                         | the lead architect, or the experts for an issue's discipline, triage new issues onto a map |
+| Grilling notes                                                                                           | `build/grilling/<issue>.md`, ignored by git                             | `/aia:discover`                                                          | while grilling locally                                                       | emptied or deleted at resolution                                                           |
+| Resolution comment                                                                                       | on the ticket                                                           | `/aia:discover`                                                          | at resolution                                                                | confirmed by the approvers and experts concerned                                           |
+| ***Decision***                                                                                           |                                                                         |                                                                          |                                                                              |                                                                                            |
+| Issue branch and pull request                                                                            | `aia/<issue>-<slug>`                                                    | `/aia:start`, then `/aia:merge`                                          | once per resolved ticket                                                     | the participant who claimed the ticket                                                     |
+| ADR, model fragments, narrative, spec sources, views                                                     | `docs/adr/`, `docs/model/`, `docs/arc42/`, `docs/specs/`, `docs/views/` | drafted by `/aia:start`, each file confirmed by you                      | with each decision                                                           | people, through pull requests only; a merged ADR is never edited                           |
+| Local preview                                                                                            | `build/preview/`, ignored by git                                        | `/aia:preview`                                                           | on request                                                                   | rendered again by the next `/aia:preview`                                                  |
+| ***Publication***                                                                                        |                                                                         |                                                                          |                                                                              |                                                                                            |
+| Build branch and pull request                                                                            | `integration/<timestamp>`, titled `Build vX.Y.Z`                        | the build                                                                | after every merge to `main` other than a build pull request                  | nobody                                                                                     |
+| Outputs                                                                                                  | `docs/architecture/`                                                    | the build                                                                | in each build pull request                                                   | nobody: editing them by hand is an error that cannot be deferred                           |
+| Release `vX.Y.Z` and synced labels                                                                       | GitHub                                                                  | the build                                                                | after the build pull request merges                                          | the build; anyone may add a proposed label during Discovery                                |
+| ***Hand-off***                                                                                           |                                                                         |                                                                          |                                                                              |                                                                                            |
+| Hand-off pull request                                                                                    | `aia/handoff-<first-id>`                                                | `/aia:handoff`, run by the lead architect                                | once per component or flow                                                   | reviewed by the approvers; the lead architect's approval declares the hand-off             |
+| Engineering spec issue                                                                                   | a GitHub issue labelled `eng-spec`                                      | the build                                                                | after the hand-off's build pull request merges, then in step with its source | nobody by hand: change its spec source; its engineer may challenge it                      |
+
+### Adding your own content
+
+Everything you write lives in the sources: `docs/arc42/`, `docs/specs/`, `docs/views/`, `docs/arc42/assets/` and
+`docs/brand/`. The build writes only `docs/architecture/`, so it never overwrites them. It renders your narrative as
+written and adds its generated blocks after it, or where a directive such as `<!-- aia:context-diagram -->` places
+them.
+
+For example, a stakeholder gives you an explicit constraint that must appear as written. Put it verbatim into
+`docs/arc42/02-constraints.md`: Arc42 §2 is your narrative followed by the architecture-wide controls the build
+generates. When a later decision touches that file, the narrative writer of `/aia:start` may propose changes to it, but
+the participant accepts, edits or skips each file, and the pull request is reviewed. A constraint that should also be in
+the model can in addition be recorded as an architecture-wide control in the model header, from which §2 generates its
+list of controls.
+
+For now, bring such content in with `/aia:fix` and name the stakeholder in the pull request. A dedicated path for
+narrative-only input is an open question, tracked in
+[issue 113](https://github.com/MrMatAP/ai-assisted-architecture/issues/113).
+
+> **Learn more** [ADR-8](../adr/0008-build-pipeline.md) describes the build, [ADR-13](../adr/0013-arc42-generated-and-narrative.md)
+> the Arc42 sources and their generated blocks, and [ADR-67](../adr/0067-start-drafts-narrative-with-the-narrative-writer.md)
+> how `/aia:start` drafts narrative.
+
 ## AI when writing, deterministic tools when building
 
 AI assists while sources are written: when a question is worked out, and when ADRs, model changes, narrative and spec
@@ -104,45 +223,6 @@ element's unique id, so it follows its element through renames. During Discovery
 for a component or flow that is not yet in the model, so issues can be grouped from the start; the build adopts it when
 a decision introduces the element. A label whose element is removed is *retired*, never deleted. Only discipline labels
 are stored on model elements; the build derives and syncs the others after every merge.
-
-## Roles
-
-An instance may give several roles, or all of them, to one person.
-
-- A **participant** is anyone who takes part in the end-to-end design of the architecture. Every other role is a
-  participant.
-- The **lead architect** is accountable for the consistency of the whole architecture. They spin up and lead the effort,
-  take part in defining the topics to be grilled, approve deferring a discrepancy, declare a component or flow ready for
-  hand-off, and are notified of the build's pull requests. They are the fallback for every other role and may assume all
-  of them, typically wearing an expert hat as well.
-- An **expert**, for example for compliance, security or operations, is grilled on the topics the lead architect defines
-  for their discipline, and may define new topics. Issues and model elements carry `discipline::<name>` labels, and the
-  instance config maps each discipline to its experts. Operations is an expert for `discipline::operations`, like any
-  other. An expert may have no GitHub account; a **facilitator** then relays questions and posts the answers on their
-  behalf, stating who answered.
-- An **engineer** builds and changes a component or flow, and its engineering spec is assigned to them at hand-off. A
-  flow's engineer is responsible for its end-to-end verification and coordinates the engineers of its components.
-
-The people who run a component are recorded as its **runtime contacts**: an Ops team, an Ops head and a hotline, because
-segregation of duties may keep them off GitHub. A **project manager** gets the engineering specs implemented and
-monitors progress; the methodology names the role and does not describe it further.
-
-Each issue and ADR also records its **author** (who opened the issue), who **claimed** it, and its **contributors**.
-
-### Who approves what
-
-Approvals are optional. By default the methodology requests reviews and does not block a merge without them; an instance
-can turn enforcement on. Until hand-off, the **approvers** of a component or flow are the experts for its discipline
-labels, or the lead architect when it has none. After hand-off, its engineer is its approver. A decision needs the
-approval of the approvers of every model element its ADR names, plus the experts for the discipline labels on its
-issue. An approval is an approving pull request review, or a comment whose first line starts with `**Approved**`.
-
-The lead architect may always approve, on behalf of anyone or as an override. An instance may list disciplines that are
-consulted but never counted among the approvers. Nobody approves an engineering spec: its engineer may challenge it
-instead. Who may merge into `main` is managed outside the methodology.
-
-The reason for this design is practical: engineers are rarely known until the whole architecture has settled, so
-ownership cannot rest on the people who will build and run a component.
 
 ## Phases
 
@@ -226,9 +306,10 @@ Every spec issue carries the label `eng-spec` and the labels of its component an
 
 Advice has two sources. `AIA-A001` compares the change with the model and with the ADRs it comes from; it runs in the
 session of a participant who runs `/aia:verify`, and in CI when `verify.ai_advice_in_ci` is on. `AIA-A002` is the
-**narrative review** and runs only in that session: the narrative reviewer checks the
-narrative files the branch changes, whoever wrote them, against the narrative style and the current ADRs, model and
-glossary. Each of its findings carries a **review rating**, which is not a severity:
+**narrative review** and runs only in a participant's session, not yet in CI (see below): `/aia:verify` has the
+narrative reviewer check the narrative files the branch changes, whoever wrote them, and `/aia:catchup` the narrative
+files its merge of `main` changes. The reviewer checks them against the methodology's narrative style, which the skill passes to it, and
+the current ADRs, model and glossary. Each of its findings carries a **review rating**, which is not a severity:
 
 - **Critical** means a wrong or untraceable claim, a superseded ADR used as a source, or a page that cannot be
   understood.
@@ -239,7 +320,7 @@ CI does not run the narrative review yet, because that needs settings, such as w
 methodology cannot test today. This is an open gap. Its `AIA-A001` advice may still compare narrative with the model. A
 pull request that changes narrative therefore has no `AIA-A002` advice unless a reviewer runs `/aia:verify` on its
 branch; see
-[Participant](participant.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
+[All participants](all-participants.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
 
 An error may be **deferred** to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect
 approves. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them. The same check runs as a required check in CI, so
@@ -271,5 +352,5 @@ workflows and plugin an instance uses. A flow's engineer is responsible for its 
 The skills are named `/aia:<skill>` and run in an agent that has the plugin. Each page for a role names the skills it uses, and
 the [reference](reference.md#skills) lists them all.
 
-Next: [Lead architect](lead-architect.md), [Participant](participant.md), [Expert](expert.md) or
+Next: [Lead architect](lead-architect.md), [All participants](all-participants.md), [Expert](expert.md) or
 [Engineer](engineer.md).

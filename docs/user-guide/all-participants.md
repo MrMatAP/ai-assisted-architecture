@@ -1,8 +1,10 @@
-# Participant
+# All participants
 
-This page is for anyone who contributes to the architecture, whether through GitHub issues or through git and an agent.
-After reading it you can raise a question, work it out to a resolution, turn the resolution into a decision, respond to
-review, and relay for someone who has no GitHub account. It assumes you have read [Concepts](concepts.md).
+This page holds the tasks every participant shares, whatever their role, whether they work through GitHub issues or
+through git and an agent. The lead architect, experts and engineers are all participants: their pages build on this one
+and cover only the tasks of their role. After reading it you can raise a question, work it out to a resolution, turn the
+resolution into a decision, respond to review, and relay for someone who has no GitHub account. It assumes you have read
+[Concepts](concepts.md).
 
 ![A participant's steps in the workflow, highlighted](assets/workflow-participant.svg)
 
@@ -83,7 +85,8 @@ Elements concerned: component::lending. Confirmed by: the participant, the priva
    ignores, stamped as a preview.
 4. When others have merged into `main` in the meantime, run `/aia:catchup`. It merges the latest `main` into your
    branch, never rebasing, then runs `/aia:verify` and shows each conflict with a proposed resolution for you to
-   confirm. It never rewrites another participant's ADR.
+   confirm. It never rewrites another participant's ADR. When the merge changes narrative files, the narrative reviewer
+   reviews them; its findings are advice and never block.
 5. Run `/aia:merge` to raise the pull request. It merges `main` in again, verifies, and asks you to confirm the title
    and body. The pull request is titled `ADR-<n>: <title>` and closes the issue.
 

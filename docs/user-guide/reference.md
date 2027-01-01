@@ -15,7 +15,7 @@ act only after you confirm. A skill that writes files refuses to run on `main`.
 | `/aia:bootstrap`    | any branch      | Sets up an instance, changes its configuration or upgrades its methodology release through an interview           | Lead architect     |
 | `/aia:discover`     | any branch      | Charts a map, or claims a ticket and grills it to a resolution, locally by default or on the issue when asked     | Lead architect, Participant |
 | `/aia:start`        | any branch      | Takes a resolved issue, creates its branch and drafts the ADR and the other sources                               | Participant        |
-| `/aia:catchup`      | an `aia/*` branch | Merges the latest `main` into the branch and runs `/aia:verify`                                                   | Participant        |
+| `/aia:catchup`      | an `aia/*` branch | Merges the latest `main` into the branch, runs `/aia:verify` and reviews narrative the merge changed (advice)   | Participant        |
 | `/aia:verify`       | any branch      | Checks consistency and reports errors, warnings and AI advice                                                     | Everyone           |
 | `/aia:preview`      | any branch      | Renders the complete documentation of the current branch into `build/preview`                                     | Participant, facilitator |
 | `/aia:merge`        | an `aia/*` branch | Merges `main` in, verifies, then raises the pull request or updates it                                            | Participant        |
@@ -37,8 +37,9 @@ The skills are written once, in the Agent Skills format, and the `aia` plugin is
 | GitHub Copilot | packaged, not yet tested         | not yet ([issue 83](https://github.com/MrMatAP/ai-assisted-architecture/issues/83)) |
 | Codex CLI      | packaged, untested, no tester    | not yet ([issue 82](https://github.com/MrMatAP/ai-assisted-architecture/issues/82)) |
 
-Bootstrap writes the agent instructions into `AGENTS.md`, which all three read. In Codex CLI the narrative reviewer
-cannot be limited to read-only tools; its instructions forbid edits, and the session's sandbox is the only other guard.
+An instance may delete the pin of an agent it does not use; upgrades and configuration changes leave it deleted and
+move only the pins present. Bootstrap writes the agent instructions into `AGENTS.md`, which all three read. In Codex
+CLI the narrative reviewer cannot be limited to read-only tools; its instructions forbid edits, and the session's sandbox is the only other guard.
 
 ## Branches
 
@@ -72,18 +73,32 @@ split into several ADRs, every pull request but the last says `Refs #<issue>` an
 
 ## Files and folders of an instance
 
-| **Path**                  | **Holds**                                                                            | **Written by** |
-|---------------------------|--------------------------------------------------------------------------------------|----------------|
-| `aia.json`                | the instance config                                                                  | people         |
-| `docs/adr/`               | ADRs, `NNNN-<slug>.md`                                                               | people         |
-| `docs/model/`             | model fragments, one JSON file per node, relationship or flow                        | people         |
-| `docs/arc42/`             | narrative, one file per Arc42 section, with `assets/` for hand-drawn illustrations   | people         |
-| `docs/views/`             | selections of the model for extra diagrams                                           | people         |
-| `docs/specs/`             | engineering spec sources: `components/<id>.md` and `flows/<id>.md`                   | people         |
-| `docs/brand/`             | colours, fonts, logos and icons                                                      | people         |
-| `docs/deferrals.yml`      | deferred findings, each with a follow-up issue and a reason                          | people         |
-| `docs/architecture/`      | the generated outputs, including `calm/architecture.json`                            | the build only |
-| `build/`                  | local previews and grilling notes; ignored by git                                    | skills         |
+| **Path**             | **Holds**                                                                          | **Made by**                                                                  | **When**                                                         |
+|----------------------|------------------------------------------------------------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------------|
+| `aia.json`           | the instance config                                                                | `/aia:bootstrap`, then people                                                | at set-up, then at each reconfiguration, upgrade or version bump |
+| `docs/adr/`          | ADRs, `NNNN-<slug>.md`                                                             | people, from drafts by `/aia:start`                                          | one per decision                                                 |
+| `docs/model/`        | model fragments, one JSON file per node, relationship or flow                      | `/aia:bootstrap` the header, then people from drafts by `/aia:start`         | at set-up, then with each decision or fix                        |
+| `docs/arc42/`        | narrative, one file per Arc42 section, with `assets/` for hand-drawn illustrations | `/aia:bootstrap` with the Arc42 prompts as comments, then people             | at set-up, then with each decision or fix                        |
+| `docs/views/`        | selections of the model for extra diagrams                                         | people, from drafts by `/aia:start`                                          | with each decision or fix                                        |
+| `docs/specs/`        | engineering spec sources: `components/<id>.md` and `flows/<id>.md`                 | people; `/aia:start` creates the placeholder, `/aia:handoff` adds the owners | with each decision, and at hand-off                              |
+| `docs/brand/`        | colours, fonts, logos and icons                                                    | `/aia:bootstrap`, then people                                                | at set-up, then by pull request                                  |
+| `docs/deferrals.yml` | deferred findings, each with a follow-up issue and a reason                        | people, approved by the lead architect                                       | when an error is deferred                                        |
+| `docs/architecture/` | the generated outputs, including `calm/architecture.json`                          | the build only                                                               | after every merge to `main` other than a build pull request      |
+| `build/grilling/`    | grilling notes, one file per issue; ignored by git                                 | `/aia:discover`                                                              | while grilling locally                                           |
+| `build/preview/`     | the local preview; ignored by git                                                  | `/aia:preview`                                                               | on request                                                       |
+| `build/`             | other local files of the skills; ignored by git                                    | skills                                                                       | when a skill runs                                                |
+
+On GitHub, an instance also holds:
+
+| **On GitHub**                                       | **Made by**                                                       | **When**                                                                          |
+|-----------------------------------------------------|-------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Root map and tickets, issues labelled `wayfinder:*` | the lead architect with `/aia:discover`; anyone may open an issue | throughout Discovery                                                              |
+| Resolution comment on a ticket                      | `/aia:discover`                                                   | when its grilling reaches a shared understanding                                  |
+| `eng-spec` issue                                    | the build                                                         | after a hand-off's build pull request merges, then with each change to its source |
+| Release `vX.Y.Z`                                    | the build                                                         | after each build pull request merges                                              |
+
+You write the sources; the build writes only `docs/architecture/`. See [What is made, by whom, and where](concepts.md#what-is-made-by-whom-and-where)
+for every artefact of each phase.
 
 ## The instance config
 
@@ -182,4 +197,4 @@ The methodology's decision records are in [`docs/adr/`](../adr/) and the exact b
 [`docs/skills/`](../skills/). The [glossary](../../GLOSSARY.md) defines every term.
 
 Back to [Concepts](concepts.md), or to the page for your role: [Lead architect](lead-architect.md),
-[Participant](participant.md), [Expert](expert.md) or [Engineer](engineer.md).
+[All participants](all-participants.md), [Expert](expert.md) or [Engineer](engineer.md).
