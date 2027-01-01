@@ -8,7 +8,7 @@ The methodology is public, its "instantiation" for a specific system is expected
 
 ## Using the methodology
 
-Start with the **[user guide](docs/user-guide/introduction.md)**. It introduces the methodology and its concepts, and
+Start with the **[user guide](docs/user-guide/index.md)**. It introduces the methodology and its concepts, and
 has a section for each role: lead architect, expert (operations included) and engineer.
 
 The methodology's own decisions are in [`docs/adr/`](docs/adr/), the specification of every skill in
@@ -65,8 +65,7 @@ package.
 The maintainer writes the user guide and the README. Before opening the pull request for a branch that changes an ADR,
 a skill specification, the glossary, the tooling or the guide, make the plugin available from this checkout and run
 `/review-docs` (see [ADR-112](docs/adr/0112-review-docs-reviews-the-guide-and-never-writes-it.md), which amends
-[ADR-61](docs/adr/0061-a-local-skill-and-a-test-keep-the-guide-in-step.md)). Run `/review-docs --all` to review the
-whole guide and the README, on any branch.
+[ADR-61](docs/adr/0061-a-local-skill-and-a-test-keep-the-guide-in-step.md)).
 
 ```sh
 claude plugin marketplace add . --scope local
