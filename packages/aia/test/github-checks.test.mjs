@@ -128,7 +128,7 @@ test('approval comments and reviews: the latest statement per person wins (ADR-7
         comment('cat', 'Approved, but not in the phrase', '2026-12-01T12:05:00Z'),
         comment('fac', '**Approved**\n**On behalf of:** Jane Example (compliance), by email', '2026-12-01T12:10:00Z')
     ]
-    const r = approvalStatements(reviews, comments)
+    const r = approvalStatements(reviews, comments, { relayable: ['Jane Example'], writers: ['fac'] })
     assert.deepEqual(r.approvals, ['Jane Example', 'bob'])
     assert.deepEqual(r.approvedBy.find((a) => a.name === 'Jane Example'), { name: 'Jane Example', by: 'fac', via: 'comment' })
     assert.deepEqual(approvalStatements([review('ann', 'APPROVED', '2026-12-01T10:00:00Z')], [comment('ann', '**Approved**', '2026-12-02T10:00:00Z')]).approvals, ['ann'])
@@ -235,4 +235,32 @@ test('the report says whether the GitHub checks ran, against what, or why not (#
     assert.match(md({ ran: true, repo: 'example/library', pr: null }), /with no pull request: the tickets of the changed ADRs count as closed/)
     assert.match(md({ ran: false, reason: 'GitHub checks skipped: no GitHub token (GH_TOKEN)' }), /GitHub checks skipped: no GitHub token \(GH_TOKEN\)\./)
     assert.match(md({ ran: false, reason: 'not requested (pass --github)' }), /GitHub checks skipped: not requested/)
+})
+
+test('an on-behalf statement counts only for a roster entry without a login, posted with write access (#120)', () => {
+    const review = (login, state, at, body = '') => ({ user: { login }, state, submitted_at: at, body })
+    const comment = (login, body, at) => ({ user: { login }, body, created_at: at })
+    const who = { relayable: ['Jane Example'], writers: ['fac'], logins: ['alice', 'bob', 'lead-login'] }
+    // Approving in the name of a member with a login, or of the lead architect, counts for nobody.
+    const forged = approvalStatements([], [comment('mallory', '**Approved**\n**On behalf of:** alice', '2026-12-01T10:00:00Z'), comment('mallory', '**Approved**\n**On behalf of:** lead-login', '2026-12-01T10:01:00Z')], who)
+    assert.deepEqual(forged.approvals, [])
+    assert.deepEqual(forged.ignored.map((i) => i.reason), ["'alice' has a GitHub login and states their own approval", "'lead-login' has a GitHub login and states their own approval"])
+    // Nor can it withdraw someone's own approval.
+    const kept = approvalStatements([review('bob', 'APPROVED', '2026-12-01T10:00:00Z')], [comment('mallory', '**Withdrawn**\n**On behalf of:** bob', '2026-12-01T11:00:00Z')], who)
+    assert.deepEqual(kept.approvals, ['bob'])
+    // A relayable name, but posted without write access; and a name on no roster.
+    const r = approvalStatements([], [comment('stranger', '**Approved**\n**On behalf of:** Jane Example', '2026-12-01T10:00:00Z'), comment('fac', '**Approved**\n**On behalf of:** Someone Else', '2026-12-01T10:01:00Z')], who)
+    assert.deepEqual(r.approvals, [])
+    assert.deepEqual(r.ignored.map((i) => i.reason), ["@stranger has no write access to the repository, so may not state an approval on someone's behalf", "'Someone Else' is not a roster entry without a GitHub login"])
+    // The facilitator with write access, for the roster entry, counts, in the roster's spelling.
+    assert.deepEqual(approvalStatements([], [comment('fac', '**Approved**\n**On behalf of:** jane example', '2026-12-01T10:00:00Z')], who).approvals, ['Jane Example'])
+    // The ignored statements are reported as information.
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const data = recorded()
+    data.pullRequest.approvedBy = []
+    data.pullRequest.ignored = forged.ignored
+    assert.deepEqual(ignoredApprovals(instance, data), [
+        "The approval comment of @mallory on behalf of 'alice' is ignored: 'alice' has a GitHub login and states their own approval (ADR-11, #120).",
+        "The approval comment of @mallory on behalf of 'lead-login' is ignored: 'lead-login' has a GitHub login and states their own approval (ADR-11, #120)."
+    ])
 })

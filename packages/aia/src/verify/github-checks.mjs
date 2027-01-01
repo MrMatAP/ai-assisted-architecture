@@ -49,11 +49,12 @@ export function ignoredApprovals(instance, data) {
     const known = new Set(namedLogins(instance).keys())
     for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (s.data.owners?.engineering) known.add(s.data.owners.engineering)
     for (const list of Object.values(instance.config?.roles?.disciplines ?? {})) for (const p of rosterPeople(list)) known.add(p)
-    return (data.pullRequest?.approvedBy ?? [])
+    const onBehalf = (data.pullRequest?.ignored ?? []).map((i) => `The ${i.via === 'review' ? 'review' : 'approval comment'} of @${i.by} on behalf of '${i.name}' is ignored: ${i.reason} (ADR-11, #120).`)
+    return onBehalf.concat((data.pullRequest?.approvedBy ?? [])
         .filter((a) => a.via === 'comment' && !known.has(a.name))
         .map((a) => (a.name === a.by
             ? `The approval comment of @${a.by} is ignored: @${a.by} is not the lead architect, an engineer or on a discipline roster.`
-            : `The approval comment of @${a.by} is ignored: '${a.name}', on whose behalf it was given, is not the lead architect, an engineer or on a discipline roster.`))
+            : `The approval comment of @${a.by} is ignored: '${a.name}', on whose behalf it was given, is not the lead architect, an engineer or on a discipline roster.`)))
 }
 
 /**
