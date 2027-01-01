@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { approvalMode, approversOf, changedDeferrals, checkGitHub, ignoredApprovals, lapsedApprovals, rulesetNotice, selfApprovals } from '../src/verify/github-checks.mjs'
+import { approvalMode, approversOf, changedDeferrals, checkGitHub, consultedExperts, ignoredApprovals, lapsedApprovals, rulesetNotice, selfApprovals } from '../src/verify/github-checks.mjs'
 import { approvalStatements, fetchGitHubData } from '../src/verify/github-data.mjs'
 import { checkConfig, loadInstance } from '../src/verify/checks.mjs'
 import { markdown } from '../src/verify/report.mjs'
@@ -355,4 +355,23 @@ test('enforced: a notice when the rules for main do not require aia-verify (ADR-
     assert.equal(rulesetNotice(enforced, { requiredChecks: ['aia-verify'] }), null)
     assert.equal(rulesetNotice(enforced, { requiredChecks: null }), null, 'unknown: no notice')
     assert.equal(rulesetNotice(base, { requiredChecks: [] }), null, 'only when enforced')
+})
+
+test('missing approvals say whom to ask, and consulted experts are listed (ADR-120, #135)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const adr3 = instance.adrs.find((a) => a.data.id === 'ADR-3')
+    const w005 = checkGitHub(instance, recorded(), { changedAdrs: [adr3] }).filter((f) => f.code === 'AIA-W005')
+    assert.ok(w005.length)
+    for (const f of w005) assert.deepEqual(f.ask, [f.ids[1]])
+    const hand = checkGitHub(instance, recorded(), { changedAdrs: [], readiness: ['lending'] }).find((f) => f.code === 'AIA-W011')
+    assert.deepEqual(hand.ask, ['lead-login'])
+    // A discipline of an element the ADR names, made consulted-only.
+    const named = ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => adr3.data[k] ?? [])
+    const node = [...instance.doc.nodes, ...(instance.doc.flows ?? [])].find((n) => named.includes(n['unique-id']) && (n.metadata?.labels ?? []).some((l) => l.startsWith('discipline::')))
+    const d = node.metadata.labels.find((l) => l.startsWith('discipline::')).slice(12)
+    const consultedInstance = { ...instance, config: { ...instance.config, review: { consulted_only: [d] } } }
+    const people = consultedExperts(consultedInstance, recorded(), [adr3])
+    assert.ok(people.length && people.every((p) => p.discipline === d))
+    assert.deepEqual(consultedExperts(instance, recorded(), [adr3]), [], 'none without consulted_only')
+    assert.deepEqual(consultedExperts({ ...consultedInstance, config: { ...consultedInstance.config, review: { consulted_only: [d], approvals: 'ignore' } } }, recorded(), [adr3]), [])
 })

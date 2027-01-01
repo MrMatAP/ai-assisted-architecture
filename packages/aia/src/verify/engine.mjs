@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { approvalMode, checkGitHub, ignoredApprovals, lapsedApprovals, rulesetNotice, selfApprovals } from './github-checks.mjs'
+import { approvalMode, checkGitHub, consultedExperts, ignoredApprovals, isLogin, lapsedApprovals, rulesetNotice, selfApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -57,6 +57,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     if (readiness.length) findings.push(...checkReadiness(instance, readiness))
     const notices = []
     const info = []
+    let consulted = []
     const changed = baseInfo ? changedFiles(root, base).files : new Set()
     const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
     // Without a pull request, the change closes the tickets of its ADRs, as /aia:merge will write (#95).
@@ -67,6 +68,8 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         info.push(...ignoredApprovals(instance, github.data), ...selfApprovals(instance, github.data, changedAdrs), ...lapsedApprovals(instance, github.data, changedAdrs, lastChanges))
         const rules = rulesetNotice(instance, github.data)
         if (rules) notices.push(rules)
+        consulted = consultedExperts(instance, github.data, changedAdrs)
+        for (const c of consulted) info.push(`${isLogin(c.person) ? `@${c.person}` : c.person} (${c.discipline}) is consulted: their review is requested and not counted (ADR-71).`)
     }
     const approvals = approvalMode(instance.config)
     if (approvals.mode === 'ignore') info.push('No approvals were sought: `review.approvals` is `ignore` (ADR-120).')
@@ -93,7 +96,11 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
-    return { base: baseInfo, readiness, github: githubRun, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+    // Who aia ask requests a review from (ADR-120): the approvals still missing, and the consulted experts.
+    const asking = github?.data && approvalMode(instance.config).mode !== 'ignore'
+        ? { approvers: [...new Set(findings.filter((f) => f.ask && !f.deferred).flatMap((f) => f.ask))].sort(), consulted }
+        : null
+    return { base: baseInfo, readiness, github: githubRun, asking, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
 }
 
 /**

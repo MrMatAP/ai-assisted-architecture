@@ -102,3 +102,13 @@ test('with approvals ignored, an approval run stops after reading aia.json (ADR-
     const after = job.steps.slice(job.steps.findIndex((s) => s.name === 'Pick the tooling') + 1)
     for (const s of after) assert.match(String(s.if), /env\.SKIP != 'true'/, s.name)
 })
+
+test('aia-pr asks the approvers after verify, and asking never fails the check (ADR-120, #135)', async () => {
+    const { parse } = await import('yaml')
+    const job = Object.values(parse(readFileSync(new URL('../.github/workflows/aia-pr.yml', import.meta.url), 'utf8')).jobs)[0]
+    const names = job.steps.map((s) => s.name)
+    assert.ok(names.indexOf('Ask the approvers') > names.indexOf('Verify'))
+    const ask = job.steps.find((s) => s.name === 'Ask the approvers')
+    assert.match(ask.run, /aia ask --repo "\$GITHUB_REPOSITORY" --pr "\$PR" --verify build\/verify\.json \|\| true/)
+    assert.match(ask.if, /env\.SKIP != 'true'/)
+})

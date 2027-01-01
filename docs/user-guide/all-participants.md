@@ -138,7 +138,9 @@ keeps both requirements and renumbers yours. You confirm or edit it, and it neve
 ## I want to respond to review
 
 1. Read the comments on the pull request. The approvers of the elements your ADR names, and the experts
-   for the issue's disciplines, are asked to review.
+   for the issue's disciplines, are asked to review: the check requests their reviews on GitHub, and mentions in a new
+   comment anyone it cannot request, such as someone who is not a collaborator. For an expert without a GitHub login,
+   that comment asks you to arrange a facilitator. Nobody is asked when the instance ignores approvals.
 2. Change what they ask for on your branch.
 3. Run `/aia:merge` again. It updates the pull request.
 
@@ -257,8 +259,9 @@ nothing private leaks, and files it with the repository your instance configures
   with questions it could have settled.
 - Taking a thumbs-up on a resolution comment for an approval of the pull request. The pull request still needs review.
 - Expecting a missing approval to block a merge. It does so only when the instance enforces approvals.
-- Assuming the methodology will tell you when something changes. Except on issues grilled on the issue
-  (`aia:on-issue`), where you are mentioned, it records you and does not notify you.
+- Assuming the methodology will tell you about everything. It asks you to review a pull request that needs your
+  approval, and mentions you on issues grilled on the issue (`aia:on-issue`). Anything else, such as a decision merging
+  or a ticket closing, reaches you only through GitHub's own notifications.
 
 ## Related
 

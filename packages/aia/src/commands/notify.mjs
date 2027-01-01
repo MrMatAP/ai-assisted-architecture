@@ -28,7 +28,7 @@ export function notifyComment(instance, label, except = []) {
     const logins = people.filter(isLogin).map((p) => `@${p}`)
     const names = people.filter((p) => !isLogin(p))
     const lines = [MARKER, `This issue now carries \`${label}\`.`]
-    if (logins.length) lines.push(`${logins.join(', ')}: your review is needed on the decision this issue leads to.`)
+    if (logins.length) lines.push(`${logins.join(', ')}: your input is needed on this question.`)
     if (names.length) lines.push(`Without a GitHub login: ${names.join(', ')}. The claimant arranges a facilitator.`)
     return lines.join('\n\n') + '\n'
 }

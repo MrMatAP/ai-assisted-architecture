@@ -9,7 +9,7 @@ import { commit, copyFixture, editJson, editText, gitInit, sh, FIXTURE } from '.
 const instance = loadInstance(FIXTURE, { validateWithCalm: false })
 
 test('a taxonomy label mentions the people it concerns, once', () => {
-    assert.match(notifyComment(instance, 'discipline::privacy'), /@privacy-login: your review/)
+    assert.match(notifyComment(instance, 'discipline::privacy'), /@privacy-login: your input is needed on this question/)
     assert.match(notifyComment(instance, 'component::lending'), /@lead-login/)
     assert.match(notifyComment(instance, 'component::returns'), /@lead-login/, 'a proposed label goes to the lead architect')
     assert.equal(notifyComment(instance, 'discipline::privacy', ['@privacy-login']), null)

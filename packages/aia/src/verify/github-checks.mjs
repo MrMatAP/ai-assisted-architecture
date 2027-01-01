@@ -58,6 +58,30 @@ export function approversOf(instance, id) {
 }
 
 /** Approval comments that count for nobody, with the reason (ADR-74): shown by /aia:verify, never a finding. */
+/**
+ * The experts of consulted-only disciplines (review.consulted_only, ADR-71) that the changed decisions concern: through
+ * the elements they name and their issue's discipline labels. Their review is requested, never counted (ADR-120).
+ * @returns {{person: string, discipline: string}[]}
+ */
+export function consultedExperts(instance, data, changedAdrs = []) {
+    const { config, doc } = instance
+    const consulted = consultedOnly(config)
+    if (!consulted.size || approvalMode(config).mode === 'ignore') return []
+    const out = new Map()
+    const add = (d) => {
+        if (!consulted.has(d)) return
+        for (const p of rosterPeople(config?.roles?.disciplines?.[d])) out.set(p, d)
+    }
+    const nodes = [...(doc.nodes ?? []), ...(doc.flows ?? [])]
+    for (const a of changedAdrs) {
+        for (const id of ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => a.data[k] ?? [])) {
+            for (const l of nodes.find((n) => n['unique-id'] === id)?.metadata?.labels ?? []) if (l.startsWith('discipline::')) add(l.slice(12))
+        }
+        for (const l of data.issues?.[String(a.data.issue)]?.labels ?? []) if (l.startsWith('discipline::')) add(l.slice(12))
+    }
+    return [...out].map(([person, discipline]) => ({ person, discipline })).sort((a, b) => (a.person < b.person ? -1 : 1))
+}
+
 /** The fingerprints of the deferral entries a change adds or changes; none without a base to compare with. */
 export function changedDeferrals(before, after) {
     if (before === null || before === undefined) return []
@@ -192,7 +216,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         for (const login of [...want].sort()) {
             if (current.has(login) && (login !== lead || leadMayApprove)) continue
             if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
-            const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
+            const f = { ...finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file), ask: [login] }
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }
@@ -203,7 +227,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
     if (pr && outgoing && incoming && outgoing !== incoming) {
         const missing = enforce ? [outgoing, incoming].filter((l) => !approved.has(l)) : approved.has(outgoing) || approved.has(incoming) ? [] : [outgoing, incoming]
         if (missing.length) {
-            const f = finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json')
+            const f = { ...finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json'), ask: missing }
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }
@@ -222,7 +246,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
             const selfBlocked = !n.own && pr.author === incoming && !(config?.review?.lead_self_approval ?? true)
             if (approved.has(incoming) && !selfBlocked) continue
             const why = selfBlocked ? `; review.lead_self_approval does not let @${incoming} approve a deferral they open` : ''
-            const f = finding('AIA-W011', n.kind, `${n.what} needs the approval of the lead architect @${incoming}${why}`, n.kind === 'deferral' ? 'docs/deferrals.yml' : n.kind === 'version' ? 'aia.json' : undefined)
+            const f = { ...finding('AIA-W011', n.kind, `${n.what} needs the approval of the lead architect @${incoming}${why}`, n.kind === 'deferral' ? 'docs/deferrals.yml' : n.kind === 'version' ? 'aia.json' : undefined), ask: [incoming] }
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }
