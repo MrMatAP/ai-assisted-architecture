@@ -173,3 +173,25 @@ test('a change that touches a handed-off element notes its engineer and runtime 
     assert.deepEqual(r.github, { ran: false, reason: 'not requested (pass --github)' })
     assert.deepEqual(verify(dir, { ...fast }).info, [], 'without a base nothing is touched')
 })
+
+test('W010: a boundary relationship the change touches, without a protocol or a specification (ADR-98)', (t) => {
+    const dir = copyFixture(t)
+    gitInit(dir)
+    sh(dir, 'git', 'switch', '-q', '-c', 'aia/9-late-fees')
+    const rel = join(dir, 'docs/model/relationships/loans-to-payments.json')
+    editJson(rel, (r) => {
+        r.description = 'Charges late fees and refunds'
+    })
+    commit(dir)
+    const w010 = () => verify(dir, { ...fast, base: 'main' }).findings.filter((f) => f.code === 'AIA-W010')
+    const found = w010()
+    assert.deepEqual(found.map((f) => `${f.severity} ${f.fingerprint}`), ['warning AIA-W010 loans-to-payments'])
+    assert.equal(found[0].message, "boundary relationship 'loans-to-payments' of 'lending' lacks a metadata.specification reference; hand-off will require it")
+    assert.equal(found[0].deferrable, false)
+    editJson(rel, (r) => {
+        r.metadata = { specification: 'https://example.invalid/payments.yaml' }
+    })
+    commit(dir)
+    assert.deepEqual(w010(), [], 'complete now')
+    assert.ok(!verify(dir, { ...fast }).findings.some((f) => f.code === 'AIA-W010'), 'nothing without a base')
+})

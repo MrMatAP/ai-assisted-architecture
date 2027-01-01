@@ -22,7 +22,8 @@ Turns a resolved issue into a decision branch and drafts the decision with AI he
 
 - `docs/adr/NNNN-<slug>.md`, drafted from the resolution, with front-matter `id`, `date`, `issue`, `author`,
   `claimed_by` and the contributors from the resolution.
-- Proposed changes to model fragments, spec sources (ADR-6), Arc42 narrative (ADR-13) and views. The narrative is
+- Proposed changes to model fragments, spec sources (ADR-6), Arc42 narrative (ADR-13) and views. For a relationship
+  at a component's boundary it asks for the protocol and the specification reference that hand-off requires (ADR-98). The narrative is
   drafted by the narrative writer. The narrative reviewer reviews each draft before the participant sees it; the writer
   fixes the critical findings and the rest are shown next to the draft (ADR-67). Both are given the narrative style
   (ADR-100).

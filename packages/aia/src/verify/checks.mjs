@@ -242,12 +242,37 @@ export function checkChanges(instance, change) {
         for (const f of changed) if (f.startsWith('docs/architecture/')) findings.push(finding('AIA-E002', f, `outputs are written only by the build on integration/* branches`, f))
     }
     if (baseDoc) {
+        findings.push(...unreadyBoundaries(instance, baseDoc))
         const structural = structuralChanges(baseDoc, instance.doc)
         const adrAdded = [...changed].some((f) => /^docs\/adr\/\d{4}-.+\.md$/.test(f))
         if (structural.length && !adrAdded) {
             const hint = branch?.startsWith('aia/fix-') ? '; a fix may not change structure, so open an issue and take the full workflow' : ''
             for (const s of structural) findings.push(finding('AIA-E003', s.id, `${s.what} without an ADR in this change${hint}`))
         }
+    }
+    return findings
+}
+
+/**
+ * AIA-W010 (ADR-98): a relationship at a component's boundary that this change introduces or changes, and that lacks
+ * what hand-off readiness criterion 5 will ask for. Only the relationships the change touches, so it does not repeat.
+ */
+export function unreadyBoundaries(instance, baseDoc) {
+    const { doc, classification } = instance
+    const before = new Map((baseDoc.relationships ?? []).map((r) => [r['unique-id'], stringify(r)]))
+    const byRel = new Map()
+    for (const [id, kind] of classification.kind) {
+        if (kind !== 'component') continue
+        for (const rel of boundaryRelationships(doc, classification, id).filter((r) => r['relationship-type']?.connects)) {
+            if (before.get(rel['unique-id']) === stringify(rel)) continue
+            byRel.set(rel['unique-id'], { rel, components: [...(byRel.get(rel['unique-id'])?.components ?? []), id] })
+        }
+    }
+    const findings = []
+    for (const [rid, { rel, components }] of byRel) {
+        const missing = [!rel.protocol && 'a protocol', !rel.metadata?.specification && 'a metadata.specification reference'].filter(Boolean)
+        if (!missing.length) continue
+        findings.push(finding('AIA-W010', rid, `boundary relationship '${rid}' of ${components.map((c) => `'${c}'`).join(' and ')} lacks ${missing.join(' and ')}; hand-off will require ${missing.length === 1 ? 'it' : 'them'}`))
     }
     return findings
 }

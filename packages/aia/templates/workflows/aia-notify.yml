@@ -3,7 +3,8 @@ name: aia-notify
 
 on:
   issues:
-    types: [ labeled ]
+    # labeled: mentions on aia:on-issue issues (ADR-11); all of them: aia:challenged kept current (ADR-98).
+    types: [ labeled, unlabeled, opened, edited, closed, reopened ]
 
 permissions:
   contents: read

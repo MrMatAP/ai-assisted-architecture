@@ -65,3 +65,18 @@ test('an approval or a withdrawal re-runs the aia-pr check, and nothing else doe
     // Event values reach the shell through env, never by interpolation.
     for (const s of steps) if (s.run) assert.doesNotMatch(s.run, /\$\{\{\s*github\.event\./, s.name)
 })
+
+test('aia-notify keeps aia:challenged current on the events of a challenge (ADR-98)', async () => {
+    const { parse } = await import('yaml')
+    const stub = parse(readFileSync(new URL('aia-notify.yml', TEMPLATES), 'utf8'))
+    assert.deepEqual(stub.on.issues.types, ['labeled', 'unlabeled', 'opened', 'edited', 'closed', 'reopened'])
+    const reusable = parse(readFileSync(new URL('../.github/workflows/aia-notify.yml', import.meta.url), 'utf8'))
+    assert.match(reusable.jobs.notify.if, /github\.event\.action == 'labeled'/, 'mentions stay on labeled only')
+    const job = reusable.jobs.challenged
+    assert.match(job.if, /'aia:challenge'/)
+    for (const a of ['opened', 'edited', 'closed', 'reopened', 'labeled', 'unlabeled']) assert.match(job.if, new RegExp(`"${a}"`))
+    assert.equal(job.env.BEFORE, '${{ github.event.changes.body.from }}')
+    const run = job.steps.find((s) => s.name === 'Keep aia:challenged current').run
+    assert.match(run, /aia challenged --repo "\$GITHUB_REPOSITORY" --body-file build\/challenge-now\.md --body-file build\/challenge-before\.md/)
+    for (const s of job.steps) if (s.run) assert.doesNotMatch(s.run, /\$\{\{\s*github\.event\./, s.name)
+})
