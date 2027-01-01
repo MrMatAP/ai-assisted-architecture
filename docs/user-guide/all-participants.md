@@ -2,9 +2,9 @@
 
 This page holds the tasks every participant shares, whatever their role, whether they work through GitHub issues or
 through git and an agent. The lead architect, experts and engineers are all participants: their pages build on this one
-and cover only the tasks of their role. After reading it you can raise a question, work it out to a resolution, turn the
-resolution into a decision, respond to review, and relay for someone who has no GitHub account. It assumes you have read
-[Concepts](concepts.md).
+and cover only the tasks of their role. After reading it you can raise a question, work it out to a resolution, confirm
+a resolution, turn it into a decision, review and approve a pull request, respond to review, and relay for someone who
+has no GitHub account. It assumes you have read [Concepts](concepts.md).
 
 ![A participant's steps in the workflow, highlighted](assets/workflow-participant.svg)
 
@@ -31,6 +31,8 @@ There are two ways to be grilled. You may mix them, per topic; the choice change
 
 ## I have a question or idea
 
+You may raise a topic for any discipline, not only your own.
+
 1. Open an issue with the form your instance provides. It asks for the disciplines the question touches and the
    components and flows it concerns; pick what you know and leave the rest to the grilling.
 2. Wait for triage. The lead architect, or an expert for the discipline, attaches the issue to the map.
@@ -43,9 +45,8 @@ You can also comment on any open issue.
    ticket for you; it refuses a ticket someone else claimed.
 2. Answer the numbered questions. Each has a recommended answer, worded so that "yes" accepts it. The agent never answers
    its own questions: the resolution comes from you.
-3. Say so if you want others to take part on the issue itself. The issue is then labelled `aia:on-issue`, each round is
-   posted as a comment, and the approvers and experts concerned are mentioned. An expert without GitHub answers
-   through a facilitator.
+3. Say so if you want others to take part on the issue itself; [I am grilled on the issue](#i-am-grilled-on-the-issue)
+   describes what they see.
 4. Confirm the shared understanding at the end. The skill posts the resolution comment, adds its line to the map and
    opens new tickets for follow-ups. Nothing is recorded without your confirmation.
 
@@ -67,6 +68,28 @@ branch is settled, you confirm the shared understanding and the skill posts a re
 Resolution: a loan lasts four weeks and can be renewed once; every loan has a due date.
 Elements concerned: component::lending. Confirmed by: the participant, the privacy expert.
 ```
+
+## I am grilled on the issue
+
+When the participant who claimed an issue asks for it, the issue is labelled `aia:on-issue`, each round is posted as a
+comment, and you are mentioned when you are an approver or an expert concerned.
+
+1. Read the issue's latest round of questions. Each has a recommended answer.
+2. Reply in a comment. Say where you disagree with the recommendation and why; a bare "yes" accepts it.
+3. Wait for the next round or for the resolution comment.
+
+If you have no GitHub account, a facilitator sends you the rounds, for example by email, and posts your replies on your
+behalf (see [I relay for someone](#i-relay-for-someone)). They count as your answers.
+
+## I want to confirm a resolution
+
+You are asked to confirm a resolution when you are an approver of an element it concerns, or an expert for one of its
+disciplines.
+
+1. Read the resolution comment: the decision with its reasons, the elements concerned and the alternatives rejected.
+2. Give it a thumbs-up, or reply with what must change.
+
+`/aia:start` warns when the approvers have not confirmed the resolution.
 
 ## I want to release a ticket I will not finish
 
@@ -109,12 +132,50 @@ keeps both requirements and renumbers yours. You confirm or edit it, and it neve
 2. Change what they ask for on your branch.
 3. Run `/aia:merge` again. It updates the pull request.
 
-When you are an approver of the element yourself, your own approval counts and is recorded as a self-approval.
-Approvals are requested and, by default, not enforced; a missing one blocks a merge only when the instance turns
-enforcement on.
-
 When the pull request merges, it becomes one squash commit, the issue closes and the branch is deleted. Your next
 `/aia:start` cleans up your local copy of it.
+
+## I want to review a pull request in the browser
+
+1. Open the pull request. Its title is `ADR-<n>: <title>`, after the architecture decision record (ADR) it carries.
+2. Read the ADR first: it explains why the decision was made. Then check the model changes, which are what the
+   architecture becomes. If you want to see the documentation, ask the author or a facilitator for a preview.
+3. Check the verify summary in the pull request's comment, updated on every run. Errors the pull request introduces must
+   be resolved or deferred before merging. The comment also names the handed-off elements the pull request touches,
+   with their runtime contacts.
+4. Approve (see [What an approval is](#what-an-approval-is)), or comment on the lines that must change. The author
+   updates the pull request and you review again.
+
+A comment that names the element and the requirement is more useful than a general objection. When the pull request
+changes narrative and its verify comment shows no narrative review, get one as
+[I want to review a pull request that has no AI advice](#i-want-to-review-a-pull-request-that-has-no-ai-advice)
+describes.
+
+## What an approval is
+
+An approval is an approving pull request review, or a pull request comment whose first line starts with `**Approved**`.
+The comment works for people who cannot submit a review; a facilitator adds `**On behalf of:** <name>` on the next line.
+The latest statement counts: a later `**Withdrawn**` comment, a requested change or a dismissed review withdraws the
+approval, and a later approval gives it again.
+
+Whether a missing approval blocks a merge depends on enforcement, which is off by default; see
+[Approvals](concepts.md#approvals). When you are an approver of the element yourself, your own approval counts and is
+recorded as a self-approval. An approval counts only from an expert on the roster for the decision's disciplines, the
+element's engineer, or the lead architect. Anyone else's is ignored, and `/aia:verify` lists it with the reason in its
+pull request comment, as information that never blocks.
+
+What an approval covers depends on the role: see [Expert](expert.md#what-your-approval-covers),
+[Engineer](engineer.md#i-want-a-change-to-what-i-build) and
+[Lead architect](lead-architect.md#i-want-to-act-for-another-role).
+
+## I want to review a pull request that has no AI advice
+
+CI does not run the narrative review. As a reviewer, run `/aia:verify` on the pull request's branch to get it.
+
+1. Check out the pull request's branch.
+2. Run `/aia:verify`. It reviews the narrative files the branch changes and reports each finding as `AIA-A002` advice
+   with its review rating (see [Concepts](concepts.md#checking-consistency)).
+3. Post the findings you agree with as comments on the pull request. The author decides, because advice never blocks.
 
 ## I relay for someone
 
@@ -123,9 +184,8 @@ You are a facilitator when you relay questions to an expert who has no GitHub ac
 1. Send the expert a round of questions with the recommended answers, for example by email.
 2. When they answer, post the reply as a comment that starts with who answered and how it reached you, for example
    `**On behalf of:** Jane Example (compliance), by email on 2026-12-28`. It counts as their answer, not yours.
-3. For a pull request, post their approval on their behalf, as an expert does for themselves (see
-   [Expert](expert.md#what-your-approval-means)), with `**On behalf of:** <name>`. It counts as their approval; one review
-   never counts for both of you.
+3. For a pull request, post their approval on their behalf (see [What an approval is](#what-an-approval-is)), with
+   `**On behalf of:** <name>`. It counts as their approval; one review never counts for both of you.
 4. When the person disagrees afterwards, post their new statement the same way: the latest statement counts, and a
    `**Withdrawn**` comment withdraws an approval.
 
@@ -155,24 +215,6 @@ A description, a label or metadata that changes nothing structural may skip the 
 
 `/aia:verify` sends any pull request with a structural change back through the full workflow.
 
-## I want to review a pull request in the browser
-
-1. Open the pull request. Its comment, updated on every run, summarises the verify findings and names the handed-off
-   elements it touches with their Ops team, Ops head and hotline.
-2. Review the ADR for the decision and the model changes for the facts. If you want to see the documentation, ask the
-   author or a facilitator for a preview.
-3. Approve or comment. Reviews you post on behalf of an expert without GitHub start with `**On behalf of:** <name>`,
-   followed by how the answer reached you.
-
-## I want to review a pull request that has no AI advice
-
-CI does not run the narrative review. As a reviewer, run `/aia:verify` on the pull request's branch to get it.
-
-1. Check out the pull request's branch.
-2. Run `/aia:verify`. It reviews the narrative files the branch changes and reports each finding as `AIA-A002` advice
-   with its review rating (see [Concepts](concepts.md#checking-consistency)).
-3. Post the findings you agree with as comments on the pull request. The author decides, because advice never blocks.
-
 ## I have a question about the methodology
 
 Run `/aia:feedback`. It drafts a question or proposal in generic terms, checks it for your instance's names so that
@@ -182,11 +224,13 @@ nothing private leaks, and files it with the repository your instance configures
 
 - Run `/aia:catchup` before `/aia:merge` when `main` has moved.
 - Keep your branch short-lived: one branch per issue, merged soon, stays close to `main`, which keeps conflicts small.
+- When your input shapes an answer, ask the participant who claimed the issue to have it grilled on the issue
+  (`aia:on-issue`), so you take part before the resolution and not only after it.
 
 ## Common pitfalls
 
 > **Warning** never edit files under `docs/architecture/`, never rebase a branch and never force-push. The skills
-> refuse to run on `main`, and a pull request that edits outputs is rejected.
+> refuse to run on `main`, a pull request that edits outputs is rejected, and the next build would overwrite them.
 
 - Editing a merged ADR to change a decision. Write a new ADR that supersedes it instead.
 - Asking the agent to resolve a grilling for you. It records only what you confirm.
@@ -194,9 +238,15 @@ nothing private leaks, and files it with the repository your instance configures
   decision.
 - Running `/aia:start` before the approvers have confirmed the resolution. It warns, but the pull request then starts
   with questions it could have settled.
+- Taking a thumbs-up on a resolution comment for an approval of the pull request. The pull request still needs review.
+- Expecting an approval to block a merge. It does so only when the instance enforces approvals.
+- Assuming the methodology will tell you when something changes. Except on issues grilled on the issue
+  (`aia:on-issue`), where you are mentioned, it records you and does not notify you.
 
 ## Related
 
-[Reference](reference.md) lists every skill, branch name and label. Next: [Expert](expert.md).
+[Reference](reference.md) lists every skill, branch name and label. Next: [Lead architect](lead-architect.md).
 
-> **Learn more** [ADR-14](../adr/0014-issue-branch-mechanics.md) describes the branch mechanics in full, [ADR-11](../adr/0011-discovery-with-maps-and-grilling.md) Discovery.
+> **Learn more** [ADR-14](../adr/0014-issue-branch-mechanics.md) describes the branch mechanics in full,
+> [ADR-11](../adr/0011-discovery-with-maps-and-grilling.md) Discovery and answering on behalf of someone,
+> [ADR-74](../adr/0074-an-approval-is-a-review-or-a-comment.md) approval comments.
