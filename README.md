@@ -68,6 +68,8 @@ a skill specification, the glossary, the tooling or the guide, make the plugin a
 [ADR-61](docs/adr/0061-a-local-skill-and-a-test-keep-the-guide-in-step.md)).
 
 ```sh
+# If you installed it before, remove the marketplace first (skip this on a first install)
+claude plugin marketplace remove aia
 claude plugin marketplace add . --scope local
 claude plugin install aia@aia --scope local
 ```
