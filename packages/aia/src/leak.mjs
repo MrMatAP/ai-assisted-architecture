@@ -1,6 +1,6 @@
 // The leak check (ADR-25): the names of an instance that must not appear in a public methodology issue.
 import { readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 import { splitFrontMatter } from './frontmatter.mjs'
 import { git } from './git.mjs'
 import { derivedLabels } from './structure.mjs'
@@ -18,9 +18,9 @@ function strings(value, path, add) {
     else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) strings(v, `${path}.${k}`, add)
 }
 
-/** The repository's name, from the origin remote, else the folder. */
+/** The repository's name, from the origin remote. The local folder name is never published, so it is no term (#104). */
 function repositoryNames(root) {
-    const names = [basename(root)]
+    const names = []
     const url = git(root, ['remote', 'get-url', 'origin'], { allowFail: true })?.trim()
     const m = url && /[/:]([^/:]+)\/([^/]+?)(?:\.git)?$/.exec(url)
     if (m) names.push(`${m[1]}/${m[2]}`, m[2])

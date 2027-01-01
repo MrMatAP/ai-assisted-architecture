@@ -34,7 +34,8 @@ Any branch; it changes no files in the repository.
 ## Refuses or stops when
 
 - `feedback.repository` is `none`: it writes the draft only.
-- A leak-check match is neither rewritten nor explicitly approved.
+- A leak-check match is neither rewritten nor explicitly approved. It files only in a step of its own, after the
+  check of the final draft ended clean or with every match approved (#104).
 - The participant does not confirm the final draft.
 
 ## Runs
