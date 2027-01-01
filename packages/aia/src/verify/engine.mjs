@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { approvalMode, checkGitHub, ignoredApprovals } from './github-checks.mjs'
+import { approvalMode, checkGitHub, ignoredApprovals, selfApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -62,8 +62,8 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     // Without a pull request, the change closes the tickets of its ADRs, as /aia:merge will write (#95).
     const closes = notLast ? [] : changedAdrs.map((a) => a.data.issue).filter((n) => Number.isInteger(Number(n)))
     if (github?.data) {
-        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, changed, closes }))
-        info.push(...ignoredApprovals(instance, github.data))
+        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, baseDeferrals: baseInstance ? baseInstance.deferrals : null, changed, closes }))
+        info.push(...ignoredApprovals(instance, github.data), ...selfApprovals(instance, github.data, changedAdrs))
     }
     const approvals = approvalMode(instance.config)
     if (approvals.mode === 'ignore') info.push('No approvals were sought: `review.approvals` is `ignore` (ADR-120).')

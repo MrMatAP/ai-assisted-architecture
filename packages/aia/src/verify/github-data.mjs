@@ -126,8 +126,9 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
     if (pr) {
         const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
-        const body = json(gh(['api', `repos/${repo}/pulls/${pr}`]))?.body ?? ''
-        pullRequest = { number: Number(pr), closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
+        const pull = json(gh(['api', `repos/${repo}/pulls/${pr}`]))
+        const body = pull?.body ?? ''
+        pullRequest = { number: Number(pr), author: pull?.user?.login ?? null, closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
     }
     return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, now: new Date().toISOString() }, notice: null }
 }

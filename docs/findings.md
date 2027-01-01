@@ -31,6 +31,7 @@ lists deferred findings by fingerprint.
 | `AIA-W008` | warning | yes | ADR-72 | A change of the lead architect without the approval of the outgoing or the incoming lead architect (both, and an error, when approvals are enforced) |
 | `AIA-W009` | warning | no | ADR-76 | An engineering spec issue edited by hand, with no open challenge, on a pull request that touches its element |
 | `AIA-W010` | warning | no | ADR-98 | A boundary relationship of a component, introduced or changed, without a protocol or a specification reference |
+| `AIA-W011` | warning | no | ADR-120 | A hand-off, a deferral or a version bump without the lead architect's approval (an error when approvals are enforced) |
 | `AIA-A001` | advice | no | ADR-7 | AI advice: ADR content, a narrative or a requirement that does not match the model or its ADR |
 | `AIA-A002` | advice | no | ADR-68 | AI advice: a finding of the narrative review, rated critical, warning or suggestion |
 | `AIA-W007` | warning | no | ADR-10 | A proposed label older than labels.proposed_stale_days |
