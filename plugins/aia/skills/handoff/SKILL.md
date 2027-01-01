@@ -16,7 +16,8 @@ first, where `<skill>` is the folder of this file. `aia` means the launcher `nod
    on the roster for its disciplines, those for `operations` included. Accept a login that `gh api users/<login>` does not know, or a team name, with a
    warning.
 4. `aia handoff --id <id> --engineering <login> [--ops-team …] [--ops-head …] [--hotline …]` for each element.
-5. `aia verify --base origin/main --readiness auto --github --out build`. If any **AIA-E014** remains, **stop**. List
+5. `aia verify --base origin/main --readiness auto --github --out build`, and report the line that says whether the
+   GitHub checks ran; without them, criteria 3 and 6 are not checked. If any **AIA-E014** remains, **stop**. List
    the failing criteria per element and leave the branch for the participant to fix or abandon.
 6. Commit (`Hand off: <ids>`), then follow `/aia:merge`. The title is `Hand off: <ids>`, and the lead architect's
    approval declares the hand-off. Once it merges, the build publishes each element's `eng-spec` issue.

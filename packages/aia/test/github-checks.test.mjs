@@ -216,3 +216,23 @@ test('an expert without GitHub approves through a review on their behalf', (t) =
     data.pullRequest.approvals = ['Jane Example']
     assert.ok(!run(dir, data).some((f) => f.code === 'AIA-W005'))
 })
+
+test('without a pull request, the tickets the change closes count as resolved (#95)', (t) => {
+    const dir = copyFixture(t)
+    const data = { ...recorded(), pullRequest: null }
+    data.issues['3'] = { ...data.issues['3'], state: 'open', state_reason: null }
+    const instance = loadInstance(dir, { validateWithCalm: false })
+    const e009 = (closes) => fps(checkGitHub(instance, data, { closes })).filter((x) => x.includes('AIA-E009'))
+    assert.deepEqual(e009([3]), [])
+    assert.ok(e009([]).includes('error AIA-E009 lending US-1 #3'), 'a part that is not the last closes nothing')
+    const pr = { ...data, pullRequest: { number: 20, closes: [], approvals: [], approvedBy: [] } }
+    assert.ok(fps(checkGitHub(instance, pr, { closes: [3] })).includes('error AIA-E009 lending US-1 #3'), 'a pull request body decides when there is one')
+})
+
+test('the report says whether the GitHub checks ran, against what, or why not (#95)', () => {
+    const md = (github) => markdown({ summary: { errors: 0, warnings: 0, advice: 0 }, findings: [], github })
+    assert.match(md({ ran: true, repo: 'example/library', pr: 20 }), /GitHub checks ran against `example\/library`, pull request #20\./)
+    assert.match(md({ ran: true, repo: 'example/library', pr: null }), /with no pull request: the tickets of the changed ADRs count as closed/)
+    assert.match(md({ ran: false, reason: 'GitHub checks skipped: no GitHub token (GH_TOKEN)' }), /GitHub checks skipped: no GitHub token \(GH_TOKEN\)\./)
+    assert.match(md({ ran: false, reason: 'not requested (pass --github)' }), /GitHub checks skipped: not requested/)
+})

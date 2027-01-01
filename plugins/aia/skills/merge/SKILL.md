@@ -10,7 +10,9 @@ Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `<s
 
 1. **Refuse** on `main` and on `integration/*`, and when the branch has no commits ahead of `origin/main`.
 2. Bring in `main` exactly as `/aia:catchup` does: by merge, with each conflict confirmed.
-3. `aia verify --base origin/main --branch <branch> --readiness auto --out build`. **Refuse** while any error remains:
+3. `aia verify --base origin/main --branch <branch> --readiness auto --out build`, with `--github` when
+   `gh auth status` succeeds, `--pr <n>` when the pull request exists, and `--not-last` as in step 5, so that the
+   body counts what the CI check counts. Report the line that says whether the GitHub checks ran. **Refuse** while any error remains:
    for each one, offer to fix it, or for a deferrable one to draft an entry in `docs/deferrals.yml` with its follow-up
    issue and a reason (the lead architect approves deferrals in review). Warnings and advice do not stop the merge.
 4. Contributors' names and ids for the trailers: for each login in the ADR's `claimed_by` and `contributors`,

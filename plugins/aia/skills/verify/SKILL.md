@@ -8,10 +8,12 @@ description: Check an AI-Assisted Architecture instance for consistency. Runs ai
 Specified in `docs/skills/verify.md` of the methodology (ADR-7). Read `<skill>/references/RULES.md` first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. `aia launcher` prints the plugin, pinned and tooling versions; warn when they disagree.
-2. `git fetch origin`, then `aia verify --base origin/main --out build` (add `--readiness auto` on an
-   `aia/handoff-*` branch, and `--github` when `gh auth status` succeeds). It writes `build/verify.json` and
-   `build/verify.md`, and never refuses to run.
-3. Report errors, warnings and advice. Mark each error as introduced or already on `main` (`onBase`), and as
+2. `git fetch origin`, then `aia verify --base origin/main --out build`. Add `--readiness auto` on an
+   `aia/handoff-*` branch, and `--github` when `gh auth status` succeeds. With `--github`, also add `--pr <n>` when
+   `gh pr view --json number --jq .number` finds the branch's pull request, and `--not-last` on a part of a split
+   issue other than the last (ADR-14). It writes `build/verify.json` and `build/verify.md`, and never refuses to run.
+3. Report the line that says whether the GitHub checks ran, against which repository and pull request, or why not.
+   Then report errors, warnings, advice and information. Mark each error as introduced or already on `main` (`onBase`), and as
    deferrable or not. Each code is explained in the methodology's `docs/findings.md`.
 4. **AI advice**, unless the participant passed `--no-ai`: compare the change (`git diff origin/main...HEAD`) with
    the sources. Check the ADR content against the model, the Arc42 narratives against the model, and each requirement

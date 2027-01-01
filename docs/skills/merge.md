@@ -38,7 +38,8 @@ Warnings and advice do not stop it. It never merges the pull request itself.
 
 ## Runs
 
-`git fetch`, `git merge origin/main`, `git push`, `gh pr create` or `gh pr edit`; `aia assemble` and `aia verify`.
+`git fetch`, `git merge origin/main`, `git push`, `gh pr create` or `gh pr edit`; `aia assemble` and `aia verify`, with
+the GitHub checks when a token is available, so the body counts what the CI check counts (#95).
 
 ## Leaves behind
 
