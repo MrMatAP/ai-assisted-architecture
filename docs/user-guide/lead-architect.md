@@ -78,7 +78,8 @@ their visibility, access or settings.
    may delete the pin of an agent it does not use; the upgrade then leaves it deleted and moves only the pins present.
    It also writes the issue forms and creates the labels the new release adds.
 3. Read the findings it reports: findings that a new release adds on existing content are warnings, not errors.
-4. Merge the pull request, and tell participants to update their plugin.
+4. Merge the pull request, and tell participants to update their plugin. One machine runs one methodology release at
+   a time (see [Agents](reference.md#agents)), so upgrade the other instances you work on from the same machine too.
 
 ## I want to chart the work
 

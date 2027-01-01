@@ -49,6 +49,11 @@ An instance may delete the pin of an agent it does not use; upgrades and configu
 move only the pins present. Bootstrap writes the agent instructions into `AGENTS.md`, which all three read. In Codex
 CLI the narrative reviewer cannot be limited to read-only tools; its instructions forbid edits, and the session's sandbox is the only other guard.
 
+> **Note** one machine runs one methodology release at a time. Claude Code keeps one `aia` marketplace per user, so the
+> plugin follows the instance whose marketplace was added last. Instances on one machine should pin the same release.
+> After upgrading one of them, upgrade the others too, or reinstall the plugin from an instance's pin before working
+> in it. The launcher warns when the plugin's release differs from the instance's pin, and prints the commands.
+
 ## Branches
 
 | **Branch**                    | **Created by**      | **Purpose**                                           |
