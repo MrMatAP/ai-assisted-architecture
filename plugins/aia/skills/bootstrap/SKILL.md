@@ -88,5 +88,8 @@ Repeat the full set of answers back and wait for confirmation.
 
 - Print `aia bootstrap checklist`: the repository settings the instance needs, which bootstrap never changes. Ask the
   participant to mark any the plan does not support "by convention".
+- Report whether the repository allows forking: `gh api repos/<owner>/<repo> --jq .allow_forking`. If it does, say
+  that approval and comment runs of the `aia-pr` check use the repository's own token, and that GitHub lets forking be
+  turned off only for private or internal repositories of an organisation (ADR-93). Change nothing.
 - Tell every participant to install the plugin once per clone: open the repository in Claude Code and accept the `aia`
   marketplace and plugin that `.claude/settings.json` offers, or run `/plugin install aia@aia`.

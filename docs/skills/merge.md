@@ -42,4 +42,5 @@ Warnings and advice do not stop it. It never merges the pull request itself.
 
 ## Leaves behind
 
-An open or updated pull request, and its link.
+An open or updated pull request, and its link. An approval or a withdrawal on it re-runs the `aia-verify` check by
+itself (ADR-93); re-running it by hand, which needs "Actions: write", is the lead architect's fallback.

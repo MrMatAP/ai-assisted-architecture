@@ -173,6 +173,10 @@ recorded as a self-approval. An approval counts only from an expert on the roste
 element's engineer, or the lead architect. Anyone else's is ignored, and `/aia:verify` lists it with the reason in its
 pull request comment, as information that never blocks.
 
+Each approval or withdrawal, as a review or as a comment, re-runs the `aia-verify` check, so the pull request's status
+and its verify comment follow it within minutes. That run gives no AI advice, and the advice of the last change stays
+in the comment. If the check does not update, ask the lead architect to re-run it.
+
 What an approval covers depends on the role: see [Expert](expert.md#what-your-approval-covers),
 [Engineer](engineer.md#i-want-a-change-to-what-i-build) and
 [Lead architect](lead-architect.md#i-want-to-act-for-another-role).
