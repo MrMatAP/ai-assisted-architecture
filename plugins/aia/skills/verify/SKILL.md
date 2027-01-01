@@ -22,5 +22,7 @@ Specified in `docs/skills/verify.md` of the methodology (ADR-7). Read `<skill>/r
    wrote them (ADR-68), with `<skill>/references/NARRATIVE-STYLE.md` and `<skill>/references/RULES.md` in its brief
    (ADR-100), and report each finding as **AIA-A002** advice with its rating in full, critical first.
 5. For each introduced error, offer to fix it, or for a deferrable one to draft an entry in `docs/deferrals.yml`:
-   `- finding: <fingerprint>`, `issue: <follow-up issue>`, `reason: …`. Offer to open the follow-up issue. Change
+   `- finding: <fingerprint>`, `issue: <follow-up issue>`, `reason: "…"`, the reason always a double-quoted string
+   (an unquoted ` #` starts a YAML comment and cuts it short). An entry replaces the `[]` of a file with no deferrals.
+   Offer to open the follow-up issue. Change
    a file only when the participant accepts.
