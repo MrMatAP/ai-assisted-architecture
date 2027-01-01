@@ -90,8 +90,9 @@ their visibility, access or settings.
 2. Add the questions you already know as tickets. Each ticket carries the taxonomy labels that apply; it needs none to
    begin with, because labels may result from the grilling. When you define a topic to grill, add the discipline
    labels that apply, so the experts concerned are asked.
-3. Keep the map current as participants resolve tickets: each resolution adds a line to it, and new questions add
-   tickets.
+3. Keep the map current as participants resolve tickets: each resolution adds a line to it. For a new question, ask
+   `/aia:discover` to add a ticket to the map: it phrases the ticket with you, labels it and links it, without
+   charting again.
 4. Triage issues that others open outside the map. New ones carry `needs-triage`. Attach each to the map, keep it on its
    own, or close it as `wontfix`. Experts may triage issues for their discipline too.
 5. Give a component or flow a sub-map only when its questions no longer fit on the root map.

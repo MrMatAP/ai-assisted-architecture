@@ -38,3 +38,8 @@ test('a comment that is not a resolution, or lacks a section, is reported', () =
     const r = parseResolution(COMMENT.replace(/### Alternatives[\s\S]*?### Follow-ups/, '### Follow-ups'))
     assert.deepEqual(r.problems, ['the section "Alternatives" is missing'])
 })
+
+test('a relayed contributor may be written "Name (via @login)" (#103)', () => {
+    const r = parseResolution(COMMENT.replace('- { name: Jane Example, via: lead-login }', '- Olu Example (via @carol-login)'))
+    assert.deepEqual(r.contributors, ['lead-login', { name: 'Olu Example', via: 'carol-login' }])
+})

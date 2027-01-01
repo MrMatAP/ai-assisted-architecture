@@ -54,6 +54,9 @@ export function parseResolution(text) {
                 return c
             }
         }
+        // "Olu (via @carol)", the readable form of { name, via } (#103).
+        const relayed = /^(.+?)\s+\(via\s+@?([A-Za-z0-9-]+)\)$/.exec(c)
+        if (relayed) return { name: relayed[1].trim(), via: relayed[2] }
         return c.replace(/^@/, '')
     })
     const followUps = bullets(sections['Follow-ups'] ?? '').flatMap((f) => (/#(\d+)/.exec(f) ? [Number(/#(\d+)/.exec(f)[1])] : []))

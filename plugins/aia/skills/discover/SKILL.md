@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Run Discovery for an AI-Assisted Architecture instance. Chart the root map or a sub-map (lead architect), or take a named ticket or the next ticket on the frontier and grill it to a resolution comment, locally or on the issue. Use for "chart the map", "next ticket", "grill issue N", or resuming an interrupted grilling.
+description: Run Discovery for an AI-Assisted Architecture instance. Chart the root map or a sub-map, or add one ticket to a map (lead architect), or take a named ticket or the next ticket on the frontier and grill it to a resolution comment, locally or on the issue. Use for "chart the map", "add a ticket to map N", "next ticket", "grill issue N", or resuming an interrupted grilling.
 ---
 
 # /aia:discover
@@ -44,9 +44,22 @@ With `{repo}` from `gh repo view --json nameWithOwner --jq .nameWithOwner`:
 4. Create the map (`gh issue create --label wayfinder:map`) with the sections **Destination**, **Notes**, **Decisions
    so far** (empty), **Not yet specified** (the fog) and **Out of scope**.
 5. Create the tickets you can phrase sharply now, as sub-issues with their type and taxonomy labels. Propose labels for
-   elements that do not exist yet (`gh label create component::<slug> --color <proposed colour> --description "Proposed, not yet in the model"`).
+   elements that do not exist yet with `aia label propose <kind>::<slug>`, which takes the colour from `brand.json`.
    Wire the blocking links in a second pass, once every ticket has an id.
 6. Stop. Charting resolves no ticket.
+
+## Add a ticket to a map (lead architect)
+
+For "add a ticket to map #<n>", when one question is new and the map is otherwise current.
+
+1. Refuse unless the current user is `roles.lead_architect` in `aia.json`, and unless #<n> carries `wayfinder:map`.
+2. Read the map body and its tickets' titles. Phrase the ticket sharply with the lead architect in one round: its
+   title, question, type and taxonomy labels, and which tickets block it or it blocks. Refuse a duplicate of an open
+   ticket on the map; offer to name that one instead. An existing issue may be attached instead of a new one.
+3. Create it (`gh issue create`) with its labels, proposing labels for elements that do not exist yet as in charting,
+   add it as a sub-issue of #<n>, and wire its blocking links.
+4. If the ticket comes out of the fog, move its line from **Not yet specified** in the map body; change nothing else
+   in the map. Stop: adding a ticket resolves nothing.
 
 ## Work a ticket (any participant)
 
@@ -96,7 +109,7 @@ With `{repo}` from `gh repo view --json nameWithOwner --jq .nameWithOwner`:
      ### Follow-ups
      - #<n> <title>
      ### Contributors
-     - <login>, or { name: <name>, via: <facilitator login> }
+     - @<login>, or <name> (via @<facilitator login>)
      ```
 
      Leave a section with "None" rather than dropping it. Terms the grilling settled go into **Decision** as
