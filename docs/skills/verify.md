@@ -23,8 +23,8 @@ With the pull request's GitHub data it also compares the lead architect with `ma
 
 ## Asks
 
-Nothing by default. For each introduced error, it offers to fix it or to draft a deferral entry with its follow-up
-issue. It changes a file only when the participant accepts.
+Nothing by default. For each introduced error, it offers to fix it or to draft a deferral entry, its reason quoted,
+with its follow-up issue. It changes a file only when the participant accepts.
 
 ## Refuses or stops when
 

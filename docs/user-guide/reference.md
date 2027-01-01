@@ -182,8 +182,11 @@ an ADR, an internal node outside any component, and label names that are not uni
 ```yaml
 - finding: AIA-E021 checkout/R-3
   issue: 57
-  reason: Latency budget to be agreed with the payments team.
+  reason: "Latency budget to be agreed with the payments team (see #57)."
 ```
+
+Quote the reason: in YAML, ` #` starts a comment, so an unquoted reason that mentions an issue is cut short there. An
+instance with no deferrals has an empty list, `[]`, in the file, or no file at all.
 
 ### Review ratings
 
