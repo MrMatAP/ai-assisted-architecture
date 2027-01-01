@@ -60,7 +60,8 @@ export async function run(args) {
         .map((name) => ({ name, ahead: Number((git(project, ['rev-list', '--count', `origin/${name}..${name}`], { allowFail: true }) ?? git(project, ['rev-list', '--count', `${name}`, '--not', '--remotes'], { allowFail: true }) ?? '0').trim()) }))
     for (const b of unpushedBranches(branches, number)) console.error(`warning: the local branch ${b} has unpushed commits; it is not deleted`)
     if (dry) {
-        console.log(`would unassign ${issue.assignees.map((a) => `@${a}`).join(', ')} from #${number}`)
+        console.log(`would unassign ${issue.assignees.map((a) => `@${a}`).join(', ')} from #${number} and comment:\n`)
+        console.log(releaseComment({ caller, assignees: issue.assignees, reason }))
         return 0
     }
     for (const a of issue.assignees) gh(['issue', 'edit', String(number), ...R, '--remove-assignee', a])

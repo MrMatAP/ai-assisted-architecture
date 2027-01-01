@@ -3,7 +3,8 @@
 ## Purpose and who uses it
 
 Runs Discovery (ADR-11):
-- **The lead architect** charts the root map, or a sub-map.
+- **The lead architect** charts the root map, or a sub-map, and adds a single ticket to a map once it is charted
+  (#103).
 - **Any participant** takes a named ticket, or the next ticket on the frontier, and grills it to a resolution.
 
 The skill is the methodology's own adaptation of wayfinding, grilling and domain modelling.
@@ -24,7 +25,7 @@ Any branch; it changes no files in the repository. The issue tracker is the inst
 
 - **On GitHub:**
   - the claim (the participant as assignee)
-  - the taxonomy labels
+  - the taxonomy labels, with proposed labels in the brand's colour (`aia label propose`)
   - for `aia:on-issue` tickets, the rounds as comments
   - the resolution comment (template of ADR-11)
   - the map line

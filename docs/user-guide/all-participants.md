@@ -84,7 +84,8 @@ When the participant who claimed an issue asks for it, the issue is labelled `ai
 comment, and you are mentioned when you are an approver or an expert concerned.
 
 1. Read the issue's latest round of questions. Each has a recommended answer.
-2. Reply in a comment. Say where you disagree with the recommendation and why; a bare "yes" accepts it.
+2. Reply in a comment. Say where you disagree with the recommendation and why; a bare "yes" accepts it. No signature
+   is needed: your login is the record. You may answer a question you asked yourself, like anyone else.
 3. Wait for the next round or for the resolution comment.
 
 If you have no GitHub account, a facilitator sends you the rounds, for example by email, and posts your replies on your
