@@ -153,7 +153,9 @@ You may assume every role, and you are the fallback for all of them.
    [What an approval is](all-participants.md#what-an-approval-is) describes.
 2. **Override.** Your approval overrides missing ones; use it knowingly, and say why in the comment.
 3. **Know what enforcement changes.** With `review.approvals` set to `enforced`, a missing approval blocks the merge,
-   and yours is the way past it. With `ignore`, approvals play no part, and `/aia:verify` says so once.
+   and yours is the way past it. An approval also lapses when a later commit changes the approved ADR or a model
+   fragment it names, and `/aia:verify` says whose approval to ask for again. It relies on the ruleset requiring the
+   `aia-verify` check; `/aia:verify` adds a notice when it does not. With `ignore`, approvals play no part, and `/aia:verify` says so once.
 
 You typically wear an expert hat as well, and you may approve your own decisions; set `review.lead_self_approval` to
 `false` in `aia.json` to stop that.

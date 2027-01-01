@@ -222,3 +222,21 @@ test('with approvals ignored, verify says so once; review.enforce is a deprecati
     assert.ok(!r.info.some((i) => /No approvals/.test(i)))
     assert.deepEqual(r.notices.filter((n) => /deprecated/.test(n)), ['review.enforce is deprecated: it reads as review.approvals "enforced"; /aia:bootstrap rewrites it (ADR-120).'])
 })
+
+test('the last change of an ADR or its model leaves merges out (ADR-120, #137)', async (t) => {
+    const { lastChangesOf } = await import('../src/verify/engine.mjs')
+    const { loadInstance } = await import('../src/verify/checks.mjs')
+    const dir = copyFixture(t)
+    gitInit(dir)
+    const mergeBase = sh(dir, 'git', 'rev-parse', 'HEAD').trim()
+    sh(dir, 'git', 'switch', '-q', '-c', 'aia/3-x')
+    const adr3 = loadInstance(dir, { validateWithCalm: false }).adrs.find((a) => a.data.id === 'ADR-3')
+    assert.deepEqual(lastChangesOf(dir, mergeBase, [adr3]), {}, 'nothing changed yet')
+    const named = ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => adr3.data[k] ?? [])[0]
+    editJson(join(dir, `docs/model/nodes/${named}.json`), (n) => {
+        n.description = 'changed after the approval'
+    })
+    commit(dir, 'change a named element')
+    const head = sh(dir, 'git', 'rev-parse', 'HEAD').trim()
+    assert.equal(lastChangesOf(dir, mergeBase, [adr3])['ADR-3'].sha, head)
+})
