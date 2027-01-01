@@ -3,7 +3,8 @@
 ## Purpose and who uses it
 
 Checks the architecture for consistency (ADR-7). Used by any participant; also run by `/aia:catchup`, `/aia:merge`,
-`/aia:start` and `/aia:handoff`.
+`/aia:start` and `/aia:handoff`. The same check runs in CI as `aia-verify` on every change to a pull request, and
+again on every approval or withdrawal, without AI advice (ADR-93).
 
 ## Preconditions
 

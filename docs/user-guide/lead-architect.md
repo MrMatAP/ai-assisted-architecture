@@ -51,9 +51,18 @@ their visibility, access or settings.
      branch up to date, and forbids force pushes and deletion
    - squash merging only, auto-merge allowed, and head branches deleted automatically
    - GitHub Actions allowed to create pull requests
+   - a token of yours that can re-run workflows ("Actions: write"), for when an approval does not re-run the
+     `aia-verify` check by itself
 
    Where your GitHub plan does not offer branch protection, these rules hold by convention and `aia-verify` runs as an
    advisory check.
+
+   Prefer a private repository in an organisation, with forking turned off. An approval or a comment re-runs the
+   `aia-verify` check with the repository's own token, and GitHub lets forking be turned off only for private or
+   internal repositories of an organisation. The skill reports whether forking is allowed, and changes nothing.
+
+   The smallest setup, with no AI advice in CI and no enforced approvals, is fully supported: approvals still re-run
+   the check, and nothing needs an API key.
 6. Tell every participant to trust the folder and install the plugin once per clone, with the install command in
    [Choose how to be grilled](all-participants.md#choose-how-to-be-grilled).
 

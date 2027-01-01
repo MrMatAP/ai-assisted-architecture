@@ -3,6 +3,10 @@
 #
 # Reports the aia-verify commit status, check annotations and one comment on the pull request that it keeps up to
 # date. AI advice runs only when verify.ai_advice_in_ci is on in aia.json and the caller passes anthropic-api-key.
+#
+# An approval or a withdrawal (a pull request review, or an issue comment with ADR-74's phrases) re-runs it (ADR-93).
+# Such an approval run resolves the pull request itself, skips AI advice, and keeps the AI advice of the last full run
+# in the comment.
 name: aia-pr
 
 on:
@@ -37,15 +41,28 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      PR: ${{ github.event.pull_request.number }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      BASE_REF: ${{ github.event.pull_request.base.ref }}
-      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+      APPROVAL_RUN: ${{ github.event_name != 'pull_request' }}
     steps:
     - name: Check out the pull request
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
+        # An issue comment runs on the default branch; check out the pull request's merge ref as a change would.
+        ref: ${{ github.event_name == 'issue_comment' && format('refs/pull/{0}/merge', github.event.issue.number) || '' }}
+    - name: Resolve the pull request
+      env:
+        EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        EVENT_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        EVENT_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      run: |
+        # An approval run reads the current head, which may have moved since the review or comment.
+        if [ "$APPROVAL_RUN" = true ]; then
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid,baseRefName,headRefName \
+            --jq '"HEAD_SHA=\(.headRefOid)\nBASE_REF=\(.baseRefName)\nHEAD_REF=\(.headRefName)"' >> "$GITHUB_ENV"
+        else
+          { echo "HEAD_SHA=${EVENT_HEAD_SHA}"; echo "BASE_REF=${EVENT_BASE_REF}"; echo "HEAD_REF=${EVENT_HEAD_REF}"; } >> "$GITHUB_ENV"
+        fi
     - name: Set up Node
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
@@ -78,7 +95,7 @@ jobs:
             console.log(`::${level} ${f.file ? `file=${f.file},` : ""}title=${f.code}::${esc(f.message)}`)
           }'
     - name: AI advice
-      if: ${{ env.AI_ADVICE == 'true' }}
+      if: ${{ env.AI_ADVICE == 'true' && env.APPROVAL_RUN != 'true' }}
       env:
         ANTHROPIC_API_KEY: ${{ secrets.anthropic-api-key }}
         CLAUDE_CODE_VERSION: ${{ inputs.claude-code-version }}
@@ -96,14 +113,19 @@ jobs:
       if: always()
       run: |
         [ -f build/verify.md ] || exit 0
+        id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
+          --jq '[.[] | select(.body | startswith("<!-- aia-verify -->"))][0].id // empty' | head -n 1)
+        # An approval run keeps the AI advice of the last full run.
+        if [ "$APPROVAL_RUN" = true ] && [ -n "$id" ]; then
+          gh api "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" --jq .body \
+            | awk '/^### AI advice$/ { on = 1; next } on && /^<sub>/ { exit } on { line[++n] = $0; if ($0 != "") last = n } END { for (i = 1; i <= last; i++) if (i > 1 || line[i] != "") print line[i] }' > build/advice.md
+        fi
         {
           echo '<!-- aia-verify -->'
           cat build/verify.md
           if [ -s build/advice.md ]; then echo; echo '### AI advice'; echo; cat build/advice.md; fi
           echo; echo "<sub>Commit ${HEAD_SHA:0:7} · tooling ${AIA_PACKAGE}</sub>"
         } > build/comment.md
-        id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
-          --jq '[.[] | select(.body | startswith("<!-- aia-verify -->"))][0].id // empty' | head -n 1)
         body=$(jq -Rs '{body: .}' build/comment.md)
         if [ -n "$id" ]; then
           echo "$body" | gh api "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -X PATCH --input - --silent

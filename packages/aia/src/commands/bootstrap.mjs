@@ -23,6 +23,8 @@ export const CHECKLIST = `Repository settings for this instance (bootstrap chang
 - [ ] Squash merging only, with "Pull request title and description" as the default commit message; auto-merge
       allowed (for build.auto_merge); head branches deleted automatically.
 - [ ] Actions: "Allow GitHub Actions to create and approve pull requests".
+- [ ] The lead architect's token can re-run workflows (Actions: write), the fallback when an approval does not start
+      the aia-pr check by itself (ADR-93).
 - [ ] Every participant installs the plugin once per clone: open the repository in Claude Code and accept the aia
       marketplace and plugin it offers (from .claude/settings.json), or run /plugin install aia@aia.
 Mark an item "by convention" where the plan does not support it.`

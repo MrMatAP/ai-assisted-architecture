@@ -35,3 +35,33 @@ test('every skill the methodology specifies is in the plugin, and nothing else',
         assert.match(text, /RULES\.md/, `${s} reads the shared rules`)
     }
 })
+
+test('an approval or a withdrawal re-runs the aia-pr check, and nothing else does (ADR-93)', async () => {
+    const { parse } = await import('yaml')
+    const stub = parse(readFileSync(new URL('aia-pr.yml', TEMPLATES), 'utf8'))
+    assert.deepEqual(stub.on.pull_request.types, ['opened', 'synchronize', 'reopened', 'ready_for_review'])
+    assert.deepEqual(stub.on.pull_request_review.types, ['submitted', 'edited', 'dismissed'])
+    assert.deepEqual(stub.on.issue_comment.types, ['created', 'edited', 'deleted'])
+    const job = stub.jobs.aia
+    // A comment counts only on a pull request, and only with ADR-74's phrases on its first line.
+    assert.match(job.if, /github\.event_name != 'issue_comment'/)
+    assert.match(job.if, /github\.event\.issue\.pull_request/)
+    assert.match(job.if, /startsWith\(github\.event\.comment\.body, '\*\*Approved\*\*'\)/)
+    assert.match(job.if, /startsWith\(github\.event\.comment\.body, '\*\*Withdrawn\*\*'\)/)
+    // The group is on the job, so a skipped comment cancels nothing; approval runs have a group of their own.
+    assert.equal(stub.concurrency, undefined)
+    assert.match(job.concurrency.group, /'change' \|\| 'approval'/)
+    // Approval runs get no API key.
+    assert.match(job.secrets['anthropic-api-key'], /github\.event_name == 'pull_request' && secrets\.ANTHROPIC_API_KEY/)
+
+    const reusable = parse(readFileSync(new URL('../.github/workflows/aia-pr.yml', import.meta.url), 'utf8'))
+    const steps = reusable.jobs.verify.steps
+    const step = (name) => steps.find((s) => s.name === name)
+    assert.match(reusable.jobs.verify.env.PR, /github\.event\.issue\.number/)
+    assert.match(step('Check out the pull request').with.ref, /refs\/pull\/\{0\}\/merge/)
+    assert.match(step('Resolve the pull request').run, /gh pr view/)
+    assert.match(step('AI advice').if, /env\.APPROVAL_RUN != 'true'/)
+    assert.match(step('Comment on the pull request').run, /APPROVAL_RUN" = true/)
+    // Event values reach the shell through env, never by interpolation.
+    for (const s of steps) if (s.run) assert.doesNotMatch(s.run, /\$\{\{\s*github\.event\./, s.name)
+})

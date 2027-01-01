@@ -134,3 +134,17 @@ test('the challenge labels and issue form are part of bootstrap, and an upgrade 
     assert.ok(written.includes('.github/ISSUE_TEMPLATE/aia-challenge.yml'))
     assert.match(read(dir, '.github/ISSUE_TEMPLATE/aia-challenge.yml'), /Challenges: #/)
 })
+
+test('upgrade writes the approval triggers into an older aia-pr stub (ADR-93)', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    const stub = join(dir, '.github', 'workflows', 'aia-pr.yml')
+    writeFileSync(stub, read(dir, '.github/workflows/aia-pr.yml').replace(/  pull_request_review:[\s\S]*?(?=\n\n)/, ''))
+    assert.doesNotMatch(read(dir, '.github/workflows/aia-pr.yml'), /pull_request_review/)
+    const written = upgrade(dir, { version: '0.2.0', sha: '2'.repeat(40) })
+    assert.ok(written.includes('.github/workflows/aia-pr.yml'))
+    const text = read(dir, '.github/workflows/aia-pr.yml')
+    assert.match(text, /pull_request_review:/)
+    assert.match(text, /issue_comment:/)
+    assert.match(text, /@2{40} # v0\.2\.0/)
+})

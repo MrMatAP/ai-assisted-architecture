@@ -60,5 +60,6 @@ marketplace `ref` in `.claude/settings.json`. An agent pin the instance deleted 
 ## Leaves behind
 
 A commit on `aia/bootstrap` or the current branch, optionally its pull request. Also a checklist of the repository
-settings from ADR-14, each marked "by convention" where the plan does not support it. Finally it tells every participant
+settings from ADR-14, each marked "by convention" where the plan does not support it, and, as information, whether
+the repository allows forking (ADR-93). Finally it tells every participant
 to install the plugin once per clone at project scope.
