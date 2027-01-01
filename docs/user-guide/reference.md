@@ -82,7 +82,7 @@ split into several ADRs, every pull request but the last says `Refs #<issue>` an
 | `aia:after-handoff`            | An open question that may stay open past hand-off (lead architect only)                      |
 | `eng-spec`                     | An engineering spec issue, published by the build                                            |
 | `aia:challenge`                | An issue in which an engineer challenges an engineering spec                                 |
-| `aia:challenged`               | An engineering spec issue while an open challenge names it, set by the build                 |
+| `aia:challenged`               | An engineering spec issue while an open challenge names it, set when the challenge changes   |
 
 ## Files and folders of an instance
 

@@ -24,6 +24,7 @@ export const CODES = {
     'AIA-W006': { severity: 'warning', deferrable: false, adr: 'ADR-10', title: "A proposed label on a decision's issue that no element named in its ADR matches" },
     'AIA-W008': { severity: 'warning', deferrable: true, adr: 'ADR-72', title: 'A change of the lead architect without the approval of the outgoing or the incoming lead architect (both, and an error, with review.enforce)' },
     'AIA-W009': { severity: 'warning', deferrable: false, adr: 'ADR-76', title: 'An engineering spec issue edited by hand, with no open challenge, on a pull request that touches its element' },
+    'AIA-W010': { severity: 'warning', deferrable: false, adr: 'ADR-98', title: 'A boundary relationship of a component, introduced or changed, without a protocol or a specification reference' },
     'AIA-A001': { severity: 'advice', deferrable: false, adr: 'ADR-7', title: 'AI advice: ADR content, a narrative or a requirement that does not match the model or its ADR' },
     'AIA-A002': { severity: 'advice', deferrable: false, adr: 'ADR-68', title: 'AI advice: a finding of the narrative review, rated critical, warning or suggestion' },
     'AIA-W007': { severity: 'warning', deferrable: false, adr: 'ADR-10', title: 'A proposed label older than labels.proposed_stale_days' }

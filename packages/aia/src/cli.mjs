@@ -18,6 +18,7 @@ export const commands = {
     sync: (args) => import('./commands/sync.mjs').then((m) => m.run(args)),
     'leak-check': (args) => import('./commands/leak-check.mjs').then((m) => m.run(args)),
     notify: (args) => import('./commands/notify.mjs').then((m) => m.run(args)),
+    challenged: (args) => import('./commands/challenged.mjs').then((m) => m.run(args)),
     bootstrap: (args) => import('./commands/bootstrap.mjs').then((m) => m.run(args)),
     resolution: (args) => import('./commands/resolution.mjs').then((m) => m.run(args)),
     'adr-draft': (args) => import('./commands/adr-draft.mjs').then((m) => m.run(args)),

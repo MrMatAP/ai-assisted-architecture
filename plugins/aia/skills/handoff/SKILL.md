@@ -10,14 +10,16 @@ first, where `<skill>` is the folder of this file. `aia` means the launcher `nod
 
 1. Ask which elements to hand off. For a flow, offer the internal components it touches that are not handed off yet
    (readiness criterion 7).
-2. `git fetch origin && git switch -c aia/handoff-<first-id> origin/main`.
+2. `git fetch origin`. If `aia/handoff-<first-id>` exists locally, from an earlier refused run, switch to it and go on
+   from its spec edits (ADR-98); otherwise `git switch -c aia/handoff-<first-id> origin/main`.
 3. For each element, ask for its engineer (a GitHub login) and, for a component, its runtime
    contacts (Ops team, Ops head, hotline; `runtime_defaults` in `aia.json` fill what is left out). Suggest the experts
    on the roster for its disciplines, those for `operations` included. Accept a login that `gh api users/<login>` does not know, or a team name, with a
    warning.
 4. `aia handoff --id <id> --engineering <login> [--ops-team …] [--ops-head …] [--hotline …]` for each element.
 5. `aia verify --base origin/main --readiness auto --github --out build`, and report the line that says whether the
-   GitHub checks ran; without them, criteria 3 and 6 are not checked. If any **AIA-E014** remains, **stop**. List
-   the failing criteria per element and leave the branch for the participant to fix or abandon.
+   GitHub checks ran; without them, criteria 3 and 6 are not checked. If any **AIA-E014** remains, commit the spec edits
+   (`Hand off: <ids> (not ready)`), do not push, and **stop**. List the failing criteria per element, and tell the
+   participant to fix them and run `/aia:handoff` again, which resumes on this branch (ADR-98).
 6. Commit (`Hand off: <ids>`), then follow `/aia:merge`. The title is `Hand off: <ids>`, and the lead architect's
    approval declares the hand-off. Once it merges, the build publishes each element's `eng-spec` issue.

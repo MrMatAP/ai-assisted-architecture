@@ -94,7 +94,8 @@ their visibility, access or settings.
    own, or close it as `wontfix`. Experts may triage issues for their discipline too.
 5. Give a component or flow a sub-map only when its questions no longer fit on the root map.
 6. Mark an open question that may be settled during engineering with `aia:after-handoff`, so it does not hold back
-   hand-off.
+   hand-off. The label holds for every element the question concerns; when it may wait for some of them but not for
+   others, split it into one ticket per case.
 
 ## I want to approve a deferral
 
@@ -124,7 +125,10 @@ A deferral that is no longer needed shows up as a warning; ask the author to rem
    omit them.
 3. Run `/aia:handoff` for the element. A flow is handed off with or after all its components, so name them together.
    The skill records the engineer and the runtime contacts, sets the hand-off date and runs the readiness check, then opens the pull request.
-4. Resolve the criteria the check reports as failing, then review the pull request.
+4. Resolve the criteria the check reports as failing. A refused hand-off keeps its edits committed on the branch and
+   unpushed; fix the criteria and run `/aia:handoff` again, which resumes there. Then review the pull request. Each
+   boundary relationship needs a protocol and a specification reference; `/aia:verify` warns about missing ones
+   (AIA-W010) as soon as a decision introduces them.
 5. Approve it. Your approval declares the hand-off. After the merge, the build publishes the engineering spec as an
    issue assigned to the engineer (see [how a spec reaches the engineer](engineer.md#how-a-spec-reaches-you)).
 

@@ -56,7 +56,7 @@ const LABELS = [
     { name: 'aia:on-issue', color: 'bfdadc', description: 'Grilling happens in the comments of this issue' },
     { name: 'aia:after-handoff', color: 'bfdadc', description: 'May stay open past hand-off (lead architect only)' },
     { name: 'aia:challenge', color: 'd93f0b', description: 'Challenges an engineering spec (ADR-76)' },
-    { name: 'aia:challenged', color: 'd93f0b', description: 'An open challenge names this engineering spec (set by the build)' }
+    { name: 'aia:challenged', color: 'd93f0b', description: 'An open challenge names this engineering spec (kept current by aia-notify and the build)' }
 ]
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)

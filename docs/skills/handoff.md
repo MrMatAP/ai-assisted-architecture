@@ -27,8 +27,9 @@ In each spec source's front-matter: `owners` (the engineer, the runtime contacts
 
 ## Refuses or stops when
 
-The readiness check fails; it shows which criteria fail and for which element, and leaves the branch for the participant
-to fix or abandon.
+The readiness check fails; it shows which criteria fail and for which element, commits the spec edits on the branch
+without pushing them, and tells the participant to fix the criteria and run it again, which resumes on that branch
+(ADR-98).
 
 ## Runs
 
