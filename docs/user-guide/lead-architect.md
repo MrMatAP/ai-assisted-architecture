@@ -1,7 +1,7 @@
 # Lead architect
 
-This page is for the lead architect. It builds on [All participants](all-participants.md) and covers only the tasks of
-the lead architect. It assumes you have read [Concepts](concepts.md).
+The specific tasks for the lead architect described here build on what applies to [all 
+participants](all-participants.md). It is assumed you are familiar with the general [Concepts](concepts.md) of the methodology.
 
 This page covers:
 

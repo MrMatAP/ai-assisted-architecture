@@ -1,8 +1,7 @@
 # Engineer
 
-This page is for the engineers who build and change a component or flow. It builds on
-[All participants](all-participants.md) and covers only the tasks of an engineer. It assumes you have read
-[Concepts](concepts.md).
+The specific tasks for engineers described here build on what applies to [all 
+participants](all-participants.md). It is assumed you are familiar with the general [Concepts](concepts.md) of the methodology.
 
 This page covers:
 

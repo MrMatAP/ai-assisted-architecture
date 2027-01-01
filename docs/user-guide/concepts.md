@@ -79,7 +79,7 @@ of the team applying it.
   their behalf, stating who answered.
 - An **engineer** builds and changes a component or flow, and its engineering spec is assigned to them at hand-off. A
   flow's engineer is responsible for its end-to-end verification and coordinates the engineers of its components.
-- The people who operate a component are recorded as its **runtime contacts** in the instance configuration: an Ops
+- The people who operate a component are recorded as its **runtime contacts** in engineering spec: an Ops
   team, an Ops head and a hotline. Segregation of duties (SoD) rules may keep them off the repository.
 - A **project manager** gets the engineering specs implemented and monitors progress.
 
@@ -95,8 +95,7 @@ Approvals on engineering specs for components or flows that have been handed off
 handed off to. The lead architect can always approve on behalf of anyone or as an override. The reason for this is
 practical: engineers are rarely known until the whole architecture has settled, so ownership cannot rest on the people who will build and run a component.
 
-An approval or confirmation of consultancy is given by approving a pull request review, or a comment whose first line
-starts with `**Approved**` or `**Consulted**` respectively.
+An approval is given by approving a pull request review, or a comment whose first line starts with `**Approved**`.
 
 ## An Instance
 

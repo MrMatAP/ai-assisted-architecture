@@ -1,8 +1,7 @@
 # Expert
 
-This page is for experts of a discipline such as compliance, security or operations. It builds on
-[All participants](all-participants.md) and covers only the tasks of an expert. It assumes you have read
-[Concepts](concepts.md).
+The specific tasks for experts described here build on what applies to [all participants](all-participants.md). It 
+is assumed you are familiar with the general [Concepts](concepts.md) of the methodology.
 
 This page covers:
 
