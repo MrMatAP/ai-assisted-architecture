@@ -52,9 +52,22 @@ needs missing?
 
 ### When disciplines disagree
 
-Raise the disagreement on the issue, where every expert concerned can see it, and say which requirement each side
-protects. The lead architect is the fallback for every role and may approve on behalf of anyone or override a missing
-approval (see [I want to act for another role](lead-architect.md#i-want-to-act-for-another-role)).
+A disagreement between disciplines is settled on the issue, before the resolution, never argued in the pull request.
+
+1. During the grilling, answer the question and give your reason. When experts still differ after a further round,
+   the question is marked *disputed* and the lead architect is asked to decide. No resolution is posted until they
+   have.
+2. The lead architect decides, even when they hold one of the positions. The resolution records each position they
+   decided against under **Dissent**: who held it, the discipline, the position, the reason and the decision. The ADR
+   keeps it under *Considered Options*, credited to you.
+3. If you disagree with a resolution already posted, reply to it with `**Objection**` followed by your reason. A
+   thumbs-down alone carries no reason and does not count as one. `/aia:start` refuses to draft the decision while
+   your objection is not recorded under **Dissent** when approvals are enforced; otherwise it shows the objection, and
+   the pull request lists it. A revised resolution starts over: object again if it does not settle your point.
+
+In the pull request, an objection to the substance of the decision sends the ticket back to Discovery. An objection
+that the pull request does not match the resolution is an ordinary review comment. The lead architect's approval
+covers a recorded dissent (see [I want to act for another role](lead-architect.md#i-want-to-act-for-another-role)).
 
 ## What your approval covers
 

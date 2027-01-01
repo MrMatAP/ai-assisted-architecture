@@ -40,6 +40,9 @@ issue is split into several ADRs.
 - The issue has no resolution comment.
 - A pull request is already linked.
 - A local branch for the issue exists; it offers to switch to it.
+- A person concerned has an `**Objection**` to the latest resolution that no **Dissent** entry records, and approvals
+  are enforced (ADR-119). With `notification` it stops, shows each objection and goes on only when the participant
+  confirms; with `ignore` it lists them.
 
 It warns about missing confirmations, without requiring them. A local branch with unpushed commits is reported, never
 deleted.

@@ -17,8 +17,10 @@ Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `<s
    issue and a reason, quoted as in `/aia:verify` (the lead architect approves deferrals in review). Warnings and advice do not stop the merge.
 4. Contributors' names and ids for the trailers: for each login in the ADR's `claimed_by` and `contributors`,
    `gh api users/<login> --jq '{id, name}'`; write `{ "<login>": { "id": …, "name": … } }` to `build/users.json`.
-5. `aia pr-body --base origin/main --verify build/verify.json --users build/users.json`, with `--not-last` for every
-   part but the last of a split issue and `--description` for a fix. It gives the title (`ADR-n: <title>`,
+5. For a decision: `aia objections --issue <n> --format json > build/objections.json` (ADR-119). Then
+   `aia pr-body --base origin/main --verify build/verify.json --users build/users.json`, with
+   `--objections build/objections.json` for a decision, `--not-last` for every part but the last of a split issue and
+   `--description` for a fix. It gives the title (`ADR-n: <title>`,
    `Fix: <description>`, `Hand off: <ids>` or `Version <x.y>`) and the body: `Closes #n` or `Refs #n`, the gist of the
    ADR, the elements, the deferrals added, the verify summary, and one `Co-authored-by` trailer per contributor with a
    login.

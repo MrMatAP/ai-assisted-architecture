@@ -7,10 +7,12 @@ import { currentBranch } from '../git.mjs'
 import { pullRequestText } from '../adr.mjs'
 
 export const usage = `aia pr-body [--branch <name>] [--base origin/main] [--verify build/verify.json] [--not-last]
-            [--description <text>] [--users <users.json>] [--format json|text] [--project <dir>]
+            [--description <text>] [--users <users.json>] [--objections <objections.json>]
+            [--format json|text] [--project <dir>]
 
   Print the title and body of the branch's pull request. --users maps logins to { id, name } for the
-  Co-authored-by trailers; --not-last writes "Refs #n" for one part of a split issue.`
+  Co-authored-by trailers; --not-last writes "Refs #n" for one part of a split issue; --objections takes the output of
+  aia objections --format json and lists the unsettled ones (ADR-119).`
 
 export async function run(args) {
     if (args.includes('--help')) {
@@ -27,6 +29,7 @@ export async function run(args) {
         else if (a === '--verify') o.verify = JSON.parse(readFileSync(rest[++i], 'utf8'))
         else if (a === '--description') o.description = rest[++i]
         else if (a === '--users') o.users = JSON.parse(readFileSync(rest[++i], 'utf8'))
+        else if (a === '--objections') o.objections = JSON.parse(readFileSync(rest[++i], 'utf8'))
         else if (a === '--format') o.format = rest[++i]
         else {
             console.error(`aia pr-body: unknown argument '${a}'\n\n${usage}`)

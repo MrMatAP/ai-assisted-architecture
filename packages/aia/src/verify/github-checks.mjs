@@ -216,7 +216,8 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         for (const login of [...want].sort()) {
             if (current.has(login) && (login !== lead || leadMayApprove)) continue
             if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
-            const f = { ...finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file), ask: [login] }
+            const dissent = (a.data.dissent ?? []).includes(login) ? '; their dissent is recorded in the ADR (ADR-119)' : ''
+            const f = { ...finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}${dissent}`, a.file), ask: [login] }
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }
