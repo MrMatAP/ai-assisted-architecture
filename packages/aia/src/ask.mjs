@@ -17,9 +17,12 @@ export function askPlan(asking, pr) {
     const skip = lower([pr.author, ...(pr.requested ?? []), ...(pr.reviewed ?? [])].filter(Boolean))
     const mentioned = lower(pr.mentioned)
     const people = [...new Set([...(asking?.approvers ?? []), ...(asking?.consulted ?? []).map((c) => c.person)])]
+    // asking.names: the roster's entries without a login, never requested or mentioned as one (#144).
+    const nameOnly = new Set(asking?.names ?? [])
+    const login = (p) => isLogin(p) && !nameOnly.has(p)
     return {
-        request: people.filter((p) => isLogin(p) && !skip.has(p.toLowerCase())).sort(),
-        names: people.filter((p) => !isLogin(p) && !mentioned.has(p.toLowerCase())).sort()
+        request: people.filter((p) => login(p) && !skip.has(p.toLowerCase())).sort(),
+        names: people.filter((p) => !login(p) && !mentioned.has(p.toLowerCase())).sort()
     }
 }
 

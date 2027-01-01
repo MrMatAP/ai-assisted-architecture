@@ -4,7 +4,7 @@
 import { takeProject } from '../project.mjs'
 import { derivedLabels } from '../structure.mjs'
 import { loadInstance } from '../verify/checks.mjs'
-import { approversOf, isLogin, rosterPeople } from '../verify/github-checks.mjs'
+import { approversOf, loginTest, rosterPeople } from '../verify/github-checks.mjs'
 
 export const MARKER = '<!-- aia-notify -->'
 export const usage = `aia notify --label <name> [--project <dir>] [--except <login,...>]
@@ -25,8 +25,9 @@ export function notifyComment(instance, label, except = []) {
     const skip = new Set(except.map((e) => e.replace(/^@/, '').toLowerCase()))
     const people = [...new Set(concerned(instance, label))].filter((p) => !skip.has(p.toLowerCase())).sort()
     if (!people.length) return null
-    const logins = people.filter(isLogin).map((p) => `@${p}`)
-    const names = people.filter((p) => !isLogin(p))
+    const isPersonLogin = loginTest(instance.config)
+    const logins = people.filter(isPersonLogin).map((p) => `@${p}`)
+    const names = people.filter((p) => !isPersonLogin(p))
     const lines = [MARKER, `This issue now carries \`${label}\`.`]
     if (logins.length) lines.push(`${logins.join(', ')}: your input is needed on this question.`)
     if (names.length) lines.push(`Without a GitHub login: ${names.join(', ')}. The claimant arranges a facilitator.`)

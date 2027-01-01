@@ -25,6 +25,22 @@ export function approvalMode(config) {
     return { mode: 'notification', deprecated: false }
 }
 
+/** The names of roster entries without a GitHub login ({ name }, ADR-11). */
+export function nameOnly(config) {
+    const out = new Set()
+    for (const list of Object.values(config?.roles?.disciplines ?? {})) for (const e of list ?? []) if (e && typeof e === 'object' && e.name) out.add(e.name)
+    return out
+}
+
+/**
+ * Whether a person the roster gives is a GitHub login. A name of a { name } entry never is, however it looks: "Olu"
+ * passes the login pattern, and mentioning it would notify a stranger (#144).
+ */
+export function loginTest(config) {
+    const names = nameOnly(config)
+    return (p) => isLogin(p) && !names.has(p)
+}
+
 export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
 
 /** Logins the instance names: the roster and the engineers. Roster entries that are names are skipped. */
@@ -32,7 +48,7 @@ export function namedLogins(instance) {
     const out = new Map()
     const roles = instance.config?.roles ?? {}
     if (isLogin(roles.lead_architect)) out.set(roles.lead_architect, 'aia.json roles.lead_architect')
-    for (const [d, people] of Object.entries(roles.disciplines ?? {})) for (const p of rosterPeople(people)) if (isLogin(p) && !out.has(p)) out.set(p, `aia.json roles.disciplines.${d}`)
+    for (const [d, people] of Object.entries(roles.disciplines ?? {})) for (const p of (people ?? []).filter((e) => typeof e === 'string')) if (isLogin(p) && !out.has(p)) out.set(p, `aia.json roles.disciplines.${d}`)
     for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (isLogin(s.data.owners?.engineering) && !out.has(s.data.owners.engineering)) out.set(s.data.owners.engineering, s.file)
     return out
 }
@@ -100,11 +116,12 @@ function currentApprovals(pr, last) {
 export function lapsedApprovals(instance, data, changedAdrs = [], lastChanges = {}) {
     if (approvalMode(instance.config).mode !== 'enforced') return []
     const lines = []
+    const login = loginTest(instance.config)
     for (const a of changedAdrs) {
         const last = lastChanges[a.data.id]
         if (!last) continue
         for (const s of data.pullRequest?.approvedBy ?? []) {
-            if (s.at && Date.parse(s.at) < Date.parse(last.at)) lines.push(`The approval of ${isLogin(s.name) ? `@${s.name}` : s.name} for ${a.data.id} was given before ${last.sha.slice(0, 7)}, which changed it; approve again (ADR-120).`)
+            if (s.at && Date.parse(s.at) < Date.parse(last.at)) lines.push(`The approval of ${login(s.name) ? `@${s.name}` : s.name} for ${a.data.id} was given before ${last.sha.slice(0, 7)}, which changed it; approve again (ADR-120).`)
         }
     }
     return lines
@@ -213,11 +230,12 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         // Enforced: an approval given before the last commit that changed this ADR or its model no longer counts (ADR-120).
         const current = enforce ? currentApprovals(pr, lastChanges[a.data.id]) : approved
         if (lead && leadMayApprove && current.has(lead)) continue
+        const isPersonLogin = loginTest(config)
         for (const login of [...want].sort()) {
             if (current.has(login) && (login !== lead || leadMayApprove)) continue
             if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
             const dissent = (a.data.dissent ?? []).includes(login) ? '; their dissent is recorded in the ADR (ADR-119)' : ''
-            const f = { ...finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}${dissent}`, a.file), ask: [login] }
+            const f = { ...finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isPersonLogin(login) ? `@${login}` : `${login} (through a facilitator)`}${dissent}`, a.file), ask: [login] }
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }

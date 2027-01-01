@@ -386,3 +386,14 @@ test('a missing approval of someone whose dissent is recorded says so (ADR-119)'
     assert.match(f.message, /their dissent is recorded in the ADR \(ADR-119\)$/)
     assert.equal(f.fingerprint, first.fingerprint, 'deferrals still match')
 })
+
+test('a missing approval of a name without a login asks for a facilitator, even when the name looks like a login (#144)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const adr3 = instance.adrs.find((a) => a.data.id === 'ADR-3')
+    const login = checkGitHub(instance, recorded(), { changedAdrs: [adr3] }).find((f) => f.code === 'AIA-W005').ids[1]
+    const d = Object.entries(instance.config.roles.disciplines).find(([, l]) => l.includes(login))[0]
+    const renamed = { ...instance, config: { ...instance.config, roles: { ...instance.config.roles, disciplines: { ...instance.config.roles.disciplines, [d]: [{ name: 'Olu' }] } } } }
+    const f = checkGitHub(renamed, recorded(), { changedAdrs: [adr3] }).find((x) => x.code === 'AIA-W005' && x.ids[1] === 'Olu')
+    assert.ok(f, 'Olu is asked')
+    assert.match(f.message, /needs the approval of Olu \(through a facilitator\)/)
+})
