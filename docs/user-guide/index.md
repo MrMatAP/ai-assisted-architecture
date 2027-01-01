@@ -1,7 +1,7 @@
 # User guide
 
 This guide is for everyone who takes part in designing a system's architecture with the AI-Assisted Architecture
-methodology. This is the main table of contents, start with the [Introduction](introduction.md) to find role-based
+methodology. This is the main table of contents. Start with the [Introduction](introduction.md) to find role-based
 paths through this documentation.
 
 ## Contents
