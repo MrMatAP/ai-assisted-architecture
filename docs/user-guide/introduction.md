@@ -1,7 +1,14 @@
 # User guide
 
 This guide is for everyone who takes part in designing a system's architecture with the AI-Assisted Architecture
-methodology: architects, engineers, experts such as those for compliance, security or operations. It describes release <!-- aia:version -->0.0.0-dev<!-- /aia:version --> of the methodology. After reading it you know how an architecture is designed with this methodology, what your role is, and which steps you take.
+methodology: architects, engineers, experts such as those for compliance, security or operations. It describes release <!-- aia:version -->0.0.0-dev<!-- /aia:version --> of the methodology.
+
+This page covers:
+
+- the problem the methodology solves
+- its approach: issues, ADRs, a model and a build, with an AI where people write
+- how this guide is organised
+- which pages to read for your role
 
 ## The problem
 

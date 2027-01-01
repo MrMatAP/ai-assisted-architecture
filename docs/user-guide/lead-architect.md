@@ -1,8 +1,18 @@
 # Lead architect
 
-This page is for the lead architect. After reading it you can set up an instance, steer the work through its map, deal
-with deferrals, change the architecture version, declare hand-offs, act for another role, and hand the role over. It assumes you have read [Concepts](concepts.md).
-You also need the steps on the [All participants](all-participants.md) page, because you take part in decisions like anyone else.
+The specific tasks for the lead architect described here build on what applies to [all 
+participants](all-participants.md). It is assumed you are familiar with the general [Concepts](concepts.md) of the methodology.
+
+This page covers:
+
+- setting up an instance and upgrading its methodology release
+- charting the work and triaging issues
+- approving a deferral
+- changing the architecture version
+- handing off a component or flow
+- acting for another role, and running an instance alone or in a small team
+- handing over the lead architect role
+- following the build, with a first week as an example
 
 ![The lead architect's steps in the workflow, highlighted](assets/workflow-lead-architect.svg)
 
@@ -44,11 +54,8 @@ their visibility, access or settings.
 
    Where your GitHub plan does not offer branch protection, these rules hold by convention and `aia-verify` runs as an
    advisory check.
-6. Tell every participant to trust the folder and install the plugin once per clone:
-
-   ```sh
-   claude plugin install aia@aia --scope project
-   ```
+6. Tell every participant to trust the folder and install the plugin once per clone, with the install command in
+   [Choose how to be grilled](all-participants.md#choose-how-to-be-grilled).
 
 > **Note** running `/aia:bootstrap` again on an existing instance first asks whether to change configuration or to
 > upgrade the methodology release. It proposes the configured lead architect, not you; naming someone else is a
@@ -69,12 +76,12 @@ their visibility, access or settings.
 1. Run `/aia:discover` and ask it to chart the root map. The map is an issue titled "Map: <system> architecture" with
    the destination "every component and flow ready for hand-off".
 2. Add the questions you already know as tickets. Each ticket carries the taxonomy labels that apply; it needs none to
-   begin with, because labels may result from the grilling.
+   begin with, because labels may result from the grilling. When you define a topic to grill, add the discipline
+   labels that apply, so the experts concerned are asked.
 3. Keep the map current as participants resolve tickets: each resolution adds a line to it, and new questions add
    tickets.
 4. Triage issues that others open outside the map. New ones carry `needs-triage`. Attach each to the map, keep it on its
-   own, or close it as `wontfix`. Experts may triage issues for their discipline too. When you define a topic to grill, add it as a ticket carrying the
-   discipline labels that apply, so the experts concerned are asked.
+   own, or close it as `wontfix`. Experts may triage issues for their discipline too.
 5. Give a component or flow a sub-map only when its questions no longer fit on the root map.
 6. Mark an open question that may be settled during engineering with `aia:after-handoff`, so it does not hold back
    hand-off.
@@ -102,32 +109,28 @@ A deferral that is no longer needed shows up as a warning; ask the author to rem
 
 1. Check that the element is stable: its open questions are settled or labelled `aia:after-handoff`, and its spec has
    user stories, requirements and success criteria.
-2. Make sure its engineer is known as a GitHub login, and that the Ops team, Ops head and hotline are known, or covered
-   by the defaults in `aia.json`. A flow may omit the runtime contacts.
+2. Make sure its engineer is known as a GitHub login, and that its
+   [runtime contacts](engineer.md#the-runtime-contacts) are known, or covered by the defaults in `aia.json`. A flow may
+   omit them.
 3. Run `/aia:handoff` for the element. A flow is handed off with or after all its components, so name them together.
    The skill records the engineer and the runtime contacts, sets the hand-off date and runs the readiness check, then opens the pull request.
 4. Resolve the criteria the check reports as failing, then review the pull request.
 5. Approve it. Your approval declares the hand-off. After the merge, the build publishes the engineering spec as an
-   issue assigned to the engineer.
+   issue assigned to the engineer (see [how a spec reaches the engineer](engineer.md#how-a-spec-reaches-you)).
 
 A handed-off element cannot go back to "not handed off" short of removal. When a decision removes one, its spec issue is
 closed with a comment naming the ADR. When every internal component and flow is handed off or removed and no ticket on
 the root map is open, close the map.
 
-Nobody approves the engineering spec itself: its engineer is assigned, and may challenge it. Your approval of the
-hand-off pull request is what declares the hand-off.
-
 ## I want to act for another role
 
 You may assume every role, and you are the fallback for all of them.
 
-1. **Define topics to grill.** Add each as a ticket on the map with its discipline labels, so the experts concerned are
-   asked. You take part in grilling them like any participant.
-2. **Approve on behalf of someone.** When an approver is missing, your approval satisfies every approval a decision
-   needs, whether it is the engineer's or an expert's. Approve as an expert does (see
-   [Expert](expert.md#what-your-approval-means)).
-3. **Override.** Your approval overrides missing ones; use it knowingly, and say why in the comment.
-4. **Know what enforcement changes.** With `review.enforce` on, a missing approval blocks the merge, and yours is the way
+1. **Approve on behalf of someone.** When an approver is missing, your approval satisfies every approval a decision
+   needs, whether it is the engineer's or an expert's. Approve as
+   [What an approval is](all-participants.md#what-an-approval-is) describes.
+2. **Override.** Your approval overrides missing ones; use it knowingly, and say why in the comment.
+3. **Know what enforcement changes.** With `review.enforce` on, a missing approval blocks the merge, and yours is the way
    past it.
 
 You typically wear an expert hat as well, and you may approve your own decisions; set `review.lead_self_approval` to
@@ -177,9 +180,6 @@ An example, with the library system the tooling ships as a fixture:
 
 ## Common pitfalls
 
-> **Warning** do not edit anything under `docs/architecture/` by hand. A check rejects it, and the next build would
-> overwrite it.
-
 - Changing the version inside a decision's pull request. Use `/aia:version-bump`.
 - Turning on `review.enforce` before the roster has experts for the discipline labels in use, or without telling the
   experts: merges that lack their approvals are then blocked.
@@ -188,7 +188,9 @@ An example, with the library system the tooling ships as a fixture:
 
 ## Related
 
-[Reference](reference.md) for the skills, `aia.json` and branch names. Next: [All participants](all-participants.md).
+[Reference](reference.md) for the skills, `aia.json` and branch names. Next: [Expert](expert.md).
 
 > **Learn more** [skill specifications](../skills/) describe each skill exactly; [ADR-23](../adr/0023-instance-bootstrap-and-versioning.md) covers bootstrap and versioning,
-> [ADR-12](../adr/0012-hand-off-readiness.md) hand-off readiness.
+> [ADR-12](../adr/0012-hand-off-readiness.md) hand-off readiness,
+> [ADR-71](../adr/0071-experts-engineers-and-optional-approvals.md) the lead architect as fallback and
+> [ADR-72](../adr/0072-the-lead-architect-changes-through-a-pull-request.md) the handover.

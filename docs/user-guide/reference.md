@@ -1,7 +1,15 @@
 # Reference
 
-This page is for looking things up: the skills, the branches they create, the files of an instance, the instance config and
-the checks. Concepts are explained on the [Concepts](concepts.md) page.
+This page is for looking things up. Concepts are explained on the [Concepts](concepts.md) page.
+
+This page covers:
+
+- the skills and the agents they are packaged for
+- the branches the skills create, and the labels
+- the files and folders of an instance, and the instance config
+- spec sources and user stories
+- findings and their severities
+- where to read more
 
 ## Skills
 

@@ -1,8 +1,20 @@
 # Concepts
 
-This page is for every reader. It explains all the ideas the role pages build on: what an instance holds, how a
-decision becomes part of the architecture, who takes part and in what role, and how the methodology avoids conflicts
-between people working at the same time. Read it once, in full.
+This page is for every reader. It explains all the ideas the role pages build on, so read it once, in full, before
+any other page.
+
+This page covers:
+
+- the workflow at a glance, with an end-to-end example
+- the roles, and who approves what
+- what an instance holds: its sources and its outputs, and who makes each
+- where AI writes and where deterministic tools build
+- components, flows and labels
+- the four phases a question passes through
+- engineering specs
+- how consistency is checked
+- how conflicts between people working at the same time are avoided
+- versions and skills
 
 ## The workflow at a glance
 
@@ -45,7 +57,7 @@ An end-to-end example:
   documentation and proposes the outputs in a build pull request. Once that merges, the build creates the release and
   the `component::payments` label.
 - **Hand-off:** Once Payments' questions are resolved and its spec source has user stories, requirements and success
-  criteria, the lead architect runs `/aia:handoff` and names its engineer and runtime contacts. After the merge, the
+  criteria, the lead architect runs `/aia:handoff` and names its engineer. After the merge, the
   build publishes the engineering spec as an issue assigned to that engineer.
 
 ## Roles
@@ -67,7 +79,7 @@ of the team applying it.
   their behalf, stating who answered.
 - An **engineer** builds and changes a component or flow, and its engineering spec is assigned to them at hand-off. A
   flow's engineer is responsible for its end-to-end verification and coordinates the engineers of its components.
-- The people who operate a component are recorded as its **runtime contacts** in the instance configuration: an Ops
+- The people who operate a component are recorded as its **runtime contacts** in engineering spec: an Ops
   team, an Ops head and a hotline. Segregation of duties (SoD) rules may keep them off the repository.
 - A **project manager** gets the engineering specs implemented and monitors progress.
 
@@ -77,16 +89,13 @@ Each issue and ADR also records its **author** (who opened the issue), who **cla
 
 Approvals on decisions are optional by default, but the lead architect can configure them to be enforced. Unless
 enforced, the methodology mechanics will only request reviews without blocking their merge. Who is asked to approve
-depends on the individuals configured as experts for the discipline the decision is labeled with. The lead architect may
-configure disciplines to be consulted rather than approve. When approvals are enforced, this then requires both an
-approval and separately that the consultation has occurred.
+depends on the individuals configured as experts for the discipline the decision is labeled with. 
 
 Approvals on engineering specs for components or flows that have been handed off are by the engineer the spec has been
 handed off to. The lead architect can always approve on behalf of anyone or as an override. The reason for this is
 practical: engineers are rarely known until the whole architecture has settled, so ownership cannot rest on the people who will build and run a component.
 
-An approval or confirmation of consultancy is given by approving a pull request review, or a comment whose first line
-starts with `**Approved**` or `**Consulted**` respectively.
+An approval is given by approving a pull request review, or a comment whose first line starts with `**Approved**`.
 
 ## An Instance
 
