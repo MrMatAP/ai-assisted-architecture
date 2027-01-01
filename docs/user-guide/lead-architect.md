@@ -68,17 +68,19 @@ their visibility, access or settings.
 
 > **Note** running `/aia:bootstrap` again on an existing instance first asks whether to change configuration or to
 > upgrade the methodology release. It proposes the configured lead architect, not you; naming someone else is a
-> handover (see below).
+> handover (see below). A configuration change goes on `aia/bootstrap-settings-<yyyymmdd>`, and before it writes, it
+> lists the files, issue-form options and labels that change.
 
 ## I want to upgrade the methodology release
 
 1. Run `/aia:bootstrap` and choose the upgrade. It asks for the target release and refuses one older than the pinned one.
-2. It creates a branch and moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow
+2. It creates the branch `aia/upgrade-<x.y.z>` and moves three pins together: `methodology` in `aia.json`, the commit hash in every workflow
    file, and the marketplace reference in `.claude/settings.json`, which pins the plugin for Claude Code. An instance
    may delete the pin of an agent it does not use; the upgrade then leaves it deleted and moves only the pins present.
    It also writes the issue forms and creates the labels the new release adds.
 3. Read the findings it reports: findings that a new release adds on existing content are warnings, not errors.
-4. Merge the pull request, and tell participants to update their plugin. One machine runs one methodology release at
+4. Merge the pull request, and tell participants to update their plugin and restart their agent; until they do, the
+   skills warn that the plugin and the instance's pin differ, and print the commands to fix it. One machine runs one methodology release at
    a time (see [Agents](reference.md#agents)), so upgrade the other instances you work on from the same machine too.
 
 ## I want to chart the work

@@ -195,3 +195,16 @@ test('W010: a boundary relationship the change touches, without a protocol or a 
     assert.deepEqual(w010(), [], 'complete now')
     assert.ok(!verify(dir, { ...fast }).findings.some((f) => f.code === 'AIA-W010'), 'nothing without a base')
 })
+
+test('removing the Claude Code pin is noted as information (ADR-77, #99)', (t) => {
+    const dir = copyFixture(t)
+    mkdirSync(join(dir, '.claude'), { recursive: true })
+    writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify({ extraKnownMarketplaces: { aia: { source: {} } } }))
+    gitInit(dir)
+    sh(dir, 'git', 'switch', '-q', '-c', 'aia/fix-drop-pin')
+    assert.ok(!verify(dir, { ...fast, base: 'main' }).info.some((i) => /pin/.test(i)), 'nothing while the pin is there')
+    rmSync(join(dir, '.claude/settings.json'))
+    commit(dir)
+    const notes = verify(dir, { ...fast, base: 'main' }).info.filter((i) => /pin/.test(i))
+    assert.deepEqual(notes, ['The Claude Code pin in `.claude/settings.json` is removed: participants using Claude Code install the aia plugin themselves, at the release in aia.json (ADR-77).'])
+})

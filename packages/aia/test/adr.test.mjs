@@ -50,6 +50,9 @@ test('branch kinds follow ADR-14', () => {
     assert.equal(branchKind('aia/fix-typo').kind, 'fix')
     assert.equal(branchKind('aia/version-1.2').version, '1.2')
     assert.equal(branchKind('feature/x'), null)
+    assert.deepEqual(branchKind('aia/bootstrap-settings-20270101'), { kind: 'bootstrap', settings: '20270101' })
+    assert.deepEqual(branchKind('aia/upgrade-0.2.0'), { kind: 'bootstrap', upgrade: '0.2.0' })
+    assert.equal(branchKind('aia/upgrade-0.2'), null)
 })
 
 test('the pull request reads as the squash commit ADR-14 shows, and the drafted ADR verifies', (t) => {
