@@ -208,3 +208,17 @@ test('removing the Claude Code pin is noted as information (ADR-77, #99)', (t) =
     const notes = verify(dir, { ...fast, base: 'main' }).info.filter((i) => /pin/.test(i))
     assert.deepEqual(notes, ['The Claude Code pin in `.claude/settings.json` is removed: participants using Claude Code install the aia plugin themselves, at the release in aia.json (ADR-77).'])
 })
+
+test('with approvals ignored, verify says so once; review.enforce is a deprecation notice (ADR-120)', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { approvals: 'ignore' }
+    })
+    assert.ok(verify(dir, fast).info.includes('No approvals were sought: `review.approvals` is `ignore` (ADR-120).'))
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { enforce: true }
+    })
+    const r = verify(dir, fast)
+    assert.ok(!r.info.some((i) => /No approvals/.test(i)))
+    assert.deepEqual(r.notices.filter((n) => /deprecated/.test(n)), ['review.enforce is deprecated: it reads as review.approvals "enforced"; /aia:bootstrap rewrites it (ADR-120).'])
+})

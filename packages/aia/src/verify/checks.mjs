@@ -11,6 +11,7 @@ import { boundaryRelationships, classify, derivedLabels } from '../structure.mjs
 import { directives, narrativeFile, SECTIONS } from '../arc42.mjs'
 import { assembleProject } from '../commands/assemble.mjs'
 import { finding } from './codes.mjs'
+import { APPROVALS } from './github-checks.mjs'
 
 const ID_LISTS = ['introduces', 'changes', 'removes', 'concerns']
 
@@ -81,6 +82,9 @@ export function checkConfig({ config, configError }) {
     const findings = []
     if (!/^\d+\.\d+$/.test(config.version ?? '')) findings.push(finding('AIA-E015', 'version', '"version" must be major.minor, such as "2.1"', 'aia.json'))
     if (!/^\d+\.\d+\.\d+$/.test(config.methodology ?? '')) findings.push(finding('AIA-E015', 'methodology', '"methodology" must be an exact release, such as "1.4.0"', 'aia.json'))
+    const review = config.review ?? {}
+    if (review.approvals !== undefined && !APPROVALS.includes(review.approvals)) findings.push(finding('AIA-E015', 'review.approvals', `"review.approvals" must be one of ${APPROVALS.map((a) => `"${a}"`).join(', ')}`, 'aia.json'))
+    if (review.approvals !== undefined && review.enforce !== undefined) findings.push(finding('AIA-E015', 'review.enforce', '"review.enforce" and "review.approvals" are both set; remove "review.enforce", which "review.approvals" replaces (ADR-120)', 'aia.json'))
     return findings
 }
 

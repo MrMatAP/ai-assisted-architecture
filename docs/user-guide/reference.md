@@ -128,7 +128,7 @@ for every artefact of each phase.
 | `roles.disciplines`           | each discipline mapped to its experts, by login or by name                                   | none                  |
 | `runtime_defaults`            | default runtime contacts (Ops team, Ops head and hotline) for components                     | none                  |
 | `build.auto_merge`            | whether the build's pull requests open with auto-merge                                       | on                    |
-| `review.enforce`              | whether a merge without the approvers' approvals is blocked                                  | off                   |
+| `review.approvals`            | how approvals are managed: `notification`, `enforced` or `ignore` (see below)                | `notification`        |
 | `review.lead_self_approval`   | whether the lead architect's approval counts on decisions they claimed themselves            | on                    |
 | `review.consulted_only`       | disciplines whose experts are consulted but never counted among the approvers                | none                  |
 | `labels.proposed_stale_days`  | the age in days after which a proposed label is reported as stale                            | 5                     |
@@ -167,7 +167,16 @@ and its notes. The key `engineering` names the engineer and `runtime` the runtim
 ## Findings and severities
 
 `/aia:verify` reports findings with a stable code: `AIA-E…` for errors, `AIA-W…` for warnings and `AIA-A…` for advice. Some warnings can be deferred like errors, and a missing approval is a
-warning that becomes an error when `review.enforce` is on.
+warning that becomes an error when `review.approvals` is `enforced`.
+
+| **`review.approvals`** | **Approvers are asked** | **A missing approval**            |
+|------------------------|-------------------------|-----------------------------------|
+| `notification`         | yes                     | a warning                         |
+| `enforced`             | yes                     | an error of the `aia-verify` check |
+| `ignore`               | no                      | not reported; verify says once that no approvals were sought |
+
+`review.enforce` is deprecated: `true` reads as `enforced` and `false` as `notification`, and `/aia:bootstrap` rewrites
+it (ADR-120).
 
 | **Severity** | **Blocks a merge**                                         | **Can be deferred**                 |
 |--------------|------------------------------------------------------------|-------------------------------------|

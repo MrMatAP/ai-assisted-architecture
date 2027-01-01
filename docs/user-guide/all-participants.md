@@ -168,7 +168,7 @@ The comment works for people who cannot submit a review; a facilitator adds `**O
 The latest statement counts: a later `**Withdrawn**` comment, a requested change or a dismissed review withdraws the
 approval, and a later approval gives it again.
 
-Whether a missing approval blocks a merge depends on enforcement, which is off by default; see
+Whether a missing approval blocks a merge depends on `review.approvals`, which does not enforce by default; see
 [Approvals](concepts.md#approvals). When you are an approver of the element yourself, your own approval counts and is
 recorded as a self-approval. An approval counts only from an expert on the roster for the decision's disciplines, the
 element's engineer, or the lead architect. Anyone else's is ignored, and `/aia:verify` lists it with the reason in its
@@ -256,7 +256,7 @@ nothing private leaks, and files it with the repository your instance configures
 - Running `/aia:start` before the approvers have confirmed the resolution. It warns, but the pull request then starts
   with questions it could have settled.
 - Taking a thumbs-up on a resolution comment for an approval of the pull request. The pull request still needs review.
-- Expecting an approval to block a merge. It does so only when the instance enforces approvals.
+- Expecting a missing approval to block a merge. It does so only when the instance enforces approvals.
 - Assuming the methodology will tell you when something changes. Except on issues grilled on the issue
   (`aia:on-issue`), where you are mentioned, it records you and does not notify you.
 

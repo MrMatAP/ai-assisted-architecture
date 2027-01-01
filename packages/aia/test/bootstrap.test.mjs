@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply, applyLabels, bootstrapLabels, currentAnswers, foreignWorkflows, formChanges, pending, plan, upgrade } from '../src/bootstrap.mjs'
+import { apply, applyLabels, bootstrapLabels, currentAnswers, foreignWorkflows, formChanges, migrateReview, pending, plan, upgrade } from '../src/bootstrap.mjs'
 import { verify } from '../src/verify/engine.mjs'
 
 const SHA = '1'.repeat(40)
@@ -16,7 +16,7 @@ const ANSWERS = {
     roles: { lead_architect: 'lead-login', disciplines: { security: ['sec-login', { name: 'Jane Example' }] } },
     runtime_defaults: { ops_team: 'Shop operations', ops_head: 'Head of operations', hotline: '+00 000 000' },
     build: { auto_merge: true },
-    review: { enforce: false },
+    review: { approvals: 'notification' },
     labels: { proposed_stale_days: 5 },
     verify: { ai_advice_in_ci: false },
     feedback: { repository: 'MrMatAP/ai-assisted-architecture' }
@@ -58,7 +58,7 @@ test('run again, it offers the current values and changes only its own files', (
     assert.deepEqual(apply(dir, plan(dir, { ...ANSWERS, ...current })), [])
     assert.equal(read(dir, 'docs/arc42/01-introduction-and-goals.md'), 'Our goals.\n')
     assert.match(read(dir, 'AGENTS.md'), /## Our own section/)
-    const changed = apply(dir, plan(dir, { ...ANSWERS, review: { enforce: true } }))
+    const changed = apply(dir, plan(dir, { ...ANSWERS, review: { approvals: 'enforced' } }))
     assert.deepEqual(changed, ['aia.json'])
 })
 
@@ -177,4 +177,19 @@ test('labels --apply creates the missing, updates the changed, never deletes, an
     assert.ok(log.includes('create discipline::privacy'))
     assert.ok(state.some((l) => l.name === 'custom'), 'never deletes')
     assert.deepEqual(applyLabels(gh, wanted), [], 'a second run changes nothing')
+})
+
+test('review.enforce is rewritten as review.approvals, by apply and by upgrade (ADR-120)', (t) => {
+    assert.deepEqual(migrateReview({ review: { enforce: true, lead_self_approval: false } }).review, { approvals: 'enforced', lead_self_approval: false })
+    assert.deepEqual(migrateReview({ review: { enforce: false } }).review, { approvals: 'notification' })
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    const config = JSON.parse(read(dir, 'aia.json'))
+    writeFileSync(join(dir, 'aia.json'), JSON.stringify({ ...config, review: { enforce: true } }, null, 2) + '\n')
+    upgrade(dir, { version: '9.9.9', sha: SHA })
+    assert.deepEqual(JSON.parse(read(dir, 'aia.json')).review, { approvals: 'enforced' })
+    writeFileSync(join(dir, 'aia.json'), JSON.stringify({ ...config, review: { enforce: false } }, null, 2) + '\n')
+    assert.equal(currentAnswers(dir).review.approvals, 'notification')
+    apply(dir, plan(dir, { ...ANSWERS, ...currentAnswers(dir) }))
+    assert.deepEqual(JSON.parse(read(dir, 'aia.json')).review, { approvals: 'notification' })
 })

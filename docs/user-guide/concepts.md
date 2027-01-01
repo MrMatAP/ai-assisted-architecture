@@ -29,9 +29,10 @@ through these phases concurrently.
    ticket's *resolution comment*.
 2. **Decision** turns a resolved ticket into a reviewed change. `/aia:start` drafts an architecture decision record
    (ADR) and the changes it implies to the model, narrative and spec sources, on a dedicated branch. `/aia:merge` raises
-   a *decision pull request*, and the approvers review it. Reviews are always requested; an instance can be configured
-   to block merging it into `main` until its approvers approve, by setting `review.enforce` in the instance
-   configuration. Once merged, the decision is part of the architecture on `main` and the ticket is closed.
+   a *decision pull request*, and the approvers review it. Unless the instance ignores approvals, reviews are requested;
+   an instance can also block merging it into `main` until its approvers approve, with `review.approvals` set to
+   `enforced` in the instance configuration. Once merged, the decision is part of the architecture on `main` and the
+   ticket is closed.
 3. **Publication** follows every merge of a pull request into `main` other than a *build pull request*, the one the
    build raises itself. The build regenerates the documentation and diagrams into `docs/architecture`, the assembled
    [FINOS CALM](https://calm.finos.org) model from the sources into `docs/architecture/calm/architecture.json` and the
@@ -87,8 +88,10 @@ Each issue and ADR also records its **author** (who opened the issue), who **cla
 
 ### Approvals
 
-Approvals on decisions are optional by default, but the lead architect can configure them to be enforced. Unless
-enforced, the methodology mechanics will only request reviews without blocking their merge. Who is asked to approve
+The lead architect chooses how approvals are managed, with `review.approvals` in the instance configuration. With
+`notification`, the default, approvers are asked and a missing approval is a warning that never blocks a merge. With
+`enforced`, a missing approval is an error of the check and blocks the merge. With `ignore`, no approval is sought or
+checked, for an instance that relies on other review habits. Who is asked to approve
 depends on the individuals configured as experts for the discipline the decision is labeled with. 
 
 Approvals on engineering specs for components or flows that have been handed off are by the engineer the spec has been
