@@ -118,10 +118,18 @@ export function pullRequestText(root, o) {
         lines.push(`Changes the architecture version to ${k.version}.`)
     } else if (k.upgrade) {
         title = `Upgrade to methodology v${k.upgrade}`
+        lines.push(
+            `Moves the instance to methodology v${k.upgrade} (ADR-23): \`methodology\` in \`aia.json\`, the commit hash in the workflow stubs and the agent pins present.`,
+            '',
+            `Once it merges, each participant updates their agent's plugin to v${k.upgrade} and restarts it.`
+        )
+        if (o.description) lines.push('', o.description)
     } else if (k.settings) {
         title = `Reconfigure the instance${o.description ? `: ${o.description}` : ''}`
+        lines.push('Changes the configuration of the instance with `/aia:bootstrap` (ADR-23).')
     } else {
         title = 'Bootstrap the instance'
+        lines.push(o.description ?? 'Sets up the instance with `/aia:bootstrap` (ADR-23).')
     }
     const added = deferralsAdded(root, o.base)
     if (added.length) lines.push('', '**Deferrals added:**', ...added.map((d) => `- \`${d.finding}\` → #${d.issue}: ${d.reason ?? ''}`))
