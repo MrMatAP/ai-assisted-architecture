@@ -73,20 +73,31 @@ export function render(source, v) {
     return s
 }
 
-const check = process.argv.includes('--check')
-const source = readFileSync(join(ASSETS, 'workflow.svg'), 'utf8')
-const stale = []
-for (const [role, v] of Object.entries(VARIANTS)) {
-    const file = join(ASSETS, `workflow-${role}.svg`)
-    const out = render(source, v)
-    if (check) {
-        if (readFileSync(file, 'utf8') !== out) stale.push(`out of step: workflow-${role}.svg`)
+function variants(assets) {
+    const source = readFileSync(join(assets, 'workflow.svg'), 'utf8')
+    return Object.entries(VARIANTS).map(([role, v]) => [join(assets, `workflow-${role}.svg`), render(source, v)])
+}
+
+/** The variants that differ from what workflow.svg generates, as messages. */
+export function check(assets = ASSETS) {
+    return variants(assets)
+        .filter(([file, out]) => readFileSync(file, 'utf8') !== out)
+        .map(([file]) => `out of step: ${file.slice(assets.length + 1)}`)
+}
+
+export function write(assets = ASSETS) {
+    for (const [file, out] of variants(assets)) writeFileSync(file, out)
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    if (process.argv.includes('--check')) {
+        const stale = check()
+        if (stale.length) {
+            console.error(stale.join('\n'))
+            process.exit(1)
+        }
     } else {
-        writeFileSync(file, out)
+        write()
+        console.log(`${Object.keys(VARIANTS).length} variants written under docs/user-guide/assets`)
     }
 }
-if (stale.length) {
-    console.error(stale.join('\n'))
-    process.exit(1)
-}
-if (!check) console.log(`${Object.keys(VARIANTS).length} variants written under docs/user-guide/assets`)

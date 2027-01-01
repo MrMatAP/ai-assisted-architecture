@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { DEFAULTS } from '../packages/aia/src/bootstrap.mjs'
+import { check as checkWorkflowVariants } from '../scripts/workflow-variants.mjs'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8')
@@ -131,4 +132,8 @@ test('the paths and scripts the README names exist', () => {
         if (!existsSync(path.join(ROOT, m[1]))) missing.push(m[1])
     }
     assert.deepEqual(missing, [])
+})
+
+test('the workflow diagram\'s role variants are in step with it (run npm run workflow-variants)', () => {
+    assert.deepEqual(checkWorkflowVariants(), [])
 })
