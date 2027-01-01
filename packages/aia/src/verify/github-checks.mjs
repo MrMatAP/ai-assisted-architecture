@@ -12,6 +12,19 @@ const DAY = 24 * 60 * 60 * 1000
 const consultedOnly = (config) => new Set(config?.review?.consulted_only ?? [])
 
 /** Roster entries are logins, or { name } for experts without GitHub (ADR-11); this gives the login or the name. */
+export const APPROVALS = ['enforced', 'notification', 'ignore']
+
+/**
+ * How approvals are managed (ADR-120): review.approvals, or the deprecated review.enforce read as enforced (true) or
+ * notification (false). notification is the default.
+ */
+export function approvalMode(config) {
+    const r = config?.review ?? {}
+    if (APPROVALS.includes(r.approvals)) return { mode: r.approvals, deprecated: false }
+    if (typeof r.enforce === 'boolean') return { mode: r.enforce ? 'enforced' : 'notification', deprecated: true }
+    return { mode: 'notification', deprecated: false }
+}
+
 export const rosterPeople = (list) => (list ?? []).map((e) => (typeof e === 'string' ? e : e?.name)).filter(Boolean)
 
 /** Logins the instance names: the roster and the engineers. Roster entries that are names are skipped. */
@@ -46,6 +59,7 @@ export function approversOf(instance, id) {
 
 /** Approval comments that count for nobody, with the reason (ADR-74): shown by /aia:verify, never a finding. */
 export function ignoredApprovals(instance, data) {
+    if (approvalMode(instance.config).mode === 'ignore') return []
     const known = new Set(namedLogins(instance).keys())
     for (const kind of ['components', 'flows']) for (const [, s] of instance.specs[kind]) if (s.data.owners?.engineering) known.add(s.data.owners.engineering)
     for (const list of Object.values(instance.config?.roles?.disciplines ?? {})) for (const p of rosterPeople(list)) known.add(p)
@@ -99,7 +113,10 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
     }
     const proposed = new Set((data.labels ?? []).filter((l) => l.description === PROPOSED).map((l) => l.name))
     const labelOf = new Map(derivedLabels(doc, classification).map((l) => [l.id, l.name]))
-    const pr = data.pullRequest ?? null
+    const { mode } = approvalMode(config)
+    const enforce = mode === 'enforced'
+    // With approvals ignored, no approval is sought or checked (ADR-120).
+    const pr = mode === 'ignore' ? null : (data.pullRequest ?? null)
     const approved = new Set(pr?.approvals ?? [])
     for (const a of changedAdrs) {
         const issue = issues[String(a.data.issue)]
@@ -123,15 +140,14 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
             if (approved.has(login) && (login !== lead || leadMayApprove)) continue
             if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
-            findings.push(config?.review?.enforce ? { ...f, severity: 'error' } : f)
+            findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }
 
-    // A handover: the lead architect differs from the base's (ADR-72). Either of the two approves, both with review.enforce.
+    // A handover: the lead architect differs from the base's (ADR-72). Either of the two approves, both when enforced.
     const outgoing = baseConfig?.roles?.lead_architect
     const incoming = config?.roles?.lead_architect
     if (pr && outgoing && incoming && outgoing !== incoming) {
-        const enforce = Boolean(config?.review?.enforce)
         const missing = enforce ? [outgoing, incoming].filter((l) => !approved.has(l)) : approved.has(outgoing) || approved.has(incoming) ? [] : [outgoing, incoming]
         if (missing.length) {
             const f = finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json')

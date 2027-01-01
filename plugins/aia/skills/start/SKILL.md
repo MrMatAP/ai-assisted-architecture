@@ -17,7 +17,7 @@ Specified in `docs/skills/start.md` of the methodology (ADR-4, ADR-11, ADR-14). 
 2. **Refuse** when a pull request already links the issue:
    `gh pr list --state all --search "<n> in:body" --json number,body` with `Closes #<n>` or `Refs #<n>` in its body.
 3. **Warn**, without refusing, about approvers and experts concerned (ADR-9) who have not confirmed the resolution with
-   a 👍 or a reply.
+   a 👍 or a reply. Skip this when `review.approvals` in `aia.json` is `ignore` (ADR-120).
 4. If a local branch `aia/<n>-*` or `aia/<n>.*` exists, **stop** and offer to switch to it.
 
 ## 2. Clean up and branch

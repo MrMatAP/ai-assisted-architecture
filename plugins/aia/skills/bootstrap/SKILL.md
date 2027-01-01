@@ -38,7 +38,10 @@ Ask in numbered rounds, each question with its recommendation (the current value
    roster entry `{ "name": "<name>" }`: an expert without GitHub takes part through a facilitator (ADR-9, ADR-11). Suggest `operations` as a discipline, recommending its experts be the Ops team or head: they are
    experts like any other (ADR-71).
 5. The **runtime-contact defaults**: Ops team, Ops head and hotline, used when a spec leaves them empty.
-6. `build.auto_merge` (on), `review.enforce` (off), `review.lead_self_approval` (on) and `review.consulted_only` (none), both written only when changed, `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
+6. `build.auto_merge` (on); `review.approvals` (ADR-120), one of `notification` (recommended: approvers are asked,
+   and a missing approval is a warning), `enforced` (a missing approval is an error of the `aia-verify` check) or
+   `ignore` (no approval is sought or checked). An existing `review.enforce` is rewritten as `review.approvals`
+   (`true` as `enforced`, `false` as `notification`); say so. Then `review.lead_self_approval` (on) and `review.consulted_only` (none), both written only when changed, `labels.proposed_stale_days` (5), `verify.ai_advice_in_ci` (off;
    needs an `ANTHROPIC_API_KEY` repository secret that the instance provides itself).
 7. `feedback.repository`: where methodology issues go, `MrMatAP/ai-assisted-architecture` by default, an
    organisation's own tracker, or `none`.

@@ -74,17 +74,25 @@ jobs:
         methodology=$(node -p "require('./aia.json').methodology")
         echo "AIA_PACKAGE=${TOOLING:-https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v${methodology}/mrmatap-aia-${methodology}.tgz}" >> "$GITHUB_ENV"
         echo "AI_ADVICE=$(node -p "Boolean(require('./aia.json').verify?.ai_advice_in_ci)")" >> "$GITHUB_ENV"
+        # With approvals ignored, an approval run has nothing to re-check (ADR-120).
+        approvals=$(node -p "const r = require('./aia.json').review ?? {}; r.approvals ?? (r.enforce === true ? 'enforced' : 'notification')")
+        if [ "$APPROVAL_RUN" = true ] && [ "$approvals" = ignore ]; then
+          echo "SKIP=true" >> "$GITHUB_ENV"
+          echo "Approvals are ignored (review.approvals is ignore); this approval run stops here."
+        fi
     - name: Mark aia-verify pending
+      if: env.SKIP != 'true'
       run: gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" -f state=pending -f context=aia-verify -f description="Verifying" --silent
     - name: Verify
       id: verify
+      if: env.SKIP != 'true'
       run: |
         set +e
         npx --yes --package "$AIA_PACKAGE" aia verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
           --github --repo "$GITHUB_REPOSITORY" --pr "$PR" --out build
         echo "status=$?" >> "$GITHUB_OUTPUT"
     - name: Annotate the findings
-      if: always()
+      if: always() && env.SKIP != 'true'
       run: |
         [ -f build/verify.json ] || exit 0
         node -e '
@@ -95,7 +103,7 @@ jobs:
             console.log(`::${level} ${f.file ? `file=${f.file},` : ""}title=${f.code}::${esc(f.message)}`)
           }'
     - name: AI advice
-      if: ${{ env.AI_ADVICE == 'true' && env.APPROVAL_RUN != 'true' }}
+      if: ${{ env.AI_ADVICE == 'true' && env.APPROVAL_RUN != 'true' && env.SKIP != 'true' }}
       env:
         ANTHROPIC_API_KEY: ${{ secrets.anthropic-api-key }}
         CLAUDE_CODE_VERSION: ${{ inputs.claude-code-version }}
@@ -110,7 +118,7 @@ jobs:
           "You give AI advice (ADR-7) on the change in build/change.diff to an AI-Assisted Architecture instance: ADR content versus the model in docs/model, Arc42 narratives versus the model, and requirements in docs/specs versus the ADRs they come from. List at most ten points as Markdown bullets, each starting with **AIA-A001**, naming the file. Advice never blocks. Print only the bullets, or 'No advice.'" \
           > build/advice.md || echo "AI advice failed; see the log." > build/advice.md
     - name: Comment on the pull request
-      if: always()
+      if: always() && env.SKIP != 'true'
       run: |
         [ -f build/verify.md ] || exit 0
         id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
@@ -133,7 +141,7 @@ jobs:
           echo "$body" | gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --input - --silent
         fi
     - name: Report aia-verify
-      if: always()
+      if: always() && env.SKIP != 'true'
       env:
         STATUS: ${{ steps.verify.outputs.status }}
       run: |

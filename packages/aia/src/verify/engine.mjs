@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { checkGitHub, ignoredApprovals } from './github-checks.mjs'
+import { approvalMode, checkGitHub, ignoredApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -65,6 +65,9 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, changed, closes }))
         info.push(...ignoredApprovals(instance, github.data))
     }
+    const approvals = approvalMode(instance.config)
+    if (approvals.mode === 'ignore') info.push('No approvals were sought: `review.approvals` is `ignore` (ADR-120).')
+    if (approvals.deprecated) notices.push(`review.enforce is deprecated: it reads as review.approvals "${approvals.mode}"; /aia:bootstrap rewrites it (ADR-120).`)
     info.push(...handedOffNotes(instance, changed, changedAdrs))
     info.push(...pins)
     const githubRun = github?.data

@@ -37,7 +37,7 @@ export const DEFAULTS = {
     roles: { lead_architect: null, disciplines: {} },
     runtime_defaults: { ops_team: null, ops_head: null, hotline: null },
     build: { auto_merge: true },
-    review: { enforce: false },
+    review: { approvals: 'notification' },
     labels: { proposed_stale_days: 5 },
     verify: { ai_advice_in_ci: false },
     feedback: { repository: METHODOLOGY_REPO }
@@ -88,9 +88,16 @@ export function foreignWorkflows(root) {
         .sort()
 }
 
+/** review.enforce becomes review.approvals (ADR-120): true is enforced, false notification. */
+export function migrateReview(config) {
+    if (!config?.review || config.review.enforce === undefined) return config
+    const { enforce, ...rest } = config.review
+    return { ...config, review: { approvals: rest.approvals ?? (enforce === true ? 'enforced' : 'notification'), ...rest } }
+}
+
 /** The current configuration, for the interview's defaults. */
 export function currentAnswers(root) {
-    const config = readJson(join(root, 'aia.json'))
+    const config = migrateReview(readJson(join(root, 'aia.json')))
     const header = readJson(join(root, 'docs', 'model', 'architecture.json'))
     const brand = readJson(join(root, 'docs', 'brand', 'brand.json'))
     return {
@@ -191,7 +198,8 @@ function narrative(s) {
  * 'create' (only when missing) or 'own' (kept in step).
  */
 export function plan(root, answers, { elementLabels = [] } = {}) {
-    const config = readJson(join(root, 'aia.json'))
+    const config = migrateReview(readJson(join(root, 'aia.json')))
+    answers = migrateReview(answers)
     const next = merge(merge(DEFAULTS, config ?? {}), {
         version: answers.version,
         methodology: answers.methodology,
@@ -340,7 +348,7 @@ export function upgrade(root, { version, sha }) {
     if (config.methodology && compareVersions(version, config.methodology) < 0) {
         throw new Error(`v${version} is older than the pinned methodology v${config.methodology}; bootstrap does not downgrade`)
     }
-    const files = [{ path: 'aia.json', content: json({ ...config, methodology: version }), mode: 'own' }]
+    const files = [{ path: 'aia.json', content: json({ ...migrateReview(config), methodology: version }), mode: 'own' }]
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) files.push({ path: `.github/workflows/${w}`, content: stub(w, sha, version), mode: 'own' })
     files.push({ path: '.github/ISSUE_TEMPLATE/aia-challenge.yml', content: challengeForm(), mode: 'own' })
     const claudePin = readJson(join(root, '.claude', 'settings.json'))

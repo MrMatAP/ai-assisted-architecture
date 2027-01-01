@@ -92,3 +92,13 @@ test('build pull requests skip aia-pr, and merged build branches are deleted (#1
     assert.match(find, /jq -r '\.\[\]\.headRefName' build\/merged-builds\.json/)
     assert.match(find, /gh api -X DELETE "repos\/\$\{GITHUB_REPOSITORY\}\/git\/refs\/heads\/\$\{branch\}"/)
 })
+
+test('with approvals ignored, an approval run stops after reading aia.json (ADR-120)', async () => {
+    const { parse } = await import('yaml')
+    const job = Object.values(parse(readFileSync(new URL('../.github/workflows/aia-pr.yml', import.meta.url), 'utf8')).jobs)[0]
+    const pick = job.steps.find((s) => s.name === 'Pick the tooling').run
+    assert.match(pick, /\[ "\$APPROVAL_RUN" = true \] && \[ "\$approvals" = ignore \]/)
+    assert.match(pick, /echo "SKIP=true" >> "\$GITHUB_ENV"/)
+    const after = job.steps.slice(job.steps.findIndex((s) => s.name === 'Pick the tooling') + 1)
+    for (const s of after) assert.match(String(s.if), /env\.SKIP != 'true'/, s.name)
+})

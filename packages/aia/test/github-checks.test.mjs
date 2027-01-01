@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { approversOf, checkGitHub, ignoredApprovals } from '../src/verify/github-checks.mjs'
+import { approvalMode, approversOf, checkGitHub, ignoredApprovals } from '../src/verify/github-checks.mjs'
 import { approvalStatements, fetchGitHubData } from '../src/verify/github-data.mjs'
-import { loadInstance } from '../src/verify/checks.mjs'
+import { checkConfig, loadInstance } from '../src/verify/checks.mjs'
 import { markdown } from '../src/verify/report.mjs'
 import { copyFixture, editJson, editText, FIXTURE } from './helpers.mjs'
 
@@ -35,7 +35,7 @@ test('the claimant approves their own decision, and an approval counts', () => {
 test('the lead architect approves on behalf of anyone (ADR-71)', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
-        c.review = { enforce: true }
+        c.review = { approvals: 'enforced' }
     })
     const data = recorded()
     assert.ok(run(dir, data).some((f) => f.code === 'AIA-W005'))
@@ -54,10 +54,10 @@ test('review.lead_self_approval decides whether the lead architect approves thei
     assert.ok(run(dir, data).some((f) => f.code === 'AIA-W005'), 'their own approval no longer counts')
 })
 
-test('review.enforce makes a missing approval an error', (t) => {
+test('review.approvals enforced makes a missing approval an error (ADR-120)', (t) => {
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
-        c.review = { enforce: true }
+        c.review = { approvals: 'enforced' }
     })
     assert.equal(run(dir, recorded()).find((f) => f.code === 'AIA-W005').severity, 'error')
 })
@@ -93,7 +93,7 @@ test('an operations expert approves like any other expert, unless the discipline
     assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['privacy-login'])
 })
 
-test('a change of the lead architect needs one approval, both with review.enforce (ADR-72)', (t) => {
+test('a change of the lead architect needs one approval, both when approvals are enforced (ADR-72)', (t) => {
     const base = loadInstance(FIXTURE, { validateWithCalm: false }).config
     const dir = copyFixture(t)
     editJson(join(dir, 'aia.json'), (c) => {
@@ -111,7 +111,7 @@ test('a change of the lead architect needs one approval, both with review.enforc
     data.pullRequest.approvals = ['lead-login']
     assert.deepEqual(handover(data), [], 'so is the outgoing one')
     editJson(join(dir, 'aia.json'), (c) => {
-        c.review = { enforce: true }
+        c.review = { approvals: 'enforced' }
     })
     assert.deepEqual(fps(handover(data)), ['error AIA-W008 lead-login new-lead'], 'both are needed with enforcement')
     data.pullRequest.approvals = ['lead-login', 'new-lead']
@@ -263,4 +263,28 @@ test('an on-behalf statement counts only for a roster entry without a login, pos
         "The approval comment of @mallory on behalf of 'alice' is ignored: 'alice' has a GitHub login and states their own approval (ADR-11, #120).",
         "The approval comment of @mallory on behalf of 'lead-login' is ignored: 'lead-login' has a GitHub login and states their own approval (ADR-11, #120)."
     ])
+})
+
+test('review.approvals ignore: no approval findings, one information line; review.enforce still reads (ADR-120)', (t) => {
+    const dir = copyFixture(t)
+    editJson(join(dir, 'aia.json'), (c) => {
+        c.review = { approvals: 'ignore' }
+    })
+    const instance = loadInstance(dir, { validateWithCalm: false })
+    assert.deepEqual(approvalMode(instance.config), { mode: 'ignore', deprecated: false })
+    assert.ok(!run(dir, recorded()).some((f) => ['AIA-W005', 'AIA-W008'].includes(f.code)))
+    const data = recorded()
+    data.pullRequest.approvedBy = [{ name: 'dana', by: 'dana', via: 'comment' }]
+    assert.deepEqual(ignoredApprovals(instance, data), [], 'no approval lines either')
+
+    assert.deepEqual(approvalMode({ review: { enforce: true } }), { mode: 'enforced', deprecated: true })
+    assert.deepEqual(approvalMode({ review: { enforce: false } }), { mode: 'notification', deprecated: true })
+    assert.deepEqual(approvalMode({}), { mode: 'notification', deprecated: false })
+})
+
+test('review.approvals must be a known value, and not set together with review.enforce (ADR-120)', () => {
+    const base = { version: '1.0', methodology: '1.0.0' }
+    assert.deepEqual(checkConfig({ config: { ...base, review: { approvals: 'strict' } } }).map((f) => f.fingerprint), ['AIA-E015 review.approvals'])
+    assert.deepEqual(checkConfig({ config: { ...base, review: { approvals: 'ignore', enforce: true } } }).map((f) => f.fingerprint), ['AIA-E015 review.enforce'])
+    assert.deepEqual(checkConfig({ config: { ...base, review: { enforce: true } } }), [])
 })
