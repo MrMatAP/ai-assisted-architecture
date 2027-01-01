@@ -199,7 +199,10 @@ You are a facilitator when you relay questions to an expert who has no GitHub ac
 2. When they answer, post the reply as a comment that starts with who answered and how it reached you, for example
    `**On behalf of:** Jane Example (compliance), by email on 2026-12-28`. It counts as their answer, not yours.
 3. For a pull request, post their approval on their behalf (see [What an approval is](#what-an-approval-is)), with
-   `**On behalf of:** <name>`. It counts as their approval; one review never counts for both of you.
+   `**On behalf of:** <name>`. It counts as their approval; one review never counts for both of you. It counts only
+   when `<name>` is a roster entry without a GitHub login and you have write access to the repository. A statement
+   on behalf of someone with a login counts for nobody: they approve for themselves. `/aia:verify` lists every
+   on-behalf statement it ignores, with the reason.
 4. When the person disagrees afterwards, post their new statement the same way: the latest statement counts, and a
    `**Withdrawn**` comment withdraws an approval.
 

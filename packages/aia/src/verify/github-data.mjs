@@ -21,10 +21,16 @@ export function hasToken(env = process.env) {
  * Who has approved: the latest statement per person across reviews and comments (ADR-74). An approving review, or a
  * comment whose first line starts with `**Approved**`, approves; a `**Withdrawn**` comment, a CHANGES_REQUESTED or a
  * DISMISSED review withdraws. A statement that has `**On behalf of:** <name>` (first line of a review, next line of a
- * comment) counts for that person and never also for the facilitator who posted it (ADR-11).
- * @returns {{approvals: string[], approvedBy: {name: string, by: string, via: 'review'|'comment'}[]}}
+ * comment) counts for that person and never also for the facilitator who posted it (ADR-11), but only when it names a
+ * roster entry without a GitHub login and its poster has write access to the repository (#120). Any other on-behalf
+ * statement neither approves nor withdraws, and is returned under `ignored` with the reason.
+ * @param {{relayable?: string[], writers?: string[], logins?: string[]}} who
+ *   relayable: the names of roster entries without a login; writers: posters with write access; logins: logins the
+ *   instance names, to say why a statement naming one is ignored
+ * @returns {{approvals: string[], approvedBy: {name: string, by: string, via: 'review'|'comment'}[],
+ *            ignored: {name: string, by: string, via: 'review'|'comment', reason: string}[]}}
  */
-export function approvalStatements(reviews, comments) {
+export function approvalStatements(reviews, comments, { relayable = [], writers = [], logins = [] } = {}) {
     const BEHALF = /^\*\*On behalf of:\*\*\s*([^(,\n]+)/
     const statements = []
     for (const r of reviews) {
@@ -39,10 +45,40 @@ export function approvalStatements(reviews, comments) {
         statements.push({ at: c.created_at ?? '', by: c.user.login, via: 'comment', approve, behalf: BEHALF.exec(rest.find((l) => BEHALF.test(l)) ?? '')?.[1]?.trim() })
     }
     statements.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+    const lower = (list) => new Set(list.map((x) => x.toLowerCase()))
+    const [names, write, known] = [new Map(relayable.map((n) => [n.toLowerCase(), n])), lower(writers), lower(logins)]
+    const ignored = []
     const latest = new Map()
-    for (const s of statements) latest.set(s.behalf ?? s.by, s)
+    for (const s of statements) {
+        if (!s.behalf) {
+            latest.set(s.by, s)
+            continue
+        }
+        const name = names.get(s.behalf.toLowerCase())
+        const reason = !name
+            ? known.has(s.behalf.toLowerCase())
+                ? `'${s.behalf}' has a GitHub login and states their own approval`
+                : `'${s.behalf}' is not a roster entry without a GitHub login`
+            : !write.has(s.by.toLowerCase())
+              ? `@${s.by} has no write access to the repository, so may not state an approval on someone's behalf`
+              : null
+        if (reason) ignored.push({ name: s.behalf, by: s.by, via: s.via, reason })
+        else latest.set(name, s)
+    }
     const approved = [...latest].filter(([, s]) => s.approve).sort(([a], [b]) => (a < b ? -1 : 1))
-    return { approvals: approved.map(([name]) => name), approvedBy: approved.map(([name, s]) => ({ name, by: s.by, via: s.via })) }
+    return { approvals: approved.map(([name]) => name), approvedBy: approved.map(([name, s]) => ({ name, by: s.by, via: s.via })), ignored }
+}
+
+/** Who may be named on behalf, and which posters of on-behalf statements have write access (#120). */
+function onBehalfContext(instance, repo, reviews, comments) {
+    const relayable = []
+    for (const list of Object.values(instance.config?.roles?.disciplines ?? {})) for (const e of list ?? []) if (e && typeof e === 'object' && e.name && !e.login) relayable.push(e.name)
+    const posters = new Set([...reviews, ...comments].filter((x) => x.user && /\*\*On behalf of:\*\*/.test(x.body ?? '')).map((x) => x.user.login))
+    const writers = [...posters].filter((login) => {
+        const p = json(gh(['api', `repos/${repo}/collaborators/${login}/permission`]))
+        return ['admin', 'maintain', 'write'].includes(p?.role_name) || ['admin', 'write'].includes(p?.permission)
+    })
+    return { relayable, writers, logins: [...namedLogins(instance).keys()] }
 }
 
 export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env = process.env } = {}) {
@@ -91,7 +127,7 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
         const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         const body = json(gh(['api', `repos/${repo}/pulls/${pr}`]))?.body ?? ''
-        pullRequest = { number: Number(pr), closes: closedIssues(body), ...approvalStatements(reviews, comments) }
+        pullRequest = { number: Number(pr), closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
     }
     return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, now: new Date().toISOString() }, notice: null }
 }
