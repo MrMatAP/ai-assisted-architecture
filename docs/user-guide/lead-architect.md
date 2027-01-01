@@ -1,9 +1,18 @@
 # Lead architect
 
 This page is for the lead architect. It builds on [All participants](all-participants.md) and covers only the tasks of
-the lead architect: after reading it you can set up an instance, steer the work through its map, deal with deferrals,
-change the architecture version, declare hand-offs, act for another role, and hand the role over. It assumes you have
-read [Concepts](concepts.md).
+the lead architect. It assumes you have read [Concepts](concepts.md).
+
+This page covers:
+
+- setting up an instance and upgrading its methodology release
+- charting the work and triaging issues
+- approving a deferral
+- changing the architecture version
+- handing off a component or flow
+- acting for another role, and running an instance alone or in a small team
+- handing over the lead architect role
+- following the build, with a first week as an example
 
 ![The lead architect's steps in the workflow, highlighted](assets/workflow-lead-architect.svg)
 

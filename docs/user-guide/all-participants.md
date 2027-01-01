@@ -2,9 +2,18 @@
 
 This page holds the tasks every participant shares, whatever their role, whether they work through GitHub issues or
 through git and an agent. The lead architect, experts and engineers are all participants: their pages build on this one
-and cover only the tasks of their role. After reading it you can raise a question, work it out to a resolution, confirm
-a resolution, turn it into a decision, review and approve a pull request, respond to review, and relay for someone who
-has no GitHub account. It assumes you have read [Concepts](concepts.md).
+and cover only the tasks of their role. It assumes you have read [Concepts](concepts.md).
+
+This page covers:
+
+- choosing how to be grilled
+- raising a question, working it out, being grilled on the issue, and confirming a resolution
+- releasing a ticket you will not finish
+- turning a resolution into a decision, and responding to review
+- reviewing a pull request, with or without AI advice, and what an approval is
+- relaying for someone who has no GitHub account
+- what to do when a skill stops or verify reports an error you cannot resolve
+- small fixes and questions about the methodology
 
 ![A participant's steps in the workflow, highlighted](assets/workflow-participant.svg)
 

@@ -1,9 +1,15 @@
 # Expert
 
 This page is for experts of a discipline such as compliance, security or operations. It builds on
-[All participants](all-participants.md) and covers only the tasks of an expert: after reading it you know when you are
-asked to take part, what to look for when you review a decision for your discipline, and what your approval covers. It
-assumes you have read [Concepts](concepts.md).
+[All participants](all-participants.md) and covers only the tasks of an expert. It assumes you have read
+[Concepts](concepts.md).
+
+This page covers:
+
+- when you are asked to take part
+- what to look for when you review a decision for your discipline
+- what your approval covers
+- what is particular to an Operations expert
 
 ![An expert's steps in the workflow, highlighted](assets/workflow-expert.svg)
 

@@ -1,9 +1,17 @@
 # Engineer
 
 This page is for the engineers who build and change a component or flow. It builds on
-[All participants](all-participants.md) and covers only the tasks of an engineer: after reading it you know how an
-engineering spec reaches you, what is in it, what to do when it is unclear, how you involve Operations, and how changes
-to what you build are made. It assumes you have read [Concepts](concepts.md).
+[All participants](all-participants.md) and covers only the tasks of an engineer. It assumes you have read
+[Concepts](concepts.md).
+
+This page covers:
+
+- how a spec reaches you, and how to read a component or flow spec
+- turning a spec into a plan, and coordinating a flow
+- questioning and challenging a spec
+- changing what you build
+- involving Operations, and the runtime contacts
+- what happens when the element is removed
 
 ![An engineer's steps in the workflow, highlighted](assets/workflow-engineer.svg)
 
