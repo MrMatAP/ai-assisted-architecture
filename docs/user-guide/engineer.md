@@ -76,9 +76,10 @@ The methodology does not track engineering tasks; this is guidance.
 
 1. Comment on the spec issue. Engineers discuss the spec there. Comments never change the spec.
 2. If the answer changes what the architecture is, challenge the spec: open an issue with the challenge form of your
-   instance. It carries the label `aia:challenge` and a line `Challenges: #<spec issue>`, and goes through Discovery. The spec issue is labelled `aia:challenged` as soon as the
-   challenge opens, and the label goes when it closes. Open the challenge in the browser, where the form fills in the
-   `Challenges:` line for you.
+   instance. It carries the label `aia:challenge` and a line `Challenges: #<spec issue>`, and goes through Discovery.
+   The spec issue is labelled `aia:challenged` as soon as the challenge opens, and the label goes when it closes. Open
+   the challenge in the browser, where the form fills in the `Challenges:` line for you, or from the terminal with
+   `aia challenge <spec issue> --title "<title>" --why "<what is wrong and what you propose>"`.
 
 Spec issues are the place to discuss. Do not edit them: the build keeps each issue in step with its source and restores
 edits, and says in its comment whether an open challenge exists.
