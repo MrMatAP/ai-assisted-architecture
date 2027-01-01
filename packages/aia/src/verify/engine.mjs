@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { approvalMode, checkGitHub, ignoredApprovals, selfApprovals } from './github-checks.mjs'
+import { approvalMode, checkGitHub, ignoredApprovals, lapsedApprovals, rulesetNotice, selfApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -62,8 +62,11 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     // Without a pull request, the change closes the tickets of its ADRs, as /aia:merge will write (#95).
     const closes = notLast ? [] : changedAdrs.map((a) => a.data.issue).filter((n) => Number.isInteger(Number(n)))
     if (github?.data) {
-        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, baseDeferrals: baseInstance ? baseInstance.deferrals : null, changed, closes }))
-        info.push(...ignoredApprovals(instance, github.data), ...selfApprovals(instance, github.data, changedAdrs))
+        const lastChanges = baseInfo && approvalMode(instance.config).mode === 'enforced' ? lastChangesOf(root, baseInfo.mergeBase, changedAdrs) : {}
+        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, baseDeferrals: baseInstance ? baseInstance.deferrals : null, changed, closes, lastChanges }))
+        info.push(...ignoredApprovals(instance, github.data), ...selfApprovals(instance, github.data, changedAdrs), ...lapsedApprovals(instance, github.data, changedAdrs, lastChanges))
+        const rules = rulesetNotice(instance, github.data)
+        if (rules) notices.push(rules)
     }
     const approvals = approvalMode(instance.config)
     if (approvals.mode === 'ignore') info.push('No approvals were sought: `review.approvals` is `ignore` (ADR-120).')
@@ -91,6 +94,24 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
     return { base: baseInfo, readiness, github: githubRun, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+}
+
+/**
+ * For each ADR, the last commit since the merge base that changed it or a model fragment of an element it names, merges
+ * left out (a pull request's checkout is a merge commit made at checkout time). ADR-120.
+ */
+export function lastChangesOf(root, mergeBase, adrs) {
+    const out = {}
+    for (const a of adrs) {
+        const ids = ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => a.data[k] ?? [])
+        const files = [a.file, ...ids.flatMap((id) => ['nodes', 'relationships', 'flows'].map((d) => `docs/model/${d}/${id}.json`))]
+        const line = git(root, ['log', '-1', '--no-merges', '--format=%H %cI', `${mergeBase}..HEAD`, '--', ...files], { allowFail: true })?.trim()
+        if (line) {
+            const [sha, at] = line.split(' ')
+            out[a.data.id] = { sha, at }
+        }
+    }
+    return out
 }
 
 const PIN_FILES = { '.claude/settings.json': 'Claude Code' }

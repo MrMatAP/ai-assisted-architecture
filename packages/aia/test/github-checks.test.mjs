@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { approvalMode, approversOf, changedDeferrals, checkGitHub, ignoredApprovals, selfApprovals } from '../src/verify/github-checks.mjs'
+import { approvalMode, approversOf, changedDeferrals, checkGitHub, ignoredApprovals, lapsedApprovals, rulesetNotice, selfApprovals } from '../src/verify/github-checks.mjs'
 import { approvalStatements, fetchGitHubData } from '../src/verify/github-data.mjs'
 import { checkConfig, loadInstance } from '../src/verify/checks.mjs'
 import { markdown } from '../src/verify/report.mjs'
@@ -130,7 +130,7 @@ test('approval comments and reviews: the latest statement per person wins (ADR-7
     ]
     const r = approvalStatements(reviews, comments, { relayable: ['Jane Example'], writers: ['fac'] })
     assert.deepEqual(r.approvals, ['Jane Example', 'bob'])
-    assert.deepEqual(r.approvedBy.find((a) => a.name === 'Jane Example'), { name: 'Jane Example', by: 'fac', via: 'comment' })
+    assert.deepEqual(r.approvedBy.find((a) => a.name === 'Jane Example'), { name: 'Jane Example', by: 'fac', via: 'comment', at: '2026-12-01T12:10:00Z' })
     assert.deepEqual(approvalStatements([review('ann', 'APPROVED', '2026-12-01T10:00:00Z')], [comment('ann', '**Approved**', '2026-12-02T10:00:00Z')]).approvals, ['ann'])
 })
 
@@ -328,4 +328,31 @@ test('a claimant approving their own decision is recorded as a self-approval (AD
     const lead = { data: { id: 'ADR-43', claimed_by: 'lead-login' } }
     assert.match(selfApprovals(instance, { pullRequest: { approvals: ['lead-login'] } }, [lead])[0], /counted because review\.lead_self_approval allows it/)
     assert.deepEqual(selfApprovals(instance, { pullRequest: { approvals: [] } }, [adr]), [])
+})
+
+test('enforced: an approval given before a later change to the ADR or its model lapses (ADR-120, #137)', () => {
+    const base = loadInstance(FIXTURE, { validateWithCalm: false })
+    const instance = { ...base, config: { ...base.config, review: { approvals: 'enforced' } } }
+    const adr3 = instance.adrs.find((a) => a.data.id === 'ADR-3')
+    const data = recorded()
+    data.pullRequest.approvals = ['lead-login']
+    data.pullRequest.approvedBy = [{ name: 'lead-login', by: 'lead-login', via: 'comment', at: '2026-12-01T10:00:00Z' }]
+    const w005 = (lastChanges) => checkGitHub(instance, data, { changedAdrs: [adr3], lastChanges }).filter((f) => f.code === 'AIA-W005').length
+    assert.equal(w005({}), 0, 'no later change: the approval counts')
+    const later = { 'ADR-3': { sha: 'abcdef1234567890', at: '2026-12-01T11:00:00Z' } }
+    assert.ok(w005(later) > 0, 'a later change makes it lapse')
+    assert.deepEqual(lapsedApprovals(instance, data, [adr3], later), ['The approval of @lead-login for ADR-3 was given before abcdef1, which changed it; approve again (ADR-120).'])
+    assert.equal(w005({ 'ADR-3': { sha: 'x', at: '2026-12-01T09:00:00Z' } }), 0, 'an earlier change does not')
+    // Only under enforcement.
+    assert.ok(!checkGitHub(base, data, { changedAdrs: [adr3], lastChanges: later }).some((f) => f.code === 'AIA-W005'))
+    assert.deepEqual(lapsedApprovals(base, data, [adr3], later), [])
+})
+
+test('enforced: a notice when the rules for main do not require aia-verify (ADR-120, #137)', () => {
+    const base = loadInstance(FIXTURE, { validateWithCalm: false })
+    const enforced = { ...base, config: { ...base.config, review: { approvals: 'enforced' } } }
+    assert.match(rulesetNotice(enforced, { requiredChecks: ['build'] }), /do not require the aia-verify check/)
+    assert.equal(rulesetNotice(enforced, { requiredChecks: ['aia-verify'] }), null)
+    assert.equal(rulesetNotice(enforced, { requiredChecks: null }), null, 'unknown: no notice')
+    assert.equal(rulesetNotice(base, { requiredChecks: [] }), null, 'only when enforced')
 })

@@ -66,6 +66,33 @@ export function changedDeferrals(before, after) {
     return (after ?? []).filter((d) => !had.has(key(d))).map((d) => String(d?.finding))
 }
 
+/** The approvals given at or after a change, when there is one; all approvals otherwise. */
+function currentApprovals(pr, last) {
+    if (!last) return new Set(pr?.approvals ?? [])
+    return new Set((pr?.approvedBy ?? []).filter((a) => !a.at || Date.parse(a.at) >= Date.parse(last.at)).map((a) => a.name))
+}
+
+/** Under enforcement, the approvals a later change to the ADR or its model made lapse (ADR-120), as information. */
+export function lapsedApprovals(instance, data, changedAdrs = [], lastChanges = {}) {
+    if (approvalMode(instance.config).mode !== 'enforced') return []
+    const lines = []
+    for (const a of changedAdrs) {
+        const last = lastChanges[a.data.id]
+        if (!last) continue
+        for (const s of data.pullRequest?.approvedBy ?? []) {
+            if (s.at && Date.parse(s.at) < Date.parse(last.at)) lines.push(`The approval of ${isLogin(s.name) ? `@${s.name}` : s.name} for ${a.data.id} was given before ${last.sha.slice(0, 7)}, which changed it; approve again (ADR-120).`)
+        }
+    }
+    return lines
+}
+
+/** Under enforcement, a notice when the rules for main do not require aia-verify (ADR-120); nothing when unknown. */
+export function rulesetNotice(instance, data) {
+    if (approvalMode(instance.config).mode !== 'enforced' || !Array.isArray(data.requiredChecks)) return null
+    if (data.requiredChecks.includes('aia-verify')) return null
+    return 'Approvals are enforced, but the rules for main do not require the aia-verify check, so a pull request can merge without its approvals (ADR-120). Require it in a ruleset or branch protection.'
+}
+
 /** The claimants' own approvals of their decisions, as information (ADR-9, ADR-120). */
 export function selfApprovals(instance, data, changedAdrs = []) {
     const { config } = instance
@@ -101,7 +128,7 @@ export function ignoredApprovals(instance, data) {
  * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null, changed?: Set<string>, closes?: (number|string)[]}} context
  *   closes: the tickets the change closes when there is no pull request to read them from (#95)
  */
-export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, baseDeferrals = null, changed = new Set(), closes = [] } = {}) {
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, baseDeferrals = null, changed = new Set(), closes = [], lastChanges = {} } = {}) {
     const findings = []
     const { config, doc, classification } = instance
     const users = data.users ?? {}
@@ -159,9 +186,11 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         const lead = config?.roles?.lead_architect
         const leadIsClaimant = Boolean(lead) && lead === a.data.claimed_by
         const leadMayApprove = !leadIsClaimant || (config?.review?.lead_self_approval ?? true)
-        if (lead && leadMayApprove && approved.has(lead)) continue
+        // Enforced: an approval given before the last commit that changed this ADR or its model no longer counts (ADR-120).
+        const current = enforce ? currentApprovals(pr, lastChanges[a.data.id]) : approved
+        if (lead && leadMayApprove && current.has(lead)) continue
         for (const login of [...want].sort()) {
-            if (approved.has(login) && (login !== lead || leadMayApprove)) continue
+            if (current.has(login) && (login !== lead || leadMayApprove)) continue
             if (login === a.data.claimed_by && !(login === lead && !leadMayApprove)) continue
             const f = finding('AIA-W005', [a.data.id, login], `${a.data.id} needs the approval of ${isLogin(login) ? `@${login}` : `${login} (through a facilitator)`}`, a.file)
             findings.push(enforce ? { ...f, severity: 'error' } : f)

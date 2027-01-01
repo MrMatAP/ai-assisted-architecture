@@ -66,7 +66,20 @@ export function approvalStatements(reviews, comments, { relayable = [], writers 
         else latest.set(name, s)
     }
     const approved = [...latest].filter(([, s]) => s.approve).sort(([a], [b]) => (a < b ? -1 : 1))
-    return { approvals: approved.map(([name]) => name), approvedBy: approved.map(([name, s]) => ({ name, by: s.by, via: s.via })), ignored }
+    return { approvals: approved.map(([name]) => name), approvedBy: approved.map(([name, s]) => ({ name, by: s.by, via: s.via, at: s.at })), ignored }
+}
+
+/**
+ * The status checks main requires, from its rulesets and from classic branch protection, or null when neither can be
+ * read (ADR-120).
+ */
+function requiredChecks(repo) {
+    const rules = json(gh(['api', `repos/${repo}/rules/branches/main`]))
+    const branch = json(gh(['api', `repos/${repo}/branches/main`]))
+    if (!Array.isArray(rules) && !branch) return null
+    const fromRules = (rules ?? []).filter((r) => r.type === 'required_status_checks').flatMap((r) => (r.parameters?.required_status_checks ?? []).map((c) => c.context))
+    const fromProtection = branch?.protection?.required_status_checks?.contexts ?? []
+    return [...new Set([...fromRules, ...fromProtection])]
 }
 
 /** Who may be named on behalf, and which posters of on-behalf statements have write access (#120). */
@@ -130,5 +143,5 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
         const body = pull?.body ?? ''
         pullRequest = { number: Number(pr), author: pull?.user?.login ?? null, closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
     }
-    return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, now: new Date().toISOString() }, notice: null }
+    return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, requiredChecks: requiredChecks(repo), now: new Date().toISOString() }, notice: null }
 }
