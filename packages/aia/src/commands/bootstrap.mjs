@@ -1,9 +1,11 @@
 // aia bootstrap <defaults|apply|labels|upgrade|checklist> [--project <dir>]
 // The deterministic half of /aia:bootstrap (ADR-23): the skill asks, this writes.
 import { existsSync, readFileSync } from 'node:fs'
+import { ghClient } from '../sync/github.mjs'
+import { defaultRepo } from '../git.mjs'
 import { join } from 'node:path'
 import { takeProject } from '../project.mjs'
-import { apply, bootstrapLabels, currentAnswers, foreignWorkflows, plan, upgrade } from '../bootstrap.mjs'
+import { apply, applyLabels, bootstrapLabels, currentAnswers, foreignWorkflows, formChanges, pending, plan, upgrade } from '../bootstrap.mjs'
 import { loadInstance } from '../verify/checks.mjs'
 import { derivedLabels } from '../structure.mjs'
 import { loadBrand } from '../render/brand.mjs'
@@ -11,8 +13,12 @@ import { loadBrand } from '../render/brand.mjs'
 export const usage = `aia bootstrap <command> [--project <dir>]
 
   defaults                       print the current configuration as JSON, the interview's defaults
-  apply --answers <file.json>    write the instance's files from the answers; only bootstrap's own files change
-  labels                         print the labels to create as JSON (triage, wayfinder, aia:, disciplines)
+  apply --answers <file.json> [--dry-run]
+                                 write the instance's files from the answers; only bootstrap's own files change.
+                                 Says what changes in the issue forms; --dry-run writes nothing
+  labels [--apply [--repo <owner/name>] [--dry-run]]
+                                 print the labels bootstrap needs as JSON (triage, wayfinder, aia:, disciplines);
+                                 --apply creates the missing and updates the changed on GitHub, never deletes
   upgrade --to <x.y.z> --sha <commit>
                                  move the three pins to a methodology release; never downgrades
   checklist                      print the repository settings an instance needs (ADR-14)`
@@ -59,7 +65,20 @@ export async function run(args) {
     }
     if (cmd === 'labels') {
         const roles = existsSync(join(project, 'aia.json')) ? JSON.parse(readFileSync(join(project, 'aia.json'), 'utf8')).roles : {}
-        console.log(JSON.stringify(bootstrapLabels(roles, loadBrand(project).labelColours), null, 2))
+        const wanted = bootstrapLabels(roles, loadBrand(project).labelColours)
+        if (!opts.includes('--apply')) {
+            console.log(JSON.stringify(wanted, null, 2))
+            return 0
+        }
+        const repo = opt('--repo') ?? process.env.GITHUB_REPOSITORY ?? defaultRepo(project)
+        if (!repo) {
+            console.error('aia bootstrap labels --apply: no repository (pass --repo or add a GitHub origin remote)')
+            return 2
+        }
+        const dry = opts.includes('--dry-run')
+        const log = applyLabels(ghClient(repo), wanted, { dryRun: dry })
+        for (const l of log) console.log(dry ? `would ${l}` : l)
+        console.log(`aia bootstrap labels: ${log.length ? `${log.length} label${log.length === 1 ? '' : 's'} ${dry ? 'to change' : 'changed'}` : 'all present'}`)
         return 0
     }
     if (cmd === 'checklist') {
@@ -88,7 +107,17 @@ export async function run(args) {
             console.error('aia bootstrap: sha must be the full commit hash of the methodology release')
             return 2
         }
-        const written = apply(project, plan(project, answers, { elementLabels: elementLabels(project) }))
+        const files = plan(project, answers, { elementLabels: elementLabels(project) })
+        const changing = pending(project, files)
+        // Say what changes in the issue forms, so no form is rewritten silently (#99).
+        for (const f of changing.filter((x) => x.path.startsWith('.github/ISSUE_TEMPLATE/') && existsSync(join(project, x.path)))) {
+            for (const c of formChanges(readFileSync(join(project, f.path), 'utf8'), f.content)) console.log(`${f.path}: ${c}`)
+        }
+        if (opts.includes('--dry-run')) {
+            for (const f of changing) console.log(`would write ${f.path}`)
+            return 0
+        }
+        const written = apply(project, files)
         for (const w of written) console.log(`wrote ${w}`)
         console.log(`aia bootstrap: ${written.length ? `${written.length} file${written.length === 1 ? '' : 's'} written` : 'nothing to change'}`)
         return 0

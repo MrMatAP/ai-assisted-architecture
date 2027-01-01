@@ -1,6 +1,6 @@
 // aia verify's engine (ADR-7): run the checks, compare with the base so only introduced findings are errors, apply
 // deferrals, and summarise.
-import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
@@ -40,6 +40,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
 
     let baseInfo = null
     let baseInstance = null
+    let pins = []
     if (base && repo) {
         const { mergeBase, files } = changedFiles(root, base)
         const atBase = atRef(root, mergeBase, { validateWithCalm })
@@ -49,6 +50,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         const b = branch ?? currentBranch(root)
         findings.push(...checkChanges(instance, { changed: files, branch: b, baseDoc: atBase.instance.doc }))
         baseInfo = { ref: base, mergeBase, branch: b, changed: files.size }
+        pins = droppedPins(root, mergeBase)
     }
     // "auto": the elements this change hands off, whose spec source gains handed_off (ADR-12).
     if (readiness === 'auto') readiness = handedOffNow(instance, baseInstance)
@@ -64,6 +66,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         info.push(...ignoredApprovals(instance, github.data))
     }
     info.push(...handedOffNotes(instance, changed, changedAdrs))
+    info.push(...pins)
     const githubRun = github?.data
         ? { ran: true, repo: github.repo ?? null, pr: github.data.pullRequest?.number ?? (github.pr ? Number(github.pr) : null) }
         : { ran: false, reason: github?.notice ?? 'not requested (pass --github)' }
@@ -85,6 +88,30 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
     return { base: baseInfo, readiness, github: githubRun, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+}
+
+const PIN_FILES = { '.claude/settings.json': 'Claude Code' }
+
+/** The pins of an agent that the change removes (ADR-77 allows it): information, so that it is not unnoticed (#99). */
+export function droppedPins(root, mergeBase) {
+    const notes = []
+    for (const [file, agent] of Object.entries(PIN_FILES)) {
+        const pinned = (text) => {
+            try {
+                return Boolean(JSON.parse(text)?.extraKnownMarketplaces?.aia)
+            } catch {
+                return false
+            }
+        }
+        const before = git(root, ['show', `${mergeBase}:${file}`], { allowFail: true })
+        if (!before || !pinned(before)) continue
+        let now = null
+        try {
+            now = readFileSync(join(root, file), 'utf8')
+        } catch {}
+        if (!now || !pinned(now)) notes.push(`The ${agent} pin in \`${file}\` is removed: participants using ${agent} install the aia plugin themselves, at the release in aia.json (ADR-77).`)
+    }
+    return notes
 }
 
 /**

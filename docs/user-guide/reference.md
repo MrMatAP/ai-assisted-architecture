@@ -56,15 +56,17 @@ CLI the narrative reviewer cannot be limited to read-only tools; its instruction
 
 ## Branches
 
-| **Branch**                    | **Created by**      | **Purpose**                                           |
-|-------------------------------|---------------------|-------------------------------------------------------|
-| `aia/<issue>-<slug>`          | `/aia:start`        | a decision                                            |
-| `aia/<issue>.<n>-<slug>`      | `/aia:start`        | one part of an issue split into several ADRs          |
-| `aia/fix-<slug>`              | `/aia:fix`          | a small fix without an issue                          |
-| `aia/handoff-<first-id>`      | `/aia:handoff`      | a hand-off                                            |
-| `aia/version-<major>.<minor>` | `/aia:version-bump` | a change of the architecture version                  |
-| `aia/bootstrap`               | `/aia:bootstrap`    | setting up or reconfiguring the instance              |
-| `integration/<timestamp>`     | the build           | regenerated outputs                                   |
+| **Branch**                          | **Created by**      | **Purpose**                                  |
+|-------------------------------------|---------------------|----------------------------------------------|
+| `aia/<issue>-<slug>`                | `/aia:start`        | a decision                                   |
+| `aia/<issue>.<n>-<slug>`            | `/aia:start`        | one part of an issue split into several ADRs |
+| `aia/fix-<slug>`                    | `/aia:fix`          | a small fix without an issue                 |
+| `aia/handoff-<first-id>`            | `/aia:handoff`      | a hand-off                                   |
+| `aia/version-<major>.<minor>`       | `/aia:version-bump` | a change of the architecture version         |
+| `aia/bootstrap`                     | `/aia:bootstrap`    | setting up the instance                      |
+| `aia/bootstrap-settings-<yyyymmdd>` | `/aia:bootstrap`    | reconfiguring the instance                   |
+| `aia/upgrade-<x.y.z>`               | `/aia:bootstrap`    | upgrading to a methodology release           |
+| `integration/<timestamp>`           | the build           | regenerated outputs                          |
 
 Pull request titles are `ADR-<n>: <title>`, `Fix: <description>`, `Hand off: <ids>` and `Version <x.y>`. The build's own pull request is titled `Build vX.Y.Z`. A pull request is
 squash-merged into one commit, with a `Co-authored-by` line for each contributor who has a GitHub login. For an issue

@@ -64,6 +64,9 @@ export function branchKind(branch) {
     if ((m = /^aia\/handoff-(.+)$/.exec(branch))) return { kind: 'handoff', slug: m[1] }
     if ((m = /^aia\/version-(\d+\.\d+)$/.exec(branch))) return { kind: 'version', version: m[1] }
     if (branch === 'aia/bootstrap') return { kind: 'bootstrap' }
+    // Each later run of /aia:bootstrap has a branch of its own, so an earlier branch never blocks it (#99).
+    if ((m = /^aia\/bootstrap-settings-(\d{8})$/.exec(branch))) return { kind: 'bootstrap', settings: m[1] }
+    if ((m = /^aia\/upgrade-(\d+\.\d+\.\d+)$/.exec(branch))) return { kind: 'bootstrap', upgrade: m[1] }
     return null
 }
 
@@ -113,6 +116,10 @@ export function pullRequestText(root, o) {
     } else if (k.kind === 'version') {
         title = `Version ${k.version}`
         lines.push(`Changes the architecture version to ${k.version}.`)
+    } else if (k.upgrade) {
+        title = `Upgrade to methodology v${k.upgrade}`
+    } else if (k.settings) {
+        title = `Reconfigure the instance${o.description ? `: ${o.description}` : ''}`
     } else {
         title = 'Bootstrap the instance'
     }

@@ -8,8 +8,9 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 ## Preconditions
 
 - The `aia` plugin is installed for the user (README, Getting started).
-- A clone of an existing GitHub repository. On `main` the skill creates `aia/bootstrap`; on any other branch it commits
-  there.
+- A clone of an existing GitHub repository. On `main` the skill creates `aia/bootstrap` for a new instance,
+  `aia/bootstrap-settings-<yyyymmdd>` for a configuration change and `aia/upgrade-<x.y.z>` for an upgrade; on any
+  other branch it commits there.
 - `.github/workflows/` holds no workflow without the `# managed by aia-bootstrap` marker.
 
 ## Reads
@@ -52,14 +53,16 @@ On an existing instance it first asks what to change: configuration, or an upgra
 
 ## Runs
 
-`git`, `gh label`, `gh issue create` (baseline), `gh pr create` when asked; `aia verify` on the result.
+`git`, `aia bootstrap labels --apply`, `gh issue create` (baseline), `gh pr create` when asked; `aia verify` on the result.
 
 On an upgrade it moves three pins together, writes the challenge issue form and creates the labels of the release: `methodology` in `aia.json`, the commit hash in every workflow stub, and the
 marketplace `ref` in `.claude/settings.json`. An agent pin the instance deleted stays deleted (ADR-77).
 
 ## Leaves behind
 
-A commit on `aia/bootstrap` or the current branch, optionally its pull request. Also a checklist of the repository
+A commit on its branch or the current branch, optionally its pull request. Before it writes, it lists the files that
+change, the issue-form options added or removed, and the labels created or updated. After an upgrade it tells the
+participants to update their agent's plugin. Also a checklist of the repository
 settings from ADR-14, each marked "by convention" where the plan does not support it, and, as information, whether
 the repository allows forking (ADR-93). Finally it tells every participant
 to install the plugin once per clone at project scope.

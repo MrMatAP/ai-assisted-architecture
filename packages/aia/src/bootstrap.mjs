@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parse } from 'yaml'
 import { SECTIONS, narrativeFile } from './arc42.mjs'
 import { stringify } from './json.mjs'
 import { SCHEMA } from './project.mjs'
@@ -252,6 +253,60 @@ export function agentInstructions(root) {
         files.push({ path: 'CLAUDE.md', content: re.test(claude) ? claude.replace(re, pointer) : `${claude.trimEnd()}\n\n${pointer}\n` })
     }
     return files
+}
+
+/** The files a plan would change, without writing: the same test apply uses. */
+export function pending(root, files) {
+    return files.filter((f) => {
+        const file = join(root, f.path)
+        if (f.mode === 'create' && existsSync(file)) return false
+        return !(existsSync(file) && readFileSync(file, 'utf8') === f.content)
+    })
+}
+
+/**
+ * What a change to an issue form does to its dropdowns, in words, so that bootstrap never rewrites a form silently
+ * (#99): one line per dropdown whose options change.
+ */
+export function formChanges(before, after) {
+    const dropdowns = (text) => {
+        try {
+            return new Map((parse(text ?? '')?.body ?? []).filter((b) => b.type === 'dropdown').map((b) => [b.attributes?.label ?? b.id, b.attributes?.options ?? []]))
+        } catch {
+            return new Map()
+        }
+    }
+    const a = dropdowns(before)
+    const b = dropdowns(after)
+    const lines = []
+    for (const [label, opts] of b) {
+        const old = a.get(label) ?? []
+        const added = opts.filter((o) => !old.includes(o))
+        const removed = old.filter((o) => !opts.includes(o))
+        const parts = [added.length && `adds ${added.map((o) => `"${o}"`).join(', ')}`, removed.length && `removes ${removed.map((o) => `"${o}"`).join(', ')}`].filter(Boolean)
+        if (parts.length) lines.push(`${label}: ${parts.join('; ')}`)
+    }
+    return lines
+}
+
+/**
+ * Bring the repository's labels in line with the ones bootstrap needs (#99): create the missing, update colour and
+ * description where they differ, never delete. Returns what it did, or would do with dryRun.
+ */
+export function applyLabels(gh, wanted, { dryRun = false } = {}) {
+    const have = new Map(gh.listLabels().map((l) => [l.name.toLowerCase(), l]))
+    const log = []
+    for (const l of wanted) {
+        const h = have.get(l.name.toLowerCase())
+        if (!h) {
+            if (!dryRun) gh.createLabel(l)
+            log.push(`create ${l.name}`)
+        } else if (h.color?.toLowerCase() !== l.color.toLowerCase() || (h.description ?? '') !== l.description) {
+            if (!dryRun) gh.updateLabel(h.name, l)
+            log.push(`update ${l.name}`)
+        }
+    }
+    return log
 }
 
 /** Write a plan; returns the paths written. */

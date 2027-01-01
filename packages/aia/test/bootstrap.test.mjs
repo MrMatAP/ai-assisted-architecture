@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply, bootstrapLabels, currentAnswers, foreignWorkflows, plan, upgrade } from '../src/bootstrap.mjs'
+import { apply, applyLabels, bootstrapLabels, currentAnswers, foreignWorkflows, formChanges, pending, plan, upgrade } from '../src/bootstrap.mjs'
 import { verify } from '../src/verify/engine.mjs'
 
 const SHA = '1'.repeat(40)
@@ -147,4 +147,34 @@ test('upgrade writes the approval triggers into an older aia-pr stub (ADR-93)', 
     assert.match(text, /pull_request_review:/)
     assert.match(text, /issue_comment:/)
     assert.match(text, /@2{40} # v0\.2\.0/)
+})
+
+test('a plan says what it would change, and which issue-form options it adds or removes (#99)', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    assert.deepEqual(pending(dir, plan(dir, ANSWERS)), [], 'nothing pending after apply')
+    const next = { ...ANSWERS, roles: { ...ANSWERS.roles, disciplines: { ...(ANSWERS.roles.disciplines ?? {}), accessibility: ['someone'] } } }
+    const changing = pending(dir, plan(dir, next))
+    const form = changing.find((f) => f.path === '.github/ISSUE_TEMPLATE/aia-question.yml')
+    assert.ok(form, 'the question form changes')
+    assert.deepEqual(formChanges(read(dir, form.path), form.content), ['Discipline: adds "accessibility"'])
+    assert.deepEqual(formChanges(form.content, read(dir, form.path)), ['Discipline: removes "accessibility"'])
+    assert.equal(formChanges('not: [yaml', form.content).length, 2, 'an unreadable form counts as empty: both dropdowns are new')
+})
+
+test('labels --apply creates the missing, updates the changed, never deletes, and is idempotent (#99)', () => {
+    const state = [{ name: 'needs-triage', color: '000000', description: 'old' }, { name: 'custom', color: 'ffffff', description: '' }]
+    const gh = {
+        listLabels: () => state.map((l) => ({ ...l })),
+        createLabel: (l) => state.push({ ...l }),
+        updateLabel: (name, l) => Object.assign(state.find((x) => x.name === name), l)
+    }
+    const wanted = bootstrapLabels({ disciplines: { privacy: [] } })
+    assert.deepEqual(applyLabels(gh, wanted, { dryRun: true }).slice(0, 1), ['update needs-triage'])
+    assert.equal(state.length, 2, 'a dry run changes nothing')
+    const log = applyLabels(gh, wanted)
+    assert.equal(log.filter((l) => l.startsWith('create')).length, wanted.length - 1)
+    assert.ok(log.includes('create discipline::privacy'))
+    assert.ok(state.some((l) => l.name === 'custom'), 'never deletes')
+    assert.deepEqual(applyLabels(gh, wanted), [], 'a second run changes nothing')
 })
