@@ -18,11 +18,13 @@ permissions:
 
 jobs:
   aia:
-    # A comment starts a run only on a pull request, and only with ADR-74's phrases on its first line.
+    # A comment starts a run only on a pull request, and only with ADR-74's phrases on its first line. The build's own
+    # pull requests (integration/*) are skipped: aia-main reports their aia-verify status itself (#101).
     if: >-
-      github.event_name != 'issue_comment' ||
-      (github.event.issue.pull_request &&
-       (startsWith(github.event.comment.body, '**Approved**') || startsWith(github.event.comment.body, '**Withdrawn**')))
+      !startsWith(github.event.pull_request.head.ref, 'integration/') &&
+      (github.event_name != 'issue_comment' ||
+       (github.event.issue.pull_request &&
+        (startsWith(github.event.comment.body, '**Approved**') || startsWith(github.event.comment.body, '**Withdrawn**'))))
     # At job level, so a comment the filter skips joins no group and cancels nothing. Approval runs cancel only earlier
     # approval runs, never a run started by a change (ADR-93).
     concurrency:

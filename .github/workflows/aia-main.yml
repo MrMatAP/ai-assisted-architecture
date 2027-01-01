@@ -140,6 +140,7 @@ jobs:
     - name: Find merged builds without a release
       id: releases
       run: |
+        # A build pull request merged by auto-merge keeps its branch; delete the branches of merged builds (#101).
         gh pr list --state merged --base main --limit 50 --json number,title,headRefName,mergeCommit,mergedAt \
           --jq '[.[] | select((.headRefName | startswith("integration/")) and (.title | test("^Build v[0-9]+[.][0-9]+[.][0-9]+$")))] | sort_by(.mergedAt)' \
           > build/merged-builds.json
@@ -152,8 +153,13 @@ jobs:
         echo "head_tag=${head_tag}" >> "$GITHUB_OUTPUT"
         echo "any=$([ -s build/to-release.txt ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
         cat build/to-release.txt
+        for branch in $(jq -r '.[].headRefName' build/merged-builds.json); do
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${branch}" --silent 2>/dev/null; then
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${branch}" --silent && echo "deleted ${branch}"
+          fi
+        done
 
-    - name: Release the build this run was started for
+    - name: Release this merge's build
       if: steps.releases.outputs.head_tag != ''
       uses: MrMatAP/mrmat-release-action@abaf919fe4499c5d96d1fe8b3a9758fe548de21b # 1.0.61
       with:
@@ -162,7 +168,7 @@ jobs:
         release_version: ${{ steps.releases.outputs.head_tag }}
         update_latest: 'false'
 
-    - name: Release any other merged build
+    - name: Release earlier builds not yet released
       if: steps.releases.outputs.any == 'true'
       env:
         HEAD_TAG: ${{ steps.releases.outputs.head_tag }}
