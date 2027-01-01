@@ -28,9 +28,11 @@ function atRef(root, ref, opts) {
 /**
  * Verify an instance.
  * @param {string} root
- * @param {{base?: string, branch?: string, readiness?: string[], validateWithCalm?: boolean}} options
+ * @param {{base?: string, branch?: string, readiness?: string[], validateWithCalm?: boolean, notLast?: boolean,
+ *          github?: {data: object|null, notice: string|null, repo?: string, pr?: number|string|null}|null}} options
+ *   notLast: the change is a part of a split issue other than the last, so it closes no ticket (ADR-14)
  */
-export function verify(root, { base, branch, readiness = [], validateWithCalm = true, github = null } = {}) {
+export function verify(root, { base, branch, readiness = [], validateWithCalm = true, github = null, notLast = false } = {}) {
     const instance = loadInstance(root, { validateWithCalm })
     let findings = staticFindings(instance)
     const repo = isRepo(root) && realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim()) === realpathSync(root)
@@ -53,12 +55,18 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     if (readiness.length) findings.push(...checkReadiness(instance, readiness))
     const notices = []
     const info = []
+    const changed = baseInfo ? changedFiles(root, base).files : new Set()
+    const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
+    // Without a pull request, the change closes the tickets of its ADRs, as /aia:merge will write (#95).
+    const closes = notLast ? [] : changedAdrs.map((a) => a.data.issue).filter((n) => Number.isInteger(Number(n)))
     if (github?.data) {
-        const changed = baseInfo ? changedFiles(root, base).files : new Set()
-        const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
-        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, changed }))
+        findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, changed, closes }))
         info.push(...ignoredApprovals(instance, github.data))
-    } else if (github?.notice) notices.push(github.notice)
+    }
+    info.push(...handedOffNotes(instance, changed, changedAdrs))
+    const githubRun = github?.data
+        ? { ran: true, repo: github.repo ?? null, pr: github.data.pullRequest?.number ?? (github.pr ? Number(github.pr) : null) }
+        : { ran: false, reason: github?.notice ?? 'not requested (pass --github)' }
 
     // Deferrals turn deferrable errors into warnings; an entry nothing matches is itself reported.
     const deferred = new Map((instance.deferrals ?? []).map((d) => [String(d.finding ?? '').trim(), d]))
@@ -76,7 +84,33 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
     const count = (s) => findings.filter((f) => f.severity === s).length
-    return { base: baseInfo, readiness, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+    return { base: baseInfo, readiness, github: githubRun, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
+}
+
+/**
+ * The engineer and runtime contacts of every handed-off element the change touches (ADR-9): information, never a
+ * finding. An element is touched when its spec source or its model fragment changes, or a changed ADR names it.
+ */
+export function handedOffNotes(instance, changed, changedAdrs = []) {
+    const named = new Set(changedAdrs.flatMap((a) => ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => a.data[k] ?? [])))
+    const defaults = instance.config?.runtime_defaults ?? {}
+    const notes = []
+    for (const kind of ['components', 'flows']) {
+        for (const [id, s] of instance.specs[kind]) {
+            if (!s.data.handed_off) continue
+            const touched = named.has(id) || changed.has(s.file) || [...changed].some((f) => f.startsWith('docs/model/') && f.endsWith(`/${id}.json`))
+            if (!touched) continue
+            const owners = s.data.owners ?? {}
+            const who = owners.engineering ? `@${owners.engineering}` : 'no engineer recorded'
+            const rt = owners.runtime ?? {}
+            const field = (k) => rt[k] ?? defaults[k]
+            const contacts = kind === 'components' || ['ops_team', 'ops_head', 'hotline'].some((k) => rt[k])
+                ? `; Ops team ${field('ops_team') ?? 'not recorded'}, Ops head ${field('ops_head') ?? 'not recorded'}, hotline ${field('hotline') ?? 'not recorded'}`
+                : ''
+            notes.push(`\`${id}\` is handed off (since ${s.data.handed_off}): engineer ${who}${contacts}.`)
+        }
+    }
+    return notes
 }
 
 /** Ids whose spec source has handed_off now but not on the base. */

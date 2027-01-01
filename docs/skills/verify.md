@@ -33,6 +33,10 @@ It never refuses. It warns when the plugin, the tooling and `aia.json` disagree 
 ## Runs
 
 `aia assemble`, then `aia verify`, by default with AI advice from the participant's session; `--no-ai` skips the advice.
+With a GitHub token it runs the same GitHub-backed checks as CI, with the branch's pull request when one exists. Without
+one, the tickets of the changed ADRs count as the ones the change closes, except for a part of a split issue other than
+the last. Every report says whether the GitHub checks ran, against which repository and pull request, or why not, and
+lists the engineer and runtime contacts of each handed-off element the change touches, as information (ADR-9, #95).
 The advice includes a review of the narrative files the branch changes by the narrative reviewer, whoever wrote them,
 reported as AIA-A002 with each finding's review rating (ADR-68), against the narrative style it is given (ADR-100).
 CI does not run this review, which is an open gap

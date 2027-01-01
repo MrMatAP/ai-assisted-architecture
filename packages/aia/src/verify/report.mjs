@@ -10,6 +10,16 @@ function line(f) {
     return `- ${ICON[f.severity] ?? ''} **${f.code}** ${f.message}${where}${notes.length ? ` — ${notes.join(', ')}` : ''}`
 }
 
+/** Whether the GitHub checks ran, against what, or why not (#95). */
+export function githubLine(gh) {
+    if (!gh) return null
+    if (!gh.ran) return `GitHub checks skipped: ${gh.reason.replace(/^GitHub checks skipped: /, '')}.`
+    const against = gh.repo ? `\`${gh.repo}\`` : 'recorded data'
+    return gh.pr
+        ? `GitHub checks ran against ${against}, pull request #${gh.pr}.`
+        : `GitHub checks ran against ${against}, with no pull request: the tickets of the changed ADRs count as closed, and no approvals are read.`
+}
+
 export function markdown(result) {
     const { summary, findings, base } = result
     const out = ['## aia verify', '']
@@ -18,6 +28,7 @@ export function markdown(result) {
             ? `**${summary.errors} error${summary.errors === 1 ? '' : 's'}** to resolve or defer before merging; ${summary.warnings} warning${summary.warnings === 1 ? '' : 's'}.`
             : `No errors; ${summary.warnings} warning${summary.warnings === 1 ? '' : 's'}.`
     )
+    if (result.github) out.push('', githubLine(result.github))
     for (const n of result.notices ?? []) out.push('', `> ${n}`)
     if (base) out.push('', `Compared with \`${base.ref}\` (merge base \`${base.mergeBase.slice(0, 7)}\`, ${base.changed} changed file${base.changed === 1 ? '' : 's'}).`)
     for (const sev of ['error', 'warning', 'advice']) {

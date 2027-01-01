@@ -1,18 +1,18 @@
 // aia verify [--project <dir>] [--base <ref>] [--branch <name>] [--readiness <id,...>] [--out <dir>] [--format text|json|markdown] [--no-validate]
-//            [--github [--repo owner/name] [--pr <n>] | --github-data <file>]
+//            [--github [--repo owner/name] [--pr <n>] | --github-data <file>] [--not-last]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { paths, takeProject } from '../project.mjs'
 import { verify } from '../verify/engine.mjs'
 import { loadInstance } from '../verify/checks.mjs'
 import { fetchGitHubData } from '../verify/github-data.mjs'
-import { markdown } from '../verify/report.mjs'
+import { githubLine, markdown } from '../verify/report.mjs'
 import { toolingVersion } from '../cli.mjs'
 import { defaultRepo } from '../git.mjs'
 
 export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <name>] [--readiness <id,...>]
            [--out <dir>] [--format text|json|markdown] [--no-validate]
-           [--github [--repo owner/name] [--pr <n>] | --github-data <file>]
+           [--github [--repo owner/name] [--pr <n>] | --github-data <file>] [--not-last]
 
   Check the instance for consistency (ADR-7). Writes verify.json and verify.md
   to build/ (or --out) and exits 1 when there are errors.
@@ -29,6 +29,7 @@ export const usage = `aia verify [--project <dir>] [--base <ref>] [--branch <nam
   --repo <owner/name>  the repository (default: GITHUB_REPOSITORY, else the origin remote)
   --pr <n>             the pull request whose approvals count
   --github-data <file> use recorded GitHub data instead of fetching it
+  --not-last           a part of a split issue other than the last: without --pr, it closes no ticket
 
   The deterministic checks only. AI advice is added by /aia:verify, or in CI
   when verify.ai_advice_in_ci is on.`
@@ -57,6 +58,7 @@ export async function run(args) {
         else if (a === '--out') out = rest[++i]
         else if (a === '--format') format = rest[++i]
         else if (a === '--no-validate') opts.validateWithCalm = false
+        else if (a === '--not-last') opts.notLast = true
         else if (a === '--github') github = true
         else if (a === '--github-data') githubData = rest[++i]
         else if (a === '--repo') repo = rest[++i]
@@ -66,12 +68,13 @@ export async function run(args) {
             return 2
         }
     }
-    if (githubData) opts.github = { data: JSON.parse(readFileSync(githubData, 'utf8')) }
+    if (githubData) opts.github = { data: JSON.parse(readFileSync(githubData, 'utf8')), notice: null, repo: repo ?? null, pr }
     else if (github) {
         const instance = loadInstance(project, { validateWithCalm: false })
         // For "auto", fetch the open issues of every handed-off element; the checks only use those handed off now.
         const ids = opts.readiness === 'auto' ? ['components', 'flows'].flatMap((k) => [...instance.specs[k]].filter(([, s]) => s.data.handed_off).map(([id]) => id)) : opts.readiness
-        opts.github = fetchGitHubData(instance, { repo: repo ?? defaultRepo(project), pr, readiness: ids })
+        const r = repo ?? defaultRepo(project)
+        opts.github = { ...fetchGitHubData(instance, { repo: r, pr, readiness: ids }), repo: r, pr }
     }
     const result = { tooling: toolingVersion(), ...verify(project, opts) }
     for (const n of result.notices ?? []) console.error(`notice: ${n}`)
@@ -83,8 +86,10 @@ export async function run(args) {
     else if (format === 'markdown') process.stdout.write(md)
     else {
         for (const f of result.findings) console.log(`${f.severity}: ${f.code} ${f.message}${f.file ? ` [${f.file}]` : ''}${f.onBase ? ' (already on main)' : ''}${f.deferred ? ` (deferred to #${f.deferred.issue})` : ''}`)
+        for (const i of result.info ?? []) console.log(`info: ${i}`)
         const s = result.summary
         console.log(`${s.errors} error(s), ${s.warnings} warning(s)`)
+        console.log(githubLine(result.github).replace(/`/g, ''))
     }
     return result.summary.errors ? 1 : 0
 }

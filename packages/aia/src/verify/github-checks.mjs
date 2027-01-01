@@ -59,9 +59,10 @@ export function ignoredApprovals(instance, data) {
 /**
  * @param {object} instance from loadInstance
  * @param {object} data from fetchGitHubData, or recorded: { users, issues, labels, openIssuesByLabel, pullRequest, now }
- * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null, changed?: Set<string>}} context
+ * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null, changed?: Set<string>, closes?: (number|string)[]}} context
+ *   closes: the tickets the change closes when there is no pull request to read them from (#95)
  */
-export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, changed = new Set() } = {}) {
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, changed = new Set(), closes = [] } = {}) {
     const findings = []
     const { config, doc, classification } = instance
     const users = data.users ?? {}
@@ -72,8 +73,9 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         if (users[login] === false) findings.push(finding('AIA-E016', login, `'${login}' is not a GitHub login`, source.startsWith('aia.json') ? 'aia.json' : source))
     }
 
-    // User stories come from resolved issues (ADR-6); the tickets this pull request closes count as resolved (#87).
-    const closing = new Set((data.pullRequest?.closes ?? []).map(String))
+    // User stories come from resolved issues (ADR-6); the tickets this pull request closes count as resolved (#87),
+    // and without a pull request so do the tickets the change closes (#95).
+    const closing = new Set((data.pullRequest ? data.pullRequest.closes ?? [] : closes).map(String))
     for (const kind of ['components', 'flows']) {
         for (const [id, s] of instance.specs[kind]) {
             for (const u of s.stories) {

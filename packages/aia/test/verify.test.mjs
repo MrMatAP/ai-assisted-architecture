@@ -157,3 +157,19 @@ test('every finding code is documented in docs/findings.md', async () => {
     const doc = readFileSync(fileURLToPath(new URL('../../../docs/findings.md', import.meta.url)), 'utf8')
     for (const code of Object.keys(CODES)) assert.match(doc, new RegExp(`\\| \`${code}\` \\|`))
 })
+
+test('a change that touches a handed-off element notes its engineer and runtime contacts (ADR-9, #95)', (t) => {
+    const dir = copyFixture(t)
+    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s
+        .replace('engineering: null', 'engineering: dave-login')
+        .replace('runtime: { ops_team: null, ops_head: null, hotline: null }', 'runtime: { ops_team: Lending ops, ops_head: null, hotline: null }')
+        .replace('kind: component', 'kind: component\nhanded_off: 2026-12-20'))
+    gitInit(dir)
+    sh(dir, 'git', 'switch', '-q', '-c', 'aia/8-loan-limit')
+    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace('## Notes', '## Notes\n\nA patron borrows at most five books.'))
+    commit(dir)
+    const r = verify(dir, { ...fast, base: 'main' })
+    assert.deepEqual(r.info, ['`lending` is handed off (since 2026-12-20): engineer @dave-login; Ops team Lending ops, Ops head Head of operations, hotline +00 000 000.'])
+    assert.deepEqual(r.github, { ran: false, reason: 'not requested (pass --github)' })
+    assert.deepEqual(verify(dir, { ...fast }).info, [], 'without a base nothing is touched')
+})
