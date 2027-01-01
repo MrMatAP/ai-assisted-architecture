@@ -91,6 +91,12 @@ jobs:
         npx --yes --package "$AIA_PACKAGE" aia verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
           --github --repo "$GITHUB_REPOSITORY" --pr "$PR" --out build
         echo "status=$?" >> "$GITHUB_OUTPUT"
+    - name: Ask the approvers
+      # Review requests notify; an edited comment does not (ADR-120). Asking never fails the check.
+      if: always() && env.SKIP != 'true'
+      run: |
+        [ -f build/verify.json ] || exit 0
+        npx --yes --package "$AIA_PACKAGE" aia ask --repo "$GITHUB_REPOSITORY" --pr "$PR" --verify build/verify.json || true
     - name: Annotate the findings
       if: always() && env.SKIP != 'true'
       run: |
