@@ -75,3 +75,17 @@ test('the pull request reads as the squash commit ADR-14 shows, and the drafted 
     assert.match(pullRequestText(dir, { branch: 'aia/42-loan-period', base: 'base', last: false }).body, /^Refs #42/)
     assert.equal(pullRequestText(dir, { branch: 'aia/fix-broken-link', base: 'base' }).title, 'Fix: broken link')
 })
+
+test('bootstrap, reconfiguration and upgrade pull requests have a body (#99)', (t) => {
+    const dir = copyFixture(t)
+    gitInit(dir)
+    sh(dir, 'git', 'branch', 'base')
+    const up = pullRequestText(dir, { branch: 'aia/upgrade-0.1.79', base: 'base' })
+    assert.equal(up.title, 'Upgrade to methodology v0.1.79')
+    assert.match(up.body, /^Moves the instance to methodology v0\.1\.79 \(ADR-23\)/)
+    assert.match(up.body, /updates their agent's plugin to v0\.1\.79/)
+    const settings = pullRequestText(dir, { branch: 'aia/bootstrap-settings-20270101', base: 'base', description: 'add accessibility' })
+    assert.equal(settings.title, 'Reconfigure the instance: add accessibility')
+    assert.match(settings.body, /^Changes the configuration/)
+    assert.match(pullRequestText(dir, { branch: 'aia/bootstrap', base: 'base' }).body, /^Sets up the instance/)
+})
