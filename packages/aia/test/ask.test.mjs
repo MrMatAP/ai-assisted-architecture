@@ -17,3 +17,8 @@ test('the comment names only the newly concerned, and a second run posts none (A
     assert.equal(askComment({ unrequested: ['outsider'], names: [], author: 'erin', mentioned }), null)
     assert.equal(askComment({}), null)
 })
+
+test('a name without a login is never requested, even when it looks like a login (#144)', () => {
+    const plan = askPlan({ approvers: ['Olu', 'priya'], consulted: [], names: ['Olu'] }, { author: 'erin', requested: [], reviewed: [], mentioned: [] })
+    assert.deepEqual(plan, { request: ['priya'], names: ['Olu'] })
+})

@@ -2,7 +2,7 @@
 // applies to the latest resolution comment only; a revised resolution starts over. It is settled when the resolution's
 // Dissent section has an entry for its author, which the lead architect writes.
 import { parseResolution } from './resolution.mjs'
-import { approversOf, rosterPeople } from './verify/github-checks.mjs'
+import { approversOf, loginTest, rosterPeople } from './verify/github-checks.mjs'
 
 const OBJECTION = /^\*\*Objection\*\*:?\s*/i
 
@@ -18,7 +18,8 @@ export function concernedPeople(instance, resolution, issueLabels = []) {
     const people = new Set(ids.flatMap((id) => approversOf(instance, id)))
     for (const l of issueLabels.filter((x) => x.startsWith('discipline::'))) for (const p of rosterPeople(roles.disciplines?.[l.slice(12)])) people.add(p)
     if (roles.lead_architect) people.add(roles.lead_architect)
-    return people
+    // Objections are comments, so only logins can make one; a name without a login is relayed (#144).
+    return new Set([...people].filter(loginTest(instance.config)))
 }
 
 /** The discipline rosters a person is on, for the record. */

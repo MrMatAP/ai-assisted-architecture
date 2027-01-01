@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { approvalMode, checkGitHub, consultedExperts, ignoredApprovals, isLogin, lapsedApprovals, rulesetNotice, selfApprovals } from './github-checks.mjs'
+import { approvalMode, checkGitHub, consultedExperts, ignoredApprovals, lapsedApprovals, loginTest, nameOnly, rulesetNotice, selfApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -69,7 +69,8 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         const rules = rulesetNotice(instance, github.data)
         if (rules) notices.push(rules)
         consulted = consultedExperts(instance, github.data, changedAdrs)
-        for (const c of consulted) info.push(`${isLogin(c.person) ? `@${c.person}` : c.person} (${c.discipline}) is consulted: their review is requested and not counted (ADR-71).`)
+        const isPersonLogin = loginTest(instance.config)
+        for (const c of consulted) info.push(`${isPersonLogin(c.person) ? `@${c.person}` : c.person} (${c.discipline}) is consulted: their review is requested and not counted (ADR-71).`)
     }
     const approvals = approvalMode(instance.config)
     if (approvals.mode === 'ignore') info.push('No approvals were sought: `review.approvals` is `ignore` (ADR-120).')
@@ -98,7 +99,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     const count = (s) => findings.filter((f) => f.severity === s).length
     // Who aia ask requests a review from (ADR-120): the approvals still missing, and the consulted experts.
     const asking = github?.data && approvalMode(instance.config).mode !== 'ignore'
-        ? { approvers: [...new Set(findings.filter((f) => f.ask && !f.deferred).flatMap((f) => f.ask))].sort(), consulted }
+        ? { approvers: [...new Set(findings.filter((f) => f.ask && !f.deferred).flatMap((f) => f.ask))].sort(), consulted, names: [...nameOnly(instance.config)].sort() }
         : null
     return { base: baseInfo, readiness, github: githubRun, asking, notices, info, findings, summary: { errors: count('error'), warnings: count('warning'), advice: count('advice') } }
 }

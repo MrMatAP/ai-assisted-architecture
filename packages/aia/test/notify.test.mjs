@@ -34,3 +34,11 @@ test('readiness "auto" checks the elements this change hands off', (t) => {
     assert.deepEqual(r.readiness, ['lending'])
     assert.ok(r.findings.some((f) => f.code === 'AIA-E014' && f.ids[0] === 'lending'))
 })
+
+test('a roster entry without a login is never mentioned as one, even when its name looks like a login (#144)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const withOlu = { ...instance, config: { ...instance.config, roles: { ...instance.config.roles, disciplines: { ...instance.config.roles.disciplines, operations: [{ name: 'Olu' }] } } } }
+    const body = notifyComment(withOlu, 'discipline::operations')
+    assert.doesNotMatch(body, /@Olu/)
+    assert.match(body, /Without a GitHub login: Olu\./)
+})
