@@ -242,7 +242,7 @@ CI does not run the narrative review yet, because that needs settings, such as w
 methodology cannot test today. This is an open gap. Its `AIA-A001` advice may still compare narrative with the model. A
 pull request that changes narrative therefore has no `AIA-A002` advice unless a reviewer runs `/aia:verify` on its
 branch; see
-[Participant](participant.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
+[All participants](all-participants.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
 
 An error may be **deferred** to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect
 approves. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them. The same check runs as a required check in CI, so
@@ -274,5 +274,5 @@ workflows and plugin an instance uses. A flow's engineer is responsible for its 
 The skills are named `/aia:<skill>` and run in an agent that has the plugin. Each page for a role names the skills it uses, and
 the [reference](reference.md#skills) lists them all.
 
-Next: [Lead architect](lead-architect.md), [Participant](participant.md), [Expert](expert.md) or
+Next: [Lead architect](lead-architect.md), [All participants](all-participants.md), [Expert](expert.md) or
 [Engineer](engineer.md).

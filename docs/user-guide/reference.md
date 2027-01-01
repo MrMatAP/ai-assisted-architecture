@@ -183,4 +183,4 @@ The methodology's decision records are in [`docs/adr/`](../adr/) and the exact b
 [`docs/skills/`](../skills/). The [glossary](../../GLOSSARY.md) defines every term.
 
 Back to [Concepts](concepts.md), or to the page for your role: [Lead architect](lead-architect.md),
-[Participant](participant.md), [Expert](expert.md) or [Engineer](engineer.md).
+[All participants](all-participants.md), [Expert](expert.md) or [Engineer](engineer.md).

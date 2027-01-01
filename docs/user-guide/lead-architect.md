@@ -2,7 +2,7 @@
 
 This page is for the lead architect. After reading it you can set up an instance, steer the work through its map, deal
 with deferrals, change the architecture version, declare hand-offs, act for another role, and hand the role over. It assumes you have read [Concepts](concepts.md).
-You also need the steps on the [Participant](participant.md) page, because you take part in decisions like anyone else.
+You also need the steps on the [All participants](all-participants.md) page, because you take part in decisions like anyone else.
 
 ![The lead architect's steps in the workflow, highlighted](assets/workflow-lead-architect.svg)
 
@@ -188,7 +188,7 @@ An example, with the library system the tooling ships as a fixture:
 
 ## Related
 
-[Reference](reference.md) for the skills, `aia.json` and branch names. Next: [Participant](participant.md).
+[Reference](reference.md) for the skills, `aia.json` and branch names. Next: [All participants](all-participants.md).
 
 > **Learn more** [skill specifications](../skills/) describe each skill exactly; [ADR-23](../adr/0023-instance-bootstrap-and-versioning.md) covers bootstrap and versioning,
 > [ADR-12](../adr/0012-hand-off-readiness.md) hand-off readiness.

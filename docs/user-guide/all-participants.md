@@ -1,8 +1,10 @@
-# Participant
+# All participants
 
-This page is for anyone who contributes to the architecture, whether through GitHub issues or through git and an agent.
-After reading it you can raise a question, work it out to a resolution, turn the resolution into a decision, respond to
-review, and relay for someone who has no GitHub account. It assumes you have read [Concepts](concepts.md).
+This page holds the tasks every participant shares, whatever their role, whether they work through GitHub issues or
+through git and an agent. The lead architect, experts and engineers are all participants: their pages build on this one
+and cover only the tasks of their role. After reading it you can raise a question, work it out to a resolution, turn the
+resolution into a decision, respond to review, and relay for someone who has no GitHub account. It assumes you have read
+[Concepts](concepts.md).
 
 ![A participant's steps in the workflow, highlighted](assets/workflow-participant.svg)
 
