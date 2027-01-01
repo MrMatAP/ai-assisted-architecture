@@ -80,3 +80,15 @@ test('aia-notify keeps aia:challenged current on the events of a challenge (ADR-
     assert.match(run, /aia challenged --repo "\$GITHUB_REPOSITORY" --body-file build\/challenge-now\.md --body-file build\/challenge-before\.md/)
     for (const s of job.steps) if (s.run) assert.doesNotMatch(s.run, /\$\{\{\s*github\.event\./, s.name)
 })
+
+test('build pull requests skip aia-pr, and merged build branches are deleted (#101)', async () => {
+    const { parse } = await import('yaml')
+    const stub = parse(readFileSync(new URL('aia-pr.yml', TEMPLATES), 'utf8'))
+    assert.match(stub.jobs.aia.if, /^!startsWith\(github\.event\.pull_request\.head\.ref, 'integration\/'\) &&/)
+    const main = parse(readFileSync(new URL('../.github/workflows/aia-main.yml', import.meta.url), 'utf8'))
+    const names = main.jobs.build.steps.map((s) => s.name)
+    assert.ok(names.includes("Release this merge's build") && names.includes('Release earlier builds not yet released'))
+    const find = main.jobs.build.steps.find((s) => s.name === 'Find merged builds without a release').run
+    assert.match(find, /jq -r '\.\[\]\.headRefName' build\/merged-builds\.json/)
+    assert.match(find, /gh api -X DELETE "repos\/\$\{GITHUB_REPOSITORY\}\/git\/refs\/heads\/\$\{branch\}"/)
+})
