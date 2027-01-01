@@ -19,6 +19,7 @@ export const commands = {
     'leak-check': (args) => import('./commands/leak-check.mjs').then((m) => m.run(args)),
     notify: (args) => import('./commands/notify.mjs').then((m) => m.run(args)),
     label: (args) => import('./commands/label.mjs').then((m) => m.run(args)),
+    challenge: (args) => import('./commands/challenge.mjs').then((m) => m.run(args)),
     challenged: (args) => import('./commands/challenged.mjs').then((m) => m.run(args)),
     bootstrap: (args) => import('./commands/bootstrap.mjs').then((m) => m.run(args)),
     resolution: (args) => import('./commands/resolution.mjs').then((m) => m.run(args)),
