@@ -1,37 +1,206 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" role="img" aria-labelledby="t" font-family="DejaVu Sans, Verdana, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 850" role="img" aria-labelledby="t d" font-family="DejaVu Sans, Verdana, sans-serif">
 <title id="t">A participant in the workflow</title>
-<rect width="1200" height="460" fill="#ffffff"/>
-<text x="36" y="40" font-size="22" font-weight="bold" fill="#1f2933">A participant in the workflow</text>
-<text x="36" y="62" font-size="12" fill="#5f6b7a">Highlighted: the steps in which this role takes part</text>
-<rect x="36" y="80" width="270" height="276" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
-<text x="50" y="100" font-size="13" font-weight="bold" fill="#1f2933">1. Discovery</text>
-<text x="50" y="116" font-size="10" fill="#5f6b7a">in issues</text>
-<g opacity="1"><rect x="48" y="128" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="60" y="152" font-size="11" fill="#1f2933">Open an issue, or pick one from the map</text></g>
-<g opacity="1"><rect x="48" y="186" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="60" y="210" font-size="11" fill="#1f2933">Grill the question to a resolution</text></g>
-<g opacity="1"><rect x="48" y="244" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="60" y="268" font-size="11" fill="#1f2933">Record the resolution comment</text></g>
-<path d="M309 192 h18" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
-<rect x="330" y="80" width="270" height="276" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
-<text x="344" y="100" font-size="13" font-weight="bold" fill="#1f2933">2. Decision</text>
-<text x="344" y="116" font-size="10" fill="#5f6b7a">in a pull request</text>
-<g opacity="1"><rect x="342" y="128" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="354" y="152" font-size="11" fill="#1f2933">/aia:start drafts the ADR and sources</text></g>
-<g opacity="1"><rect x="342" y="186" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="354" y="210" font-size="11" fill="#1f2933">/aia:verify and /aia:preview</text></g>
-<g opacity="1"><rect x="342" y="244" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="354" y="268" font-size="11" fill="#1f2933">/aia:merge raises the pull request</text></g>
-<g opacity="1"><rect x="342" y="302" width="246" height="44" rx="5" fill="#ffffff" stroke="#d9480f" stroke-width="2.5"/><text x="354" y="326" font-size="11" fill="#1f2933">Approvers review, squash merge</text></g>
-<path d="M603 192 h18" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
-<rect x="624" y="80" width="270" height="276" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
-<text x="638" y="100" font-size="13" font-weight="bold" fill="#1f2933">3. Publication</text>
-<text x="638" y="116" font-size="10" fill="#5f6b7a">after every merge</text>
-<g opacity="0.3"><rect x="636" y="128" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="648" y="152" font-size="11" fill="#ffffff">Build regenerates the outputs</text></g>
-<g opacity="0.3"><rect x="636" y="186" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="648" y="210" font-size="11" fill="#ffffff">Build pull request merges</text></g>
-<g opacity="0.3"><rect x="636" y="244" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="648" y="268" font-size="11" fill="#ffffff">GitHub Release is created</text></g>
-<path d="M897 192 h18" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
-<rect x="918" y="80" width="270" height="276" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
-<text x="932" y="100" font-size="13" font-weight="bold" fill="#1f2933">4. Hand-off</text>
-<text x="932" y="116" font-size="10" fill="#5f6b7a">once per component or flow</text>
-<g opacity="0.3"><rect x="930" y="128" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="942" y="152" font-size="11" fill="#ffffff">/aia:handoff checks readiness</text></g>
-<g opacity="0.3"><rect x="930" y="186" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="942" y="210" font-size="11" fill="#ffffff">Lead architect approves</text></g>
-<g opacity="0.3"><rect x="930" y="244" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="942" y="268" font-size="11" fill="#ffffff">Engineering spec issue published</text></g>
-<g opacity="0.3"><rect x="930" y="302" width="246" height="44" rx="5" fill="#334e68" stroke="#334e68" stroke-width="1"/><text x="942" y="326" font-size="11" fill="#ffffff">Engineers build, Operations runs</text></g>
-<g opacity="0.3"><rect x="36" y="368" width="1128" height="36" rx="5" fill="#f2f4f7" stroke="#a3acb9" stroke-width="1"/><text x="50" y="390" font-size="11" fill="#1f2933">Around the phases: /aia:bootstrap sets up the instance, /aia:version-bump changes its version, /aia:fix makes small fixes</text></g>
-<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#7b8794"/></marker></defs>
+<desc id="d">The workflow diagram with the steps of this role highlighted and the others dimmed. Highlighted: opening an issue, claiming and grilling a ticket with /aia:discover, the resolution comment, /aia:unclaim, /aia:start, /aia:verify, /aia:preview and /aia:catchup, /aia:merge, the decision pull request and /aia:fix.</desc>
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#7b8794"/></marker>
+<marker id="mt" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0e7c86"/></marker>
+<marker id="mo" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#c05621"/></marker>
+<marker id="mp" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#6b3fa0"/></marker>
+</defs>
+<rect width="1400" height="850" fill="#ffffff"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#1f2933">A participant in the workflow</text>
+<text x="30" y="62" font-size="12" fill="#5f6b7a">Highlighted: the steps every participant takes</text>
+
+<!-- Ticket state -->
+<text x="30" y="82" font-size="10" font-weight="bold" fill="#5f6b7a">TICKET STATE</text>
+<rect x="30" y="88" width="170" height="34" rx="17" fill="#e4e7eb" stroke="#7b8794"/>
+<text x="115" y="102" font-size="11" font-weight="bold" fill="#1f2933" text-anchor="middle">open</text>
+<text x="115" y="116" font-size="10" fill="#1f2933" text-anchor="middle">on a map, or <tspan font-family="DejaVu Sans Mono, Menlo, monospace">needs-triage</tspan></text>
+<path d="M200 105 h16" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<rect x="220" y="88" width="130" height="34" rx="17" fill="#e4e7eb" stroke="#7b8794"/>
+<text x="285" y="102" font-size="11" font-weight="bold" fill="#1f2933" text-anchor="middle">claimed</text>
+<text x="285" y="116" font-size="10" fill="#1f2933" text-anchor="middle">assignee set</text>
+<path d="M350 105 h16" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<rect x="370" y="88" width="320" height="34" rx="17" fill="#e4e7eb" stroke="#7b8794"/>
+<text x="530" y="102" font-size="11" font-weight="bold" fill="#1f2933" text-anchor="middle">resolved</text>
+<text x="530" y="116" font-size="10" fill="#1f2933" text-anchor="middle">by its resolution comment</text>
+<path d="M690 105 h16" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<rect x="710" y="88" width="660" height="34" rx="17" fill="#e4e7eb" stroke="#7b8794"/>
+<text x="1040" y="102" font-size="11" font-weight="bold" fill="#1f2933" text-anchor="middle">closed</text>
+<text x="1040" y="116" font-size="10" fill="#1f2933" text-anchor="middle">when its decision pull request merges; for a split issue, when the last one merges</text>
+<g id="s-unclaim" opacity="1">
+<path d="M262 122 C262 138 178 138 178 127" fill="none" stroke="#7b8794" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="220" y="150" font-size="10" fill="#1f2933" text-anchor="middle"><tspan font-family="DejaVu Sans Mono, Menlo, monospace">/aia:unclaim</tspan> releases the claim</text>
+</g>
+
+<!-- Phase panels -->
+<rect x="30" y="158" width="320" height="440" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="42" y="180" font-size="13" font-weight="bold" fill="#1f2933">1. Discovery</text>
+<text x="42" y="196" font-size="10" fill="#5f6b7a">in issues</text>
+<rect x="370" y="158" width="320" height="440" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="382" y="180" font-size="13" font-weight="bold" fill="#1f2933">2. Decision</text>
+<text x="382" y="196" font-size="10" fill="#5f6b7a">on an issue branch and its decision pull request</text>
+<rect x="710" y="158" width="320" height="440" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="722" y="180" font-size="13" font-weight="bold" fill="#1f2933">3. Publication</text>
+<text x="722" y="196" font-size="10" fill="#5f6b7a">in the build, which runs in CI and is not a skill</text>
+<rect x="1050" y="158" width="320" height="440" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="1062" y="180" font-size="13" font-weight="bold" fill="#1f2933">4. Hand-off</text>
+<text x="1062" y="196" font-size="10" fill="#5f6b7a">in a hand-off pull request</text>
+
+<!-- 1. Discovery -->
+<g id="s-issue" opacity="1">
+<rect x="54" y="212" width="138" height="92" rx="5" fill="#334e68"/>
+<text x="64" y="230" font-size="11" fill="#ffffff">Anyone opens</text>
+<text x="64" y="245" font-size="11" fill="#ffffff">an issue</text>
+<text x="64" y="263" font-size="10" fill="#ffffff">Off a map, it carries</text>
+<text x="64" y="278" font-size="10" fill="#ffffff"><tspan font-family="DejaVu Sans Mono, Menlo, monospace">needs-triage</tspan> until</text>
+<text x="64" y="293" font-size="10" fill="#ffffff">it is triaged</text>
+</g>
+<g id="s-map" opacity="0.3">
+<rect x="200" y="212" width="138" height="92" rx="5" fill="#334e68"/>
+<text x="210" y="230" font-size="11" font-weight="bold" fill="#ffffff" font-family="DejaVu Sans Mono, Menlo, monospace">/aia:discover</text>
+<text x="210" y="245" font-size="11" fill="#ffffff">lead architect</text>
+<text x="210" y="263" font-size="10" fill="#ffffff">Charts the root map</text>
+<text x="210" y="278" font-size="10" fill="#ffffff">and its tickets</text>
+</g>
+<path d="M123 304 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<path d="M269 304 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-claim" opacity="1">
+<rect x="54" y="330" width="284" height="60" rx="5" fill="#334e68"/>
+<text x="66" y="348" font-size="11" fill="#ffffff"><tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-weight="bold">/aia:discover</tspan> · participant</text>
+<text x="66" y="364" font-size="10" fill="#ffffff">Claims a ticket and grills it to a resolution,</text>
+<text x="66" y="379" font-size="10" fill="#ffffff">locally, or on the issue (<tspan font-family="DejaVu Sans Mono, Menlo, monospace">aia:on-issue</tspan>)</text>
+</g>
+<path d="M196 390 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-resolution" opacity="1">
+<rect x="54" y="416" width="284" height="44" rx="5" fill="#334e68"/>
+<text x="66" y="434" font-size="11" font-weight="bold" fill="#ffffff">Resolution comment</text>
+<text x="66" y="450" font-size="10" fill="#ffffff">Posted on the ticket; the ticket is resolved</text>
+</g>
+<path d="M338 438 H360 V241 H376" fill="none" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- 2. Decision -->
+<g id="s-start" opacity="1">
+<rect x="382" y="212" width="280" height="58" rx="5" fill="#334e68"/>
+<text x="394" y="230" font-size="11" fill="#ffffff"><tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-weight="bold">/aia:start</tspan> · participant</text>
+<text x="394" y="246" font-size="10" fill="#ffffff">Creates the issue branch <tspan font-family="DejaVu Sans Mono, Menlo, monospace">aia/&lt;issue&gt;-&lt;slug&gt;</tspan></text>
+<text x="394" y="261" font-size="10" fill="#ffffff">and drafts the ADR and the other sources</text>
+</g>
+<path d="M522 270 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-verify" opacity="1">
+<rect x="382" y="296" width="280" height="58" rx="5" fill="#334e68"/>
+<text x="394" y="314" font-size="11" font-weight="bold" fill="#ffffff" font-family="DejaVu Sans Mono, Menlo, monospace">/aia:verify /aia:preview /aia:catchup</text>
+<text x="394" y="330" font-size="10" fill="#ffffff">Check the branch, render a local preview,</text>
+<text x="394" y="345" font-size="10" fill="#ffffff">take in the latest main; repeat as needed</text>
+<path d="M662 342 C684 342 684 308 668 308" fill="none" stroke="#7b8794" stroke-width="1.5" marker-end="url(#a)"/>
+</g>
+<path d="M522 354 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-merge" opacity="1">
+<rect x="382" y="380" width="280" height="44" rx="5" fill="#334e68"/>
+<text x="394" y="398" font-size="11" fill="#ffffff"><tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-weight="bold">/aia:merge</tspan> · participant</text>
+<text x="394" y="414" font-size="10" fill="#ffffff">Raises the decision pull request</text>
+</g>
+<path d="M522 424 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-dpr" opacity="1">
+<rect x="382" y="450" width="280" height="62" rx="5" fill="#0e7c86"/>
+<text x="394" y="468" font-size="11" font-weight="bold" fill="#ffffff">Decision pull request</text>
+<text x="394" y="484" font-size="10" fill="#ffffff" font-family="DejaVu Sans Mono, Menlo, monospace">ADR-&lt;n&gt;: &lt;title&gt;</text>
+<text x="394" y="500" font-size="10" fill="#ffffff">Checked by <tspan font-family="DejaVu Sans Mono, Menlo, monospace">aia-verify</tspan>; approvers review</text>
+<path d="M522 512 V618" stroke="#0e7c86" stroke-width="2.5" marker-end="url(#mt)"/>
+<text x="532" y="548" font-size="10" fill="#1f2933">squash merge into main;</text>
+<text x="532" y="562" font-size="10" fill="#1f2933">the ticket is closed</text>
+</g>
+
+<!-- 3. Publication -->
+<path d="M700 614 V234 H716" fill="none" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-buildstart" opacity="0.3">
+<rect x="722" y="212" width="296" height="44" rx="5" fill="#ffffff" stroke="#7b8794" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="734" y="230" font-size="11" fill="#1f2933">The build starts on a push to main</text>
+<text x="734" y="246" font-size="10" fill="#1f2933">after every merge except a build pull request</text>
+</g>
+<path d="M870 256 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-render" opacity="0.3">
+<rect x="722" y="282" width="296" height="58" rx="5" fill="#ffffff" stroke="#7b8794" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="734" y="300" font-size="11" fill="#1f2933">Renders the outputs on a new branch</text>
+<text x="734" y="316" font-size="10" fill="#1f2933" font-family="DejaVu Sans Mono, Menlo, monospace">integration/&lt;timestamp&gt;</text>
+<text x="734" y="331" font-size="10" fill="#1f2933">and numbers the version <tspan font-family="DejaVu Sans Mono, Menlo, monospace">vX.Y.Z</tspan></text>
+</g>
+<path d="M870 340 v20" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-bpr" opacity="0.3">
+<rect x="722" y="366" width="296" height="62" rx="5" fill="#c05621"/>
+<text x="734" y="384" font-size="11" font-weight="bold" fill="#ffffff">Build pull request</text>
+<text x="734" y="400" font-size="10" fill="#ffffff" font-family="DejaVu Sans Mono, Menlo, monospace">Build vX.Y.Z</text>
+<text x="734" y="416" font-size="10" fill="#ffffff">Auto-merges by default (<tspan font-family="DejaVu Sans Mono, Menlo, monospace">build.auto_merge</tspan>)</text>
+<path d="M760 428 V618" stroke="#c05621" stroke-width="2.5" marker-end="url(#mo)"/>
+<text x="770" y="450" font-size="10" fill="#1f2933">merges into main;</text>
+<text x="770" y="464" font-size="10" fill="#1f2933">starts no new build</text>
+</g>
+<g id="s-release" opacity="0.3">
+<rect x="800" y="484" width="218" height="58" rx="5" fill="#ffffff" stroke="#7b8794" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="812" y="502" font-size="11" fill="#1f2933">Creates the release <tspan font-family="DejaVu Sans Mono, Menlo, monospace">vX.Y.Z</tspan></text>
+<text x="812" y="518" font-size="10" fill="#1f2933">and syncs the labels and the</text>
+<text x="812" y="533" font-size="10" fill="#1f2933"><tspan font-family="DejaVu Sans Mono, Menlo, monospace">eng-spec</tspan> issues</text>
+</g>
+<path d="M900 614 V548" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- 4. Hand-off -->
+<g id="s-handoff" opacity="0.3">
+<rect x="1062" y="212" width="296" height="72" rx="5" fill="#334e68"/>
+<text x="1074" y="230" font-size="11" fill="#ffffff"><tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-weight="bold">/aia:handoff</tspan> · lead architect</text>
+<text x="1074" y="246" font-size="10" fill="#ffffff">Creates <tspan font-family="DejaVu Sans Mono, Menlo, monospace">aia/handoff-&lt;first-id&gt;</tspan>, records</text>
+<text x="1074" y="261" font-size="10" fill="#ffffff">the engineer and the runtime contacts</text>
+<text x="1074" y="276" font-size="10" fill="#ffffff">and runs the readiness check</text>
+</g>
+<path d="M1210 284 v18" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<g id="s-hpr" opacity="0.3">
+<rect x="1062" y="308" width="296" height="76" rx="5" fill="#6b3fa0"/>
+<text x="1074" y="326" font-size="11" font-weight="bold" fill="#ffffff">Hand-off pull request</text>
+<text x="1074" y="342" font-size="10" fill="#ffffff" font-family="DejaVu Sans Mono, Menlo, monospace">Hand off: &lt;ids&gt;</text>
+<text x="1074" y="358" font-size="10" fill="#ffffff">The lead architect approves; its merge</text>
+<text x="1074" y="373" font-size="10" fill="#ffffff">into main starts the build again</text>
+<path d="M1080 384 V618" stroke="#6b3fa0" stroke-width="2.5" marker-end="url(#mp)"/>
+</g>
+<g id="s-engspec" opacity="0.3">
+<path d="M1018 513 H1074 a6 6 0 0 1 12 0 H1104" fill="none" stroke="#7b8794" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1110" y="476" width="234" height="74" rx="5" fill="#ffffff" stroke="#7b8794" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="1122" y="494" font-size="11" fill="#1f2933">Engineering spec published</text>
+<text x="1122" y="510" font-size="10" fill="#1f2933">as an <tspan font-family="DejaVu Sans Mono, Menlo, monospace">eng-spec</tspan> issue assigned to the</text>
+<text x="1122" y="525" font-size="10" fill="#1f2933">engineer, by the sync after the</text>
+<text x="1122" y="540" font-size="10" fill="#1f2933">next build pull request merges</text>
+</g>
+
+<!-- main -->
+<rect x="370" y="614" width="950" height="34" rx="6" fill="#f2f4f7" stroke="#a3acb9"/>
+<text x="382" y="636" font-size="12" font-weight="bold" fill="#1f2933" font-family="DejaVu Sans Mono, Menlo, monospace">main</text>
+<path d="M424 631 H1310" stroke="#52606d" stroke-width="3"/>
+<circle cx="522" cy="631" r="6" fill="#0e7c86"/>
+<circle cx="760" cy="631" r="6" fill="#c05621"/>
+<circle cx="1080" cy="631" r="6" fill="#6b3fa0"/>
+
+<!-- Feedback -->
+<g id="s-feedback" opacity="0.3">
+<path d="M1344 513 H1358 V692 H42 V258 H48" fill="none" stroke="#7b8794" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="210" y="684" font-size="10" fill="#1f2933">Feedback: an engineer's challenge (<tspan font-family="DejaVu Sans Mono, Menlo, monospace">aia:challenge</tspan>) or a new question opens an issue</text>
+</g>
+
+<!-- Legend -->
+<path d="M30 708 H1370" stroke="#a3acb9"/>
+<rect x="30" y="720" width="28" height="16" rx="3" fill="#334e68"/>
+<text x="66" y="732" font-size="10" fill="#1f2933">Step a person runs, with its skill</text>
+<rect x="270" y="720" width="28" height="16" rx="3" fill="#ffffff" stroke="#7b8794" stroke-dasharray="5 3" stroke-width="1.5"/>
+<text x="306" y="732" font-size="10" fill="#1f2933">Step the build runs</text>
+<rect x="450" y="720" width="36" height="16" rx="8" fill="#e4e7eb" stroke="#7b8794"/>
+<text x="494" y="732" font-size="10" fill="#1f2933">Ticket state</text>
+<path d="M600 728 h30" stroke="#7b8794" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="640" y="732" font-size="10" fill="#1f2933">Feedback into Discovery</text>
+<path d="M800 728 h24" stroke="#52606d" stroke-width="3"/>
+<circle cx="812" cy="728" r="5" fill="#7b8794"/>
+<text x="832" y="732" font-size="10" fill="#1f2933">A pull request merges into <tspan font-family="DejaVu Sans Mono, Menlo, monospace">main</tspan>; the dot takes its colour</text>
+<rect x="30" y="746" width="28" height="16" rx="3" fill="#0e7c86"/>
+<text x="66" y="758" font-size="11" fill="#1f2933"><tspan font-weight="bold">Decision pull request:</tspan> sources written by people (<tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-size="10">docs/adr, docs/model, docs/arc42, docs/specs, docs/views</tspan>), reviewed by approvers; its merge closes the ticket</text>
+<rect x="30" y="772" width="28" height="16" rx="3" fill="#c05621"/>
+<text x="66" y="784" font-size="11" fill="#1f2933"><tspan font-weight="bold">Build pull request:</tspan> outputs in <tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-size="10">docs/architecture</tspan> only, generated by the build; auto-merges by default; its merge creates the release and runs the sync</text>
+<rect x="30" y="798" width="28" height="16" rx="3" fill="#6b3fa0"/>
+<text x="66" y="810" font-size="11" fill="#1f2933"><tspan font-weight="bold">Hand-off pull request:</tspan> raised by <tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-size="10">/aia:handoff</tspan> from <tspan font-family="DejaVu Sans Mono, Menlo, monospace" font-size="10">aia/handoff-&lt;first-id&gt;</tspan>; records the engineer and runtime contacts once the readiness check passes; the lead architect's approval declares the hand-off; its merge starts the build</text>
+<text x="30" y="836" font-size="10" fill="#5f6b7a">Other pull requests, from <tspan id="fn-fix" fill="#1f2933" fill-opacity="1" font-weight="bold" font-family="DejaVu Sans Mono, Menlo, monospace">/aia:fix</tspan>, <tspan id="fn-bump" fill="#5f6b7a" fill-opacity="0.3" font-family="DejaVu Sans Mono, Menlo, monospace">/aia:version-bump</tspan> and <tspan id="fn-boot" fill="#5f6b7a" fill-opacity="0.3" font-family="DejaVu Sans Mono, Menlo, monospace">/aia:bootstrap</tspan>, also merge into main and start the build.</text>
 </svg>

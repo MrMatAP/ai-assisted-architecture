@@ -6,7 +6,7 @@ between people working at the same time. Read it once, in full.
 
 ## The workflow at a glance
 
-![The four phases of the workflow: Discovery, Decision, Publication and Hand-off, with the steps in each](assets/workflow.svg)
+![Flow diagram of the four phases, Discovery, Decision, Publication and Hand-off: the aia skills that move a ticket from open to claimed, resolved and closed; three kinds of pull request, the decision, build and hand-off pull requests, each in its own colour and all merging into main; and every merge except a build pull request starting the build](assets/workflow.svg)
 
 Every question of the architecture passes through the following four phases in order, but different questions can run
 through these phases concurrently.

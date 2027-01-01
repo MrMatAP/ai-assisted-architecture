@@ -212,6 +212,12 @@ _Avoid_: owner, reviewer
 The reviewed transfer of a component or flow to engineering, after which its engineering spec is published.
 _Avoid_: release, sign-off
 
+**Hand-off pull request**:
+The pull request that `/aia:handoff` raises from `aia/handoff-<first-id>`, titled `Hand off: <ids>`, recording the
+engineer and the runtime contacts of the elements it names once their readiness check passes. The lead architect's
+approval declares the hand-off.
+_Avoid_: release PR, sign-off PR
+
 **Readiness check**:
 The deterministic criteria a component or flow must meet before it can be handed off.
 _Avoid_: quality gate, definition of ready
