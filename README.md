@@ -61,18 +61,24 @@ Run `npm run package-agents` after changes to the [launcher](plugins/aia/scripts
 [plugin](plugins/aia/), and commit what it writes into their respective directories. To try the plugin against a local checkout of the tooling, set `AIA_TOOLING_PATH` to `packages/aia`;
 the launcher then runs it instead of the released package.
 
-Make the plugin available from this checkout and run `/update-docs` on the branch that changes an ADR or a skill 
-specification (see [ADR-61](docs/adr/0061-a-local-skill-and-a-test-keep-the-guide-in-step.md)). 
+The maintainer writes the user guide and the README. Before opening the pull request for a branch that changes an ADR,
+a skill specification, the glossary, the tooling or the guide, make the plugin available from this checkout and run
+`/review-docs` (see [ADR-112](docs/adr/0112-review-docs-reviews-the-guide-and-never-writes-it.md), which amends
+[ADR-61](docs/adr/0061-a-local-skill-and-a-test-keep-the-guide-in-step.md)). Run `/review-docs --all` to review the
+whole guide and the README, on any branch.
 
 ```sh
 claude plugin marketplace add . --scope local
 claude plugin install aia@aia --scope local
-/update-docs
+/review-docs
+/review-docs --all
 ```
 
-The skill drafts with the [narrative writer](plugins/aia/agent-definitions/aia-narrative-writer.md) and reviews with the [narrative 
-reviewer](plugins/aia/agent-definitions/aia-narrative-reviewer.md). The skill also invokes `test/docs.test.mjs` to check links,
-anchors, superseded ADR links, the version marker, the Reference tables and the paths named here on every build.
+The skill has the [narrative reviewer](plugins/aia/agent-definitions/aia-narrative-reviewer.md) review each page
+against the narrative style, and itself checks each page against the ADRs, the skill specifications and the glossary.
+It runs `npm test`, reports its findings in the session and changes no file. Independently of the skill, every build
+runs `test/docs.test.mjs`, which checks links, anchors, superseded ADR links, the version marker, the Reference tables
+and the paths named here; the skill reports its failures as findings.
 
 ## Release
 
