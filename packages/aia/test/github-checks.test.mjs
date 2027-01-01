@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { approvalMode, approversOf, checkGitHub, ignoredApprovals } from '../src/verify/github-checks.mjs'
+import { approvalMode, approversOf, changedDeferrals, checkGitHub, ignoredApprovals, selfApprovals } from '../src/verify/github-checks.mjs'
 import { approvalStatements, fetchGitHubData } from '../src/verify/github-data.mjs'
 import { checkConfig, loadInstance } from '../src/verify/checks.mjs'
 import { markdown } from '../src/verify/report.mjs'
@@ -287,4 +287,45 @@ test('review.approvals must be a known value, and not set together with review.e
     assert.deepEqual(checkConfig({ config: { ...base, review: { approvals: 'strict' } } }).map((f) => f.fingerprint), ['AIA-E015 review.approvals'])
     assert.deepEqual(checkConfig({ config: { ...base, review: { approvals: 'ignore', enforce: true } } }).map((f) => f.fingerprint), ['AIA-E015 review.enforce'])
     assert.deepEqual(checkConfig({ config: { ...base, review: { enforce: true } } }), [])
+})
+
+test('AIA-W011: hand-offs, deferrals and version bumps need the lead architect, explicitly (ADR-120, #136)', (t) => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const w011 = (data, ctx) => fps(checkGitHub(instance, data, { changedAdrs: [], ...ctx }).filter((f) => f.code === 'AIA-W011'))
+    const data = recorded()
+    data.pullRequest.author = 'lead-login'
+    assert.deepEqual(w011(data, { readiness: ['lending'] }), ['warning AIA-W011 hand-off'], 'opening the pull request is no approval')
+    assert.deepEqual(w011(data, { baseConfig: { ...instance.config, version: '0.9' } }), ['warning AIA-W011 version'])
+    const d = { finding: 'AIA-E008 lending', issue: 9, reason: 'later' }
+    assert.deepEqual(changedDeferrals([], [d]), ['AIA-E008 lending'])
+    assert.deepEqual(changedDeferrals([d], [d]), [])
+    assert.deepEqual(changedDeferrals([d], [{ ...d, reason: 'changed' }]), ['AIA-E008 lending'])
+    assert.deepEqual(changedDeferrals(null, [d]), [], 'no base, nothing to compare')
+    const withDeferral = { ...instance, deferrals: [d] }
+    assert.deepEqual(fps(checkGitHub(withDeferral, data, { baseDeferrals: [] }).filter((f) => f.code === 'AIA-W011')), ['warning AIA-W011 deferral'])
+
+    data.pullRequest.approvals = ['lead-login']
+    assert.deepEqual(w011(data, { readiness: ['lending'], baseConfig: { ...instance.config, version: '0.9' } }), [])
+    assert.deepEqual(fps(checkGitHub(withDeferral, data, { baseDeferrals: [] }).filter((f) => f.code === 'AIA-W011')), [])
+    // Without lead self-approval, the lead architect may not approve a deferral they opened, but still their hand-off.
+    const strict = { ...withDeferral, config: { ...instance.config, review: { lead_self_approval: false } } }
+    const found = checkGitHub(strict, data, { baseDeferrals: [], readiness: ['lending'] }).filter((f) => f.code === 'AIA-W011')
+    assert.deepEqual(found.map((f) => f.fingerprint), ['AIA-W011 deferral'])
+    assert.match(found[0].message, /review\.lead_self_approval does not let @lead-login approve a deferral they open/)
+    assert.equal(found[0].deferrable, false)
+    // Enforced: an error; ignored: nothing.
+    data.pullRequest.approvals = []
+    const enforced = { ...instance, config: { ...instance.config, review: { approvals: 'enforced' } } }
+    assert.deepEqual(fps(checkGitHub(enforced, data, { readiness: ['lending'] }).filter((f) => f.code === 'AIA-W011')), ['error AIA-W011 hand-off'])
+    const ignored = { ...instance, config: { ...instance.config, review: { approvals: 'ignore' } } }
+    assert.deepEqual(checkGitHub(ignored, data, { readiness: ['lending'] }).filter((f) => f.code === 'AIA-W011'), [])
+})
+
+test('a claimant approving their own decision is recorded as a self-approval (ADR-9, #136)', () => {
+    const instance = loadInstance(FIXTURE, { validateWithCalm: false })
+    const adr = { data: { id: 'ADR-42', claimed_by: 'erin' } }
+    assert.deepEqual(selfApprovals(instance, { pullRequest: { approvals: ['erin'] } }, [adr]), ['@erin claimed ADR-42; their approval is a self-approval and is not counted (ADR-9).'])
+    const lead = { data: { id: 'ADR-43', claimed_by: 'lead-login' } }
+    assert.match(selfApprovals(instance, { pullRequest: { approvals: ['lead-login'] } }, [lead])[0], /counted because review\.lead_self_approval allows it/)
+    assert.deepEqual(selfApprovals(instance, { pullRequest: { approvals: [] } }, [adr]), [])
 })

@@ -58,6 +58,30 @@ export function approversOf(instance, id) {
 }
 
 /** Approval comments that count for nobody, with the reason (ADR-74): shown by /aia:verify, never a finding. */
+/** The fingerprints of the deferral entries a change adds or changes; none without a base to compare with. */
+export function changedDeferrals(before, after) {
+    if (before === null || before === undefined) return []
+    const key = (d) => JSON.stringify([d?.finding, d?.issue, d?.reason ?? null])
+    const had = new Set((before ?? []).map(key))
+    return (after ?? []).filter((d) => !had.has(key(d))).map((d) => String(d?.finding))
+}
+
+/** The claimants' own approvals of their decisions, as information (ADR-9, ADR-120). */
+export function selfApprovals(instance, data, changedAdrs = []) {
+    const { config } = instance
+    if (approvalMode(config).mode === 'ignore') return []
+    const approved = new Set(data.pullRequest?.approvals ?? [])
+    const lead = config?.roles?.lead_architect
+    const lines = []
+    for (const a of changedAdrs) {
+        const c = a.data.claimed_by
+        if (!c || !approved.has(c)) continue
+        if (c === lead && (config?.review?.lead_self_approval ?? true)) lines.push(`@${c} claimed ${a.data.id}; their approval is a self-approval, counted because review.lead_self_approval allows it (ADR-71).`)
+        else lines.push(`@${c} claimed ${a.data.id}; their approval is a self-approval and is not counted (ADR-9).`)
+    }
+    return lines
+}
+
 export function ignoredApprovals(instance, data) {
     if (approvalMode(instance.config).mode === 'ignore') return []
     const known = new Set(namedLogins(instance).keys())
@@ -77,7 +101,7 @@ export function ignoredApprovals(instance, data) {
  * @param {{changedAdrs?: object[], readiness?: string[], baseConfig?: object|null, changed?: Set<string>, closes?: (number|string)[]}} context
  *   closes: the tickets the change closes when there is no pull request to read them from (#95)
  */
-export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, changed = new Set(), closes = [] } = {}) {
+export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], baseConfig = null, baseDeferrals = null, changed = new Set(), closes = [] } = {}) {
     const findings = []
     const { config, doc, classification } = instance
     const users = data.users ?? {}
@@ -151,6 +175,25 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
         const missing = enforce ? [outgoing, incoming].filter((l) => !approved.has(l)) : approved.has(outgoing) || approved.has(incoming) ? [] : [outgoing, incoming]
         if (missing.length) {
             const f = finding('AIA-W008', [outgoing, incoming], `the lead architect changes from @${outgoing} to @${incoming} and needs ${enforce ? 'the approval of ' + missing.map((l) => `@${l}`).join(' and ') : `the approval of @${outgoing} or @${incoming}`}`, 'aia.json')
+            findings.push(enforce ? { ...f, severity: 'error' } : f)
+        }
+    }
+
+    // Hand-offs, deferrals and version bumps need the lead architect's approval (AIA-W011, ADR-120). An explicit
+    // statement is needed: opening the pull request is no approval.
+    if (pr && incoming) {
+        const needs = []
+        if (readiness.length) needs.push({ kind: 'hand-off', what: `the hand-off of ${readiness.map((r) => `'${r}'`).join(', ')}`, own: true })
+        if (baseConfig && baseConfig.version !== config?.version) needs.push({ kind: 'version', what: `the version change to ${config?.version}`, own: true })
+        const deferred = changedDeferrals(baseDeferrals, instance.deferrals)
+        if (deferred.length) needs.push({ kind: 'deferral', what: `the deferral of ${deferred.map((d) => `\`${d}\``).join(', ')}`, own: false })
+        for (const n of needs) {
+            // Hand-offs and version bumps are the lead architect's own acts; for a deferral they open themselves,
+            // review.lead_self_approval applies.
+            const selfBlocked = !n.own && pr.author === incoming && !(config?.review?.lead_self_approval ?? true)
+            if (approved.has(incoming) && !selfBlocked) continue
+            const why = selfBlocked ? `; review.lead_self_approval does not let @${incoming} approve a deferral they open` : ''
+            const f = finding('AIA-W011', n.kind, `${n.what} needs the approval of the lead architect @${incoming}${why}`, n.kind === 'deferral' ? 'docs/deferrals.yml' : n.kind === 'version' ? 'aia.json' : undefined)
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }

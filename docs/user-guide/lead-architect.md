@@ -109,6 +109,8 @@ the finding, a follow-up issue and a reason.
 1. Review the pull request that adds or changes `docs/deferrals.yml`.
 2. Check that the follow-up issue exists and that the reason is specific.
 3. Approve only if the deferral is acceptable. Some errors cannot be deferred; see the [reference](reference.md#findings-and-severities).
+   Until you approve, `/aia:verify` reports AIA-W011, an error when approvals are enforced. When you defer an error of
+   your own pull request, your approval counts only if `review.lead_self_approval` is on.
 
 A deferral that is no longer needed shows up as a warning; ask the author to remove the entry.
 
@@ -117,7 +119,8 @@ A deferral that is no longer needed shows up as a warning; ask the author to rem
 1. Decide whether the change is major or minor.
 2. Run `/aia:version-bump`. It asks which, creates the branch `aia/version-<major>.<minor>` from the latest `main`,
    changes `version` in `aia.json` and opens the pull request. It warns if you are not the lead architect.
-3. Merge it. The next build releases under the new major.minor. Never change the version inside a decision's pull
+3. Approve it, even though you opened it: until you do, `/aia:verify` reports AIA-W011. Then merge it. The next build
+   releases under the new major.minor. Never change the version inside a decision's pull
    request: concurrent decisions would clash over it.
 
 ## I want to hand off a component or flow
@@ -133,7 +136,8 @@ A deferral that is no longer needed shows up as a warning; ask the author to rem
    unpushed; fix the criteria and run `/aia:handoff` again, which resumes there. Then review the pull request. Each
    boundary relationship needs a protocol and a specification reference; `/aia:verify` warns about missing ones
    (AIA-W010) as soon as a decision introduces them.
-5. Approve it. Your approval declares the hand-off. After the merge, the build publishes the engineering spec as an
+5. Approve it, even when you opened it: opening the pull request is no approval, and until you approve, `/aia:verify`
+   reports AIA-W011. Your approval declares the hand-off. After the merge, the build publishes the engineering spec as an
    issue assigned to the engineer (see [how a spec reaches the engineer](engineer.md#how-a-spec-reaches-you)).
 
 A handed-off element cannot go back to "not handed off" short of removal. When a decision removes one, its spec issue is
