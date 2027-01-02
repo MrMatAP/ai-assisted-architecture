@@ -93,7 +93,7 @@ jobs:
     - name: Version the build
       if: steps.plan.outputs.build == 'true'
       id: version
-      uses: MrMatAP/mrmat-versioning-action@b7c9f14b889ce587ac5cc8ae51a4d1b38c4a6a8b # 1.0.29
+      uses: MrMatAP/mrmat-versioning-action@dad72582c8530a50825666fde7177b817dd7a677 # 1.0.74
       with:
         ecosystem: javascript
         major: ${{ steps.config.outputs.major }}
@@ -169,7 +169,7 @@ jobs:
 
     - name: Release this merge's build
       if: steps.releases.outputs.head_tag != ''
-      uses: MrMatAP/mrmat-release-action@abaf919fe4499c5d96d1fe8b3a9758fe548de21b # 1.0.61
+      uses: MrMatAP/mrmat-release-action@8ffe4cb76a2cb99c8c0be23d642b2a7352a335a2 # 1.0.108
       with:
         github_token: ${{ github.token }}
         release_name: ${{ steps.releases.outputs.head_tag }}
