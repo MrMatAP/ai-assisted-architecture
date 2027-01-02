@@ -96,6 +96,16 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
    external party; its format, OpenAPI, AsyncAPI or prose; and for an external contract, the URL where it is
    published. Record what they settle as Decision points, such as "`lending-uses-membership`: HTTPS, defined by
    membership, OpenAPI". The grilling does not wait for an answer: an open contract is left for `/aia:start`.
+   Recommend within these rules (ADR-161, ADR-165), and say them where a question needs them:
+   - A contract the instance defines is a **Contract Proposal** at `drafted/contracts/<provider-id>/<name>` with
+     `.openapi.yaml`, `.asyncapi.yaml` or `.md` (prose, for a contract with no machine-readable form);
+     `metadata.specification` names that path. The provider is the component that offers the contract; relationships
+     that share a contract name the same file.
+   - A relationship with an external end (a node with `metadata.external`, or a system in no component), in either
+     direction, needs no proposal when the external party publishes its contract: its `https://` URL goes in
+     `metadata.realization`. A URL never goes in `metadata.specification`.
+   - Between the instance's own components a proposal is required. It is what the architecture hands to the engineer,
+     who may depart from it when realizing it.
    **Operability.** On a ticket about a component or flow, ask these in a round of their own before resolving, each
    with a recommendation, and record what they settle as requirements with success criteria (ADR-71): which signals
    the element emits (logs, metrics, traces); how an incident is detected and handled, and by whom; its capacity and
