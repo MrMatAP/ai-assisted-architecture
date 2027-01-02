@@ -4,7 +4,7 @@ import { takeProject } from '../project.mjs'
 import { defaultRepo, git } from '../git.mjs'
 import { loadInstance } from '../verify/checks.mjs'
 import { loadBrand } from '../render/brand.mjs'
-import { ghClient } from '../sync/github.mjs'
+import { github } from '../platform/github.mjs'
 import { sync } from '../sync/sync.mjs'
 
 export const usage = `aia sync [--project <dir>] [--repo owner/name] [--sha <commit>] [--outputs <dir>] [--dry-run]
@@ -52,7 +52,7 @@ export async function run(args) {
         for (const e of errors) console.error(`error: ${e.file ? `${e.file}: ` : ''}${e.message}`)
         return 1
     }
-    const gh = dry ? dryRun(ghClient(repo)) : ghClient(repo)
+    const gh = dry ? dryRun(github(repo)) : github(repo)
     const log = sync(instance, loadBrand(project), gh, { repo, sha, outputs })
     for (const l of log) console.log(`${dry ? 'would: ' : ''}${l}`)
     console.log(`aia sync: ${log.length ? `${log.length} change${log.length === 1 ? '' : 's'}` : 'nothing to change'}${dry ? ' (dry run)' : ''}`)

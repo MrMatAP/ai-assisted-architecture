@@ -1,7 +1,7 @@
 // aia objections --issue <n> [--repo owner/name] [--project <dir>] [--format text|json] [--check]
 // The objections to a ticket's latest resolution (ADR-119), for /aia:start and /aia:merge.
-import { spawnSync } from 'node:child_process'
 import { defaultRepo } from '../git.mjs'
+import { github } from '../platform/github.mjs'
 import { takeProject } from '../project.mjs'
 import { loadInstance } from '../verify/checks.mjs'
 import { approvalMode } from '../verify/github-checks.mjs'
@@ -13,11 +13,6 @@ export const usage = `aia objections --issue <n> [--repo owner/name] [--project 
   Dissent entry), settled, and from others; and the people concerned who gave a thumbs-down without a reason.
   --check exits 1 when approvals are enforced and an objection is unsettled (ADR-119).`
 
-function gh(args) {
-    const r = spawnSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    if (r.status !== 0) throw new Error(`gh ${args.join(' ')}: ${(r.stderr || r.stdout).trim()}`)
-    return JSON.parse(r.stdout || 'null')
-}
 
 export async function run(args) {
     if (args.includes('--help')) {
@@ -33,10 +28,11 @@ export async function run(args) {
         return 2
     }
     const instance = loadInstance(project, { validateWithCalm: false })
-    const comments = gh(['api', `repos/${repo}/issues/${issue}/comments?per_page=100`, '--paginate', '--slurp']).flat()
-    const labels = gh(['api', `repos/${repo}/issues/${issue}`]).labels.map((l) => l.name)
+    const platform = github(repo)
+    const comments = platform.listComments(issue)
+    const labels = platform.getIssue(issue).labels
     const latest = latestResolution(comments)
-    const reactions = latest ? gh(['api', `repos/${repo}/issues/comments/${latest.id}/reactions?per_page=100`, '--paginate', '--slurp']).flat() : []
+    const reactions = latest ? platform.reactions(latest.id) : []
     const result = { mode: approvalMode(instance.config).mode, issue: Number(issue), ...objections(instance, comments, reactions, labels) }
     if (opt('--format') === 'json') console.log(JSON.stringify(result, null, 2))
     else {

@@ -3,7 +3,7 @@
 import { takeProject } from '../project.mjs'
 import { defaultRepo } from '../git.mjs'
 import { loadBrand } from '../render/brand.mjs'
-import { ghClient } from '../sync/github.mjs'
+import { github } from '../platform/github.mjs'
 import { propose, proposedLabel } from '../label.mjs'
 
 export const usage = `aia label propose <kind>::<slug> [--project <dir>] [--repo owner/name]
@@ -33,6 +33,6 @@ export async function run(args) {
         console.error(`aia label: ${error}`)
         return 2
     }
-    console.log(propose(ghClient(repo), label))
+    console.log(propose(github(repo), label))
     return 0
 }

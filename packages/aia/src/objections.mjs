@@ -8,7 +8,7 @@ const OBJECTION = /^\*\*Objection\*\*:?\s*/i
 
 /** The latest resolution comment of a ticket, or null. */
 export function latestResolution(comments) {
-    return [...comments].filter((c) => parseResolution(c.body ?? '')).sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).pop() ?? null
+    return [...comments].filter((c) => parseResolution(c.body ?? '')).sort((a, b) => (a.at < b.at ? -1 : 1)).pop() ?? null
 }
 
 /** The people an objection counts from: the approvers and experts concerned (ADR-9), and the lead architect. */
@@ -29,8 +29,8 @@ function disciplinesOf(instance, person) {
 
 /**
  * The objections to the latest resolution comment, sorted out.
- * @param {object[]} comments the ticket's comments ({ user: {login}, body, created_at })
- * @param {object[]} reactions the reactions to the latest resolution comment ({ user: {login}, content })
+ * @param {object[]} comments the ticket's comments ({ id, by, at, body }, platform/github.mjs)
+ * @param {object[]} reactions the reactions to the latest resolution comment ({ by, content })
  * @returns {{resolution: boolean, unsettled: object[], settled: object[], others: object[], noReason: string[]}}
  */
 export function objections(instance, comments, reactions = [], issueLabels = []) {
@@ -41,8 +41,8 @@ export function objections(instance, comments, reactions = [], issueLabels = [])
     const recorded = new Set((resolution.dissent ?? []).map((d) => d.person?.toLowerCase()).filter(Boolean))
     const byPerson = new Map()
     for (const c of comments) {
-        if (!c.user || c.created_at < latest.created_at || !OBJECTION.test((c.body ?? '').trim())) continue
-        byPerson.set(c.user.login, { by: c.user.login, reason: c.body.trim().replace(OBJECTION, '').trim(), at: c.created_at, disciplines: disciplinesOf(instance, c.user.login) })
+        if (!c.by || c.at < latest.at || !OBJECTION.test((c.body ?? '').trim())) continue
+        byPerson.set(c.by, { by: c.by, reason: c.body.trim().replace(OBJECTION, '').trim(), at: c.at, disciplines: disciplinesOf(instance, c.by) })
     }
     const out = { resolution: true, unsettled: [], settled: [], others: [], noReason: [] }
     for (const o of byPerson.values()) {
@@ -50,7 +50,7 @@ export function objections(instance, comments, reactions = [], issueLabels = [])
         else if (recorded.has(o.by.toLowerCase())) out.settled.push(o)
         else out.unsettled.push(o)
     }
-    out.noReason = [...new Set(reactions.filter((r) => r.content === '-1' && r.user && concerned.has(r.user.login) && !byPerson.has(r.user.login)).map((r) => r.user.login))].sort()
+    out.noReason = [...new Set(reactions.filter((r) => r.content === '-1' && r.by && concerned.has(r.by) && !byPerson.has(r.by)).map((r) => r.by))].sort()
     return out
 }
 
