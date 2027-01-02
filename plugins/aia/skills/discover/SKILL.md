@@ -85,6 +85,10 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
    does not wait for an answer.
    After every round, append the questions, the answers and what they settled to `build/grilling/<issue>.md`, so an
    interrupted grilling can resume.
+   **Discipline labels.** When a round puts questions to a discipline's experts, or an answer comes from a roster
+   member of a discipline (directly or `**On behalf of:**`), add `discipline::<d>` to the ticket if it is missing. Its
+   experts are then among the people concerned: mentioned by `aia-notify`, asked to confirm, and asked to approve the
+   decision (ADR-9, #147).
    **Disputes** (ADR-119). When experts concerned answer a question differently, ask one further round aimed at
    converging. If they still differ, mark the question *disputed* in `build/grilling/<issue>.md` with each position,
    who holds it and their reason, and mention the lead architect on the issue to decide. Post no resolution while a
@@ -126,7 +130,8 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
      "Term *X*: definition", for `/aia:start` to add to `GLOSSARY.md`. Before posting, write it to
      `build/grilling/<issue>-resolution.md` and run `aia resolution build/grilling/<issue>-resolution.md`: it must
      report no problems, because `/aia:start` reads it the same way.
-   - The taxonomy labels of every element in **Elements** on the ticket.
+   - The taxonomy labels of every element in **Elements** on the ticket, and `discipline::<d>` for every discipline
+     that was asked or answered; check both before posting the resolution.
    - The map line under **Decisions so far**: `- [<ticket title>](<url>): <one-line gist>`. Edit the map body; never
      restate the decision there.
    - New tickets the answer surfaced (create, then wire blocking), fog that became specifiable (graduate it into

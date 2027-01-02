@@ -25,7 +25,8 @@ Any branch; it changes no files in the repository. The issue tracker is the inst
 
 - **On GitHub:**
   - the claim (the participant as assignee)
-  - the taxonomy labels, with proposed labels in the brand's colour (`aia label propose`)
+  - the taxonomy labels, with proposed labels in the brand's colour (`aia label propose`), and `discipline::<d>` for
+    every discipline whose experts were asked or answered, so they are among the people concerned (#147)
   - for `aia:on-issue` tickets, the rounds as comments
   - the resolution comment (template of ADR-11)
   - the map line
