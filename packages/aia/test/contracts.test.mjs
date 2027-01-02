@@ -4,6 +4,7 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderProject } from '../src/commands/render.mjs'
 import { verify } from '../src/verify/engine.mjs'
+import { providerOf } from '../src/contracts.mjs'
 import { copyFixture, editJson } from './helpers.mjs'
 
 const fast = { validateWithCalm: false }
@@ -55,4 +56,15 @@ test('§5 and the engineering spec list each contract, with its realization or N
     assert.match(s5, /catalogue-api\.openapi\.yaml.*\| \*Not yet provided\* \|/)
     const lending = readFileSync(join(dir, 'generated/specs/components/lending.md'), 'utf8')
     assert.match(lending, /## Contracts[\s\S]*members-api\.openapi\.yaml/)
+})
+
+test('a reference outside drafted/contracts/ has no provider, and the contracts table says so (ADR-161)', async (t) => {
+    assert.equal(providerOf('drafted/contracts/membership/members-api.openapi.yaml'), 'membership')
+    assert.equal(providerOf('docs/interfaces/catalogue-api.openapi.yaml'), null)
+    assert.equal(providerOf('drafted/contracts/loose.openapi.yaml'), null)
+    const dir = copyFixture(t)
+    editJson(rel(dir, 'loans-to-catalogue'), (r) => (r.metadata = { specification: 'docs/interfaces/catalogue-api.openapi.yaml' }))
+    await renderProject(dir, { out: 'generated', version: '1.0.0' })
+    const s5 = readFileSync(join(dir, 'generated/architecture/05-building-block-view.md'), 'utf8')
+    assert.match(s5, /catalogue-api\.openapi\.yaml\]\([^)]*\) \| \*Unknown: not a Contract Proposal\* \|/)
 })

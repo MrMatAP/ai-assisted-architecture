@@ -80,7 +80,7 @@ export async function renderSite(instance, { version, preview, out, brand }) {
             ['Contract', 'Provider', 'Relationships', 'Realization'],
             contractRows(rels).map((c) => [
                 `[${c.spec.split('/').pop()}](${toSource(fromDir, c.spec.replace(/^\.\//, ''))})`,
-                nameOf(providerOf(c.spec)),
+                providerOf(c.spec) ? nameOf(providerOf(c.spec)) : '*Unknown: not a Contract Proposal*',
                 c.relationships.join(', '),
                 c.realization ? `[${c.realization}](${c.realization})` : '*Not yet provided*'
             ])
