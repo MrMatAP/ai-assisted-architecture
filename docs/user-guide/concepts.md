@@ -151,9 +151,11 @@ Sources are changed only through pull requests.
 - **Deferrals** in `src/deferrals.yml` record the errors deferred to a follow-up issue, each with its reason.
 - **Views** in `drafted/views/` select parts of the model for extra diagrams.
 - **Contract Proposals** in `drafted/contracts/<provider-id>/` are the architecture's draft of each contract between
-  components, as an OpenAPI or AsyncAPI document that a relationship names in `metadata.specification`. When
-  engineering publishes the implemented contract, its URL goes in `metadata.realization`, the *Contract Realization*
-  (ADR-161).
+  components, as an OpenAPI, AsyncAPI or prose document that a relationship names in `metadata.specification`. The
+  grilling settles each contract's protocol, owner and format. A proposal is handed to the engineer, who may depart
+  from it when realizing it. When the implemented contract is published, its URL goes in `metadata.realization`, the
+  *Contract Realization*. An external system that already publishes its contract needs only the realization
+  (ADR-161, ADR-165).
 - **Engineering spec sources** in `drafted/specs/` hold one spec per component and one per flow: only what cannot be
   derived, namely user stories, requirements with success criteria, failure handling and notes.
 - **Branding** in `src/brand/`, or the folder `brand` names in `aia.json`, defines the colours, fonts, logos and icons

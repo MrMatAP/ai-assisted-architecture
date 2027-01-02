@@ -10,7 +10,7 @@ import { loadSpecs } from '../specs.mjs'
 import { boundaryRelationships, classify, derivedLabels } from '../structure.mjs'
 import { directives, narrativeFile, needsNarrative, SECTIONS } from '../arc42.mjs'
 import { assembleProject } from '../commands/assemble.mjs'
-import { proposalFiles, proposalProblem, specificationProblem } from '../contracts.mjs'
+import { externalEnd, hasContract, proposalFiles, proposalProblem, specificationProblem } from '../contracts.mjs'
 import { finding } from './codes.mjs'
 import { APPROVALS } from './github-checks.mjs'
 
@@ -288,7 +288,8 @@ export function unreadyBoundaries(instance, baseDoc) {
     }
     const findings = []
     for (const [rid, { rel, components }] of byRel) {
-        const missing = [!rel.protocol && 'a protocol', !rel.metadata?.specification && 'a metadata.specification reference'].filter(Boolean)
+        const contract = externalEnd(rel, classification) ? 'a metadata.specification or metadata.realization' : 'a metadata.specification reference'
+        const missing = [!rel.protocol && 'a protocol', !hasContract(rel, classification) && contract].filter(Boolean)
         if (!missing.length) continue
         findings.push(finding('AIA-W010', rid, `boundary relationship '${rid}' of ${components.map((c) => `'${c}'`).join(' and ')} lacks ${missing.join(' and ')}; hand-off will require ${missing.length === 1 ? 'it' : 'them'}`))
     }
@@ -346,8 +347,8 @@ export function checkReadiness(instance, ids) {
             for (const rel of boundaryRelationships(doc, classification, id).filter((r) => r['relationship-type']?.connects)) {
                 const rid = rel['unique-id']
                 if (!rel.protocol) fail(id, 5, `boundary relationship '${rid}' has no protocol`, undefined, rid)
-                if (!rel.metadata?.specification) fail(id, 5, `boundary relationship '${rid}' has no metadata.specification reference`, undefined, rid)
-                else if (specificationProblem(instance.root, rel.metadata.specification)) fail(id, 5, `boundary relationship '${rid}': its specification does not resolve to a Contract Proposal`, undefined, rid)
+                if (!hasContract(rel, classification)) fail(id, 5, `boundary relationship '${rid}' has no metadata.specification reference${externalEnd(rel, classification) ? ', nor a metadata.realization of its external end' : ''}`, undefined, rid)
+                else if (rel.metadata?.specification && specificationProblem(instance.root, rel.metadata.specification)) fail(id, 5, `boundary relationship '${rid}': its specification does not resolve to a Contract Proposal`, undefined, rid)
             }
         }
         const owners = s.data.owners ?? {}

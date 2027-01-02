@@ -78,9 +78,9 @@ export async function renderSite(instance, { version, preview, out, brand }) {
     const contractsTable = (fromDir, rels) =>
         table(
             ['Contract', 'Provider', 'Relationships', 'Realization'],
-            contractRows(rels).map((c) => [
-                `[${c.spec.split('/').pop()}](${toSource(fromDir, c.spec.replace(/^\.\//, ''))})`,
-                providerOf(c.spec) ? nameOf(providerOf(c.spec)) : '*Unknown: not a Contract Proposal*',
+            contractRows(rels, cls).map((c) => [
+                c.spec ? `[${c.spec.split('/').pop()}](${toSource(fromDir, c.spec.replace(/^\.\//, ''))})` : '*Published by the provider*',
+                c.provider ? nameOf(c.provider) : providerOf(c.spec) ? nameOf(providerOf(c.spec)) : '*Unknown: not a Contract Proposal*',
                 c.relationships.join(', '),
                 c.realization ? `[${c.realization}](${c.realization})` : '*Not yet provided*'
             ])
