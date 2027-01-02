@@ -11,7 +11,9 @@ test('approvers and consulted experts are requested once; the author and those w
 
 test('the comment names only the newly concerned, and a second run posts none (ADR-120, #135)', () => {
     const body = askComment({ unrequested: ['outsider'], names: ['Jane Example'], author: 'erin', mentioned: [] })
-    assert.equal(body, `${MARKER}\n\n@outsider: your review is needed on this pull request.\n\nWithout a GitHub login: Jane Example. @erin, please arrange a facilitator to relay their review (ADR-11).\n`)
+    assert.match(body, /^<!-- aia-ask -->\n\n@outsider: your review is needed on this pull request\.\n\nWithout a GitHub login: Jane Example\. @erin, please arrange a facilitator to relay their review \(ADR-11\)\.\n/)
+    // The relay format is quoted, so the facilitator knows what to post (#149).
+    assert.match(body, /```\n\*\*Approved\*\*\n\*\*On behalf of:\*\* <name> \(<discipline>\)\n```/)
     const mentioned = mentionedIn([{ body }, { body: 'an ordinary comment @someone' }])
     assert.deepEqual(mentioned.sort(), ['Jane Example', 'erin', 'outsider'])
     assert.equal(askComment({ unrequested: ['outsider'], names: [], author: 'erin', mentioned }), null)
