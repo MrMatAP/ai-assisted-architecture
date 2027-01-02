@@ -30,6 +30,12 @@ Component: members
 | Checks membership | Loans service | Members API | HTTPS |
 | Reads profiles | Library portal | Members API | HTTPS |
 
+## Contracts
+
+| Contract | Provider | Relationships | Realization |
+|---|---|---|---|
+| [members-api.openapi.yaml](../../../drafted/contracts/membership/members-api.openapi.yaml) | Membership | loans-to-members | [https://example.org/membership/openapi/v1](https://example.org/membership/openapi/v1) |
+
 ## Controls and disciplines
 
 | Element | Kind | Name | Description |

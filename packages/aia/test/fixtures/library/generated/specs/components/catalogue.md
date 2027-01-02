@@ -31,6 +31,12 @@ Component: the books
 | Reserves copies | Loans service | Catalogue API | HTTPS |
 | Searches books | Library portal | Catalogue API | HTTPS |
 
+## Contracts
+
+| Contract | Provider | Relationships | Realization |
+|---|---|---|---|
+| [catalogue-api.openapi.yaml](../../../drafted/contracts/catalogue/catalogue-api.openapi.yaml) | Catalogue | loans-to-catalogue | *Not yet provided* |
+
 ## Controls and disciplines
 
 *None.*

@@ -8,7 +8,7 @@ This page covers:
 - how a spec reaches you, and how to read a component or flow spec
 - turning a spec into a plan, and coordinating a flow
 - questioning and challenging a spec
-- changing what you build
+- changing what you build, and recording where a contract is realized
 - involving Operations, and the runtime contacts
 - what happens when the element is removed
 
@@ -44,7 +44,8 @@ only assigns the spec to you.
 3. Look at the architecture excerpt. It shows the component in the building-block diagram, highlighted.
 4. Read the flows the component takes part in. Your own steps are highlighted, and the flow requirements that fall to
    you are listed.
-5. Read the interface descriptions. Each has a protocol and a reference to its specification.
+5. Read the interface descriptions and the contracts. Each boundary relationship has a protocol and a Contract
+   Proposal, the architecture's draft of the contract, with its realization or *Not yet provided*.
 6. Read the failure handling and notes.
 
 ### A flow spec
@@ -98,6 +99,20 @@ Your approval covers the change to what you build, not the architecture as a who
 your behalf, or override (see [I want to act for another role](lead-architect.md#i-want-to-act-for-another-role)).
 Experts for the discipline labels on the issue are still asked to review.
 
+## I want to record where a contract is realized
+
+A Contract Proposal is the architecture's intent, not the contract you publish. Once your service publishes its
+implemented contract, record where:
+
+1. Run `/aia:fix` with a description such as "Realization of the members API".
+2. In each relationship that names the proposal, add the URL next to `metadata.specification`:
+   `"realization": "https://…/openapi/v1"`. It must be an `https://` URL.
+3. Run `/aia:merge`. Adding a realization changes nothing structural, so the fix needs no issue. After the build, the
+   contracts in §5 and on your spec show the link in place of *Not yet provided*.
+
+To change the proposal itself after hand-off, [challenge the spec](#i-have-a-question-about-the-spec): the proposal
+stays as the architecture's intent, and the realization is the working contract.
+
 ## I want to involve Operations
 
 When you implement your spec, involve Operations, together with the project manager. Reach them through the runtime
@@ -134,4 +149,5 @@ Next: [Reference](reference.md), which lists the skills, labels and the fields o
 > [ADR-9](../adr/0009-roles-ownership-and-review.md) the runtime contacts,
 > [ADR-71](../adr/0071-experts-engineers-and-optional-approvals.md) consulting Operations on the implementation,
 > [ADR-12](../adr/0012-hand-off-readiness.md) hand-off and
-> [ADR-76](../adr/0076-engineers-challenge-a-spec-and-nobody-approves-it.md) challenges.
+> [ADR-76](../adr/0076-engineers-challenge-a-spec-and-nobody-approves-it.md) challenges and
+> [ADR-161](../adr/0161-contract-proposals-and-contract-realizations.md) contracts.

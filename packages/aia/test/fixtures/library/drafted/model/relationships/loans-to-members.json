@@ -11,5 +11,9 @@
     }
   },
   "description": "Checks membership",
-  "protocol": "HTTPS"
+  "protocol": "HTTPS",
+  "metadata": {
+    "realization": "https://example.org/membership/openapi/v1",
+    "specification": "drafted/contracts/membership/members-api.openapi.yaml"
+  }
 }

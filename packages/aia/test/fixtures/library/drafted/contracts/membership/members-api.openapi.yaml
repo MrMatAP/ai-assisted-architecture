@@ -1,0 +1,21 @@
+# Contract Proposal (ADR-161): what lending needs from membership. Engineering owns the realization.
+openapi: 3.1.0
+info:
+  title: Members API
+  version: 1.0.0
+paths:
+  /v1/members/{memberId}/standing:
+    get:
+      summary: Whether a member may borrow
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The member's standing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mayBorrow: { type: boolean }
+        '404': { description: No such member }

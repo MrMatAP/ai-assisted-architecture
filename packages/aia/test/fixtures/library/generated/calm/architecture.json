@@ -188,7 +188,10 @@
         }
       },
       "description": "Reserves copies",
-      "protocol": "HTTPS"
+      "protocol": "HTTPS",
+      "metadata": {
+        "specification": "drafted/contracts/catalogue/catalogue-api.openapi.yaml"
+      }
     },
     {
       "unique-id": "loans-to-db",
@@ -218,7 +221,11 @@
         }
       },
       "description": "Checks membership",
-      "protocol": "HTTPS"
+      "protocol": "HTTPS",
+      "metadata": {
+        "realization": "https://example.org/membership/openapi/v1",
+        "specification": "drafted/contracts/membership/members-api.openapi.yaml"
+      }
     },
     {
       "unique-id": "loans-to-notifier",

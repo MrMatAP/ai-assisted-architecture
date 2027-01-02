@@ -124,7 +124,7 @@ An instance keeps its files in three folders, by who writes them (ADR-106):
 | **Folder**   | **Who writes it**                                           | **Holds**                                                                                          |
 |--------------|-------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
 | `src/`       | you; a skill only proposes a change, which you confirm      | the narrative `src/architecture/NN-<slug>.md` and its `assets/`, `src/brand/`, `src/deferrals.yml` |
-| `drafted/`   | the skills, from decisions; you may correct what they draft | ADRs, model fragments, engineering spec sources and views                                          |
+| `drafted/`   | the skills, from decisions; you may correct what they draft | ADRs, model fragments, engineering spec sources, views and Contract Proposals                      |
 | `generated/` | the build only                                              | the rendered documentation, the assembled CALM architecture, the diagrams and the specs            |
 
 `src/` and `drafted/` are both sources, changed through pull requests and checked alike. Editing `generated/` by hand
@@ -150,6 +150,10 @@ Sources are changed only through pull requests.
   confirm each file. See [The Arc42 documentation](#the-arc42-documentation).
 - **Deferrals** in `src/deferrals.yml` record the errors deferred to a follow-up issue, each with its reason.
 - **Views** in `drafted/views/` select parts of the model for extra diagrams.
+- **Contract Proposals** in `drafted/contracts/<provider-id>/` are the architecture's draft of each contract between
+  components, as an OpenAPI or AsyncAPI document that a relationship names in `metadata.specification`. When
+  engineering publishes the implemented contract, its URL goes in `metadata.realization`, the *Contract Realization*
+  (ADR-161).
 - **Engineering spec sources** in `drafted/specs/` hold one spec per component and one per flow: only what cannot be
   derived, namely user stories, requirements with success criteria, failure handling and notes.
 - **Branding** in `src/brand/` defines the colours, fonts, logos and icons of every generated graphic.
@@ -185,20 +189,20 @@ carry the chapter (ADR-13's Mode, ADR-106).
 - **Generated-led** chapters are mainly generated from the model, the ADRs and the glossary. With no prose, the chapter
   shows its blocks alone, with no *Not yet written* marker and no warning.
 
-| **Chapter**                  | **Lead**  | **Your narrative says**                                           | **The build generates**                            |
-|------------------------------|-----------|-------------------------------------------------------------------|----------------------------------------------------|
-| 1. Introduction and Goals    | narrative | the task, the top quality goals and the stakeholders              | nothing                                            |
-| 2. Constraints               | narrative | what the architecture must respect: rules, standards, conventions | the architecture-wide controls of the model        |
-| 3. Context and Scope         | generated | optional: what the context diagram leaves out                     | the context diagram and the table of partners      |
-| 4. Solution Strategy         | narrative | the fundamental choices and why, naming the ADRs behind them      | a link to each ADR the narrative names             |
-| 5. Building Block View       | generated | optional: how to read the decomposition                           | the building-block diagram and the black-box table |
-| 6. Runtime View              | generated | optional: which flows matter most                                 | a diagram and the steps of every flow              |
-| 7. Deployment View           | generated | optional: the environments and their reasons                      | the deployment diagram and table                   |
-| 8. Crosscutting Concepts     | narrative | the concepts that span components, such as security or logging    | the controls and discipline labels of the elements |
-| 9. Architecture Decisions    | generated | optional: how decisions are made here                             | the index of ADRs                                  |
-| 10. Quality Requirements     | narrative | the quality tree and what each goal means                         | the flow requirements with a measure of success    |
-| 11. Risks and Technical Debt | narrative | the known risks and debts, and what is done about them            | the deferred findings                              |
-| 12. Glossary                 | generated | optional: an introduction                                         | the terms of `GLOSSARY.md`                         |
+| **Chapter**                  | **Lead**  | **Your narrative says**                                           | **The build generates**                                           |
+|------------------------------|-----------|-------------------------------------------------------------------|-------------------------------------------------------------------|
+| 1. Introduction and Goals    | narrative | the task, the top quality goals and the stakeholders              | nothing                                                           |
+| 2. Constraints               | narrative | what the architecture must respect: rules, standards, conventions | the architecture-wide controls of the model                       |
+| 3. Context and Scope         | generated | optional: what the context diagram leaves out                     | the context diagram and the table of partners                     |
+| 4. Solution Strategy         | narrative | the fundamental choices and why, naming the ADRs behind them      | a link to each ADR the narrative names                            |
+| 5. Building Block View       | generated | optional: how to read the decomposition                           | the building-block diagram, the black-box table and the contracts |
+| 6. Runtime View              | generated | optional: which flows matter most                                 | a diagram and the steps of every flow                             |
+| 7. Deployment View           | generated | optional: the environments and their reasons                      | the deployment diagram and table                                  |
+| 8. Crosscutting Concepts     | narrative | the concepts that span components, such as security or logging    | the controls and discipline labels of the elements                |
+| 9. Architecture Decisions    | generated | optional: how decisions are made here                             | the index of ADRs                                                 |
+| 10. Quality Requirements     | narrative | the quality tree and what each goal means                         | the flow requirements with a measure of success                   |
+| 11. Risks and Technical Debt | narrative | the known risks and debts, and what is done about them            | the deferred findings                                             |
+| 12. Glossary                 | generated | optional: an introduction                                         | the terms of `GLOSSARY.md`                                        |
 
 In a chapter, the build renders your narrative as written and adds its blocks after it, or where a directive such as
 `<!-- aia:context-diagram -->` places them. For example, a §3 file with one paragraph on what the context leaves out,
@@ -314,7 +318,7 @@ request records its engineer and its runtime contacts, and a deterministic **rea
 2. Every flow requirement that falls to it is satisfied.
 3. No open issue carries its label, except issues the lead architect has labelled `aia:after-handoff`.
 4. No deferral concerns it.
-5. Every interface at its boundary has a protocol and a specification reference.
+5. Every interface at its boundary has a protocol and a specification reference that resolves to its Contract Proposal.
 6. Its engineer is a known GitHub login, and a component has an Ops team, Ops head and hotline.
 7. For a flow, every internal component it touches is handed off already or in the same pull request.
 

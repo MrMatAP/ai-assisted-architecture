@@ -22,6 +22,7 @@ lists deferred findings by fingerprint.
 | `AIA-E014` | error | no | ADR-12 | A hand-off readiness criterion that does not hold |
 | `AIA-E015` | error | no | ADR-23 | aia.json is missing or malformed |
 | `AIA-E017` | error | no | ADR-106 | An instance laid out before ADR-106, under docs/ |
+| `AIA-E018` | error | yes | ADR-161 | A specification reference that is not a Contract Proposal under drafted/contracts/, or a realization that is not https |
 | `AIA-E016` | error | yes | ADR-9 | A login in aia.json or a spec source that does not exist on GitHub |
 | `AIA-W001` | warning | yes | ADR-6 | A flow requirement that no component requirement satisfies |
 | `AIA-W002` | warning | no | ADR-7 | A deferral whose finding no longer occurs |
@@ -33,6 +34,7 @@ lists deferred findings by fingerprint.
 | `AIA-W009` | warning | no | ADR-76 | An engineering spec issue edited by hand, with no open challenge, on a pull request that touches its element |
 | `AIA-W010` | warning | no | ADR-98 | A boundary relationship of a component, introduced or changed, without a protocol or a specification reference |
 | `AIA-W011` | warning | no | ADR-120 | A hand-off, a deferral or a version bump without the lead architect's approval (an error when approvals are enforced) |
+| `AIA-W013` | warning | no | ADR-161 | A Contract Proposal that does not parse, or whose top-level key does not match its file name |
 | `AIA-W012` | warning | no | ADR-11 | An ADR introduces an element that an earlier ADR already introduced (it changes it) |
 | `AIA-A001` | advice | no | ADR-7 | AI advice: ADR content, a narrative or a requirement that does not match the model or its ADR |
 | `AIA-A002` | advice | no | ADR-68 | AI advice: a finding of the narrative review, rated critical, warning or suggestion |

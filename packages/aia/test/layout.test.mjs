@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { migrateLayout, movedPath, oldLayout } from '../src/layout.mjs'
 import { verify } from '../src/verify/engine.mjs'
@@ -21,6 +21,8 @@ test('paths of the old layout map to src/, drafted/ and generated/ (ADR-106)', (
 function oldInstance(t) {
     const dir = copyFixture(t)
     const back = [['drafted/model', 'docs/model'], ['drafted/specs', 'docs/specs'], ['drafted/views', 'docs/views'], ['drafted/adr', 'docs/adr'], ['src/architecture', 'docs/arc42'], ['generated', 'docs/architecture']]
+    // Contract Proposals came after ADR-106 (ADR-161): an instance before it had none.
+    rmSync(join(dir, 'drafted/contracts'), { recursive: true, force: true })
     gitInit(dir)
     mkdirSync(join(dir, 'docs'), { recursive: true })
     for (const [from, to] of back) if (existsSync(join(dir, from))) sh(dir, 'git', 'mv', from, to)
