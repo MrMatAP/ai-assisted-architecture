@@ -1,6 +1,6 @@
 {
   "name": "aia",
-  "version": "0.0.0-dev",
+  "version": "0.1.123",
   "description": "Skills for designing a system's architecture collaboratively with AI help, following the AI-assisted architecture methodology.",
   "author": {
     "name": "MrMatAP"
