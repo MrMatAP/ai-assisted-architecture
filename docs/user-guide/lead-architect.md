@@ -184,6 +184,10 @@ The role is a single login; a deputy is not part of the methodology.
 Each merge produces a build pull request that regenerates the outputs. You are notified of it. With auto-merge on, it
 merges once its checks pass; review it when something looks wrong. Once it merges, a GitHub Release is created.
 
+The build reports the `aia-verify` status of its pull request itself. The `aia-pr` check skips pull requests that
+change only `docs/architecture/`, so it never runs there; see the warning in
+[Common pitfalls](all-participants.md#common-pitfalls) for what that means for anyone else's pull request (#101).
+
 ## A first week
 
 An example, with the library system the tooling ships as a fixture:

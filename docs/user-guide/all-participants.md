@@ -253,6 +253,12 @@ nothing private leaks, and files it with the repository your instance configures
 > **Warning** never edit files under `docs/architecture/`, never rebase a branch and never force-push. The skills
 > refuse to run on `main`, a pull request that edits outputs is rejected, and the next build would overwrite them.
 
+> **Warning** a pull request that changes **only** files under `docs/architecture/` gets no `aia-verify` check at
+> all: the check skips such pull requests, because only the build's own pull requests should change nothing else
+> (#101). Where `main` requires the check, the pull request waits for it forever instead of failing with AIA-E002, and
+> cannot merge. Close it, and make the change in the sources the build renders from. A pull request that changes
+> outputs together with anything else still gets the check, which rejects it with AIA-E002.
+
 - Editing a merged ADR to change a decision. Write a new ADR that supersedes it instead.
 - Asking the agent to resolve a grilling for you. It records only what you confirm.
 - Answering "yes" to every recommendation without reading it. A recommendation is a proposal, and your confirmation is the
