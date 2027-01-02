@@ -57,8 +57,14 @@ export function parseResolution(text) {
         // "Olu (via @carol)", the readable form of { name, via } (#103).
         const relayed = /^(.+?)\s+\(via\s+@?([A-Za-z0-9-]+)\)$/.exec(c)
         if (relayed) return { name: relayed[1].trim(), via: relayed[2] }
-        return c.replace(/^@/, '')
+        // "@login (a note)": the note is for readers; the login is the contributor (#176).
+        const noted = /^@?([A-Za-z0-9-]+)\s+\(.*\)$/.exec(c)
+        return noted ? noted[1] : c.replace(/^@/, '')
     })
+    for (const c of contributors) {
+        const ok = typeof c === 'string' ? /^[A-Za-z0-9-]+$/.test(c) : c && typeof c.name === 'string' && /^[A-Za-z0-9-]+$/.test(c.via ?? '')
+        if (!ok) problems.push(`the contributor "${typeof c === 'string' ? c : JSON.stringify(c)}" is not a GitHub login, "@login (note)", "Name (via @login)" or { name, via }`)
+    }
     // The optional Dissent section (ADR-119): "@priya (privacy): <position>, because <reason>. Settled by the lead
     // architect: <decision>." One entry per position the lead architect settled.
     const dissent = bullets(sections.Dissent ?? '').map((text) => {

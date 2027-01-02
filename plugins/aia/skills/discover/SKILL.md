@@ -153,7 +153,7 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
      ### Follow-ups
      - #<n> <title>
      ### Contributors
-     - @<login>, or <name> (via @<facilitator login>)
+     - @<login>, @<login> (<a note, such as the role>), or <name> (via @<facilitator login>); one person per line
      ### Dissent
      - @<login or name> (<discipline>): <position>, because <reason>. Settled by the lead architect: <decision>, because <why>.
      ```
