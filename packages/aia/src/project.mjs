@@ -9,14 +9,14 @@ export function paths(root) {
     return {
         root: r,
         config: join(r, 'aia.json'),
-        model: join(r, 'docs', 'model'),
-        header: join(r, 'docs', 'model', 'architecture.json'),
-        nodes: join(r, 'docs', 'model', 'nodes'),
-        relationships: join(r, 'docs', 'model', 'relationships'),
-        flows: join(r, 'docs', 'model', 'flows'),
-        adr: join(r, 'docs', 'adr'),
-        outputs: join(r, 'docs', 'architecture'),
-        assembled: join(r, 'docs', 'architecture', 'calm', 'architecture.json'),
+        model: join(r, 'drafted', 'model'),
+        header: join(r, 'drafted', 'model', 'architecture.json'),
+        nodes: join(r, 'drafted', 'model', 'nodes'),
+        relationships: join(r, 'drafted', 'model', 'relationships'),
+        flows: join(r, 'drafted', 'model', 'flows'),
+        adr: join(r, 'drafted', 'adr'),
+        outputs: join(r, 'generated'),
+        assembled: join(r, 'generated', 'calm', 'architecture.json'),
         build: join(r, 'build')
     }
 }

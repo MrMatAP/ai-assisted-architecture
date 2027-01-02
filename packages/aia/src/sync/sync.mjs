@@ -249,7 +249,7 @@ function syncSpecs(instance, names, gh, log, { repo, sha, outputs }) {
  * Bring GitHub in line with the merged outputs.
  * @returns {string[]} what was changed, one line each; empty when nothing was
  */
-export function sync(instance, brand, gh, { repo, sha, outputs = 'docs/architecture' }) {
+export function sync(instance, brand, gh, { repo, sha, outputs = 'generated' }) {
     const log = []
     const labels = syncLabels(instance, brand, gh, log)
     if (!labels.some((l) => l.name === 'eng-spec')) {

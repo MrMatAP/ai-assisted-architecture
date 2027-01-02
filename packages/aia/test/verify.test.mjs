@@ -18,14 +18,14 @@ test('the library fixture verifies clean', () => {
 
 test('E001: a dangling reference', (t) => {
     const dir = copyFixture(t)
-    editJson(join(dir, 'docs/model/relationships/loans-to-db.json'), (r) => (r['relationship-type'].connects.destination.node = 'gone'))
+    editJson(join(dir, 'drafted/model/relationships/loans-to-db.json'), (r) => (r['relationship-type'].connects.destination.node = 'gone'))
     assert.ok(has(verify(dir, fast), 'error', 'AIA-E001'))
 })
 
 test('E004: an internal node in no component, and in two', (t) => {
     const dir = copyFixture(t)
-    editJson(join(dir, 'docs/model/relationships/catalogue-composition.json'), (r) => r['relationship-type']['composed-of'].nodes.push('loans-db'))
-    editJson(join(dir, 'docs/model/relationships/membership-composition.json'), (r) => (r['relationship-type']['composed-of'].nodes = ['members-api']))
+    editJson(join(dir, 'drafted/model/relationships/catalogue-composition.json'), (r) => r['relationship-type']['composed-of'].nodes.push('loans-db'))
+    editJson(join(dir, 'drafted/model/relationships/membership-composition.json'), (r) => (r['relationship-type']['composed-of'].nodes = ['members-api']))
     const r = verify(dir, fast)
     assert.ok(has(r, 'error', 'AIA-E004 loans-db'))
     assert.ok(has(r, 'error', 'AIA-E004 members-db'))
@@ -33,26 +33,26 @@ test('E004: an internal node in no component, and in two', (t) => {
 
 test('E005: two elements whose names give the same label', (t) => {
     const dir = copyFixture(t)
-    editJson(join(dir, 'docs/model/nodes/catalogue.json'), (n) => (n.name = 'Lending'))
+    editJson(join(dir, 'drafted/model/nodes/catalogue.json'), (n) => (n.name = 'Lending'))
     assert.ok(has(verify(dir, fast), 'error', 'AIA-E005'))
 })
 
 test('E006: an ADR naming an element that does not exist', (t) => {
     const dir = copyFixture(t)
-    editText(join(dir, 'docs/adr/0003-borrowing-needs-membership.md'), (s) => s.replace('concerns: []', 'concerns: [reading-room]'))
+    editText(join(dir, 'drafted/adr/0003-borrowing-needs-membership.md'), (s) => s.replace('concerns: []', 'concerns: [reading-room]'))
     assert.ok(has(verify(dir, fast), 'error', 'AIA-E006 ADR-3 reading-room'))
 })
 
 test('E007: a fragment not in canonical form', (t) => {
     const dir = copyFixture(t)
-    writeFileSync(join(dir, 'docs/model/nodes/loans.json'), JSON.stringify({ name: 'Loans service', 'unique-id': 'loans', 'node-type': 'service', description: 'Records loans' }))
+    writeFileSync(join(dir, 'drafted/model/nodes/loans.json'), JSON.stringify({ name: 'Loans service', 'unique-id': 'loans', 'node-type': 'service', description: 'Records loans' }))
     assert.ok(has(verify(dir, fast), 'error', 'AIA-E007 loans'))
 })
 
 test('E008 and E009: a missing spec source and traces that do not resolve', (t) => {
     const dir = copyFixture(t)
-    rmSync(join(dir, 'docs/specs/components/membership.md'))
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace('*From:* ADR-3', '*From:* ADR-9').replace('borrow-book/R-1', 'borrow-book/R-7'))
+    rmSync(join(dir, 'drafted/specs/components/membership.md'))
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s.replace('*From:* ADR-3', '*From:* ADR-9').replace('borrow-book/R-1', 'borrow-book/R-7'))
     const r = verify(dir, fast)
     assert.ok(has(r, 'error', 'AIA-E008 membership'))
     assert.ok(r.findings.filter((f) => f.fingerprint === 'AIA-E009 lending/R-1').length >= 2)
@@ -67,25 +67,25 @@ test('E011: a discipline not on the roster', (t) => {
 
 test('E012, E013 and W003: directives and views', (t) => {
     const dir = copyFixture(t)
-    editText(join(dir, 'docs/arc42/03-context-and-scope.md'), (s) => s + '\n<!-- aia:context-map -->\n<!-- aia:view nowhere -->\n')
-    writeFileSync(join(dir, 'docs/views/ghost.json'), JSON.stringify({ select: { ids: ['reading-room'] } }))
+    editText(join(dir, 'src/architecture/03-context-and-scope.md'), (s) => s + '\n<!-- aia:context-map -->\n<!-- aia:view nowhere -->\n')
+    writeFileSync(join(dir, 'drafted/views/ghost.json'), JSON.stringify({ select: { ids: ['reading-room'] } }))
     const r = verify(dir, fast)
-    assert.ok(has(r, 'error', 'AIA-E012 docs/arc42/03-context-and-scope.md context-map'))
-    assert.ok(has(r, 'error', 'AIA-E012 docs/arc42/03-context-and-scope.md view nowhere'))
+    assert.ok(has(r, 'error', 'AIA-E012 src/architecture/03-context-and-scope.md context-map'))
+    assert.ok(has(r, 'error', 'AIA-E012 src/architecture/03-context-and-scope.md view nowhere'))
     assert.ok(has(r, 'error', 'AIA-E013 ghost reading-room'))
     assert.ok(has(r, 'warning', 'AIA-W003 ghost'))
 })
 
 test('W004: an empty narrative', (t) => {
     const dir = copyFixture(t)
-    writeFileSync(join(dir, 'docs/arc42/07-deployment-view.md'), '<!-- prompts only -->\n')
-    assert.ok(has(verify(dir, fast), 'warning', 'AIA-W004 docs/arc42/07-deployment-view.md'))
+    writeFileSync(join(dir, 'src/architecture/07-deployment-view.md'), '<!-- prompts only -->\n')
+    assert.ok(has(verify(dir, fast), 'warning', 'AIA-W004 src/architecture/07-deployment-view.md'))
 })
 
 test('a deferral turns a deferrable error into a warning; a stale one is reported', (t) => {
     const dir = copyFixture(t)
-    rmSync(join(dir, 'docs/specs/components/membership.md'))
-    writeFileSync(join(dir, 'docs/deferrals.yml'), '- finding: AIA-E008 membership\n  issue: 57\n  reason: Written with the membership decision.\n- finding: AIA-E008 nothing\n  issue: 58\n  reason: stale\n')
+    rmSync(join(dir, 'drafted/specs/components/membership.md'))
+    writeFileSync(join(dir, 'src/deferrals.yml'), '- finding: AIA-E008 membership\n  issue: 57\n  reason: Written with the membership decision.\n- finding: AIA-E008 nothing\n  issue: 58\n  reason: stale\n')
     const r = verify(dir, fast)
     const f = r.findings.find((x) => x.fingerprint === 'AIA-E008 membership')
     assert.equal(f.severity, 'warning')
@@ -96,17 +96,17 @@ test('a deferral turns a deferrable error into a warning; a stale one is reporte
 
 test('a non-deferrable error stays an error when deferred', (t) => {
     const dir = copyFixture(t)
-    editJson(join(dir, 'docs/model/relationships/membership-composition.json'), (r) => (r['relationship-type']['composed-of'].nodes = ['members-api']))
-    writeFileSync(join(dir, 'docs/deferrals.yml'), '- finding: AIA-E004 members-db\n  issue: 5\n  reason: no\n')
+    editJson(join(dir, 'drafted/model/relationships/membership-composition.json'), (r) => (r['relationship-type']['composed-of'].nodes = ['members-api']))
+    writeFileSync(join(dir, 'src/deferrals.yml'), '- finding: AIA-E004 members-db\n  issue: 5\n  reason: no\n')
     assert.ok(has(verify(dir, fast), 'error', 'AIA-E004 members-db'))
 })
 
 test('against main: findings already there are warnings; introduced ones are errors', (t) => {
     const dir = copyFixture(t)
-    rmSync(join(dir, 'docs/specs/components/membership.md'))
+    rmSync(join(dir, 'drafted/specs/components/membership.md'))
     gitInit(dir)
     sh(dir, 'git', 'switch', '-q', '-c', 'aia/7-reading-room')
-    rmSync(join(dir, 'docs/specs/components/catalogue.md'))
+    rmSync(join(dir, 'drafted/specs/components/catalogue.md'))
     commit(dir)
     const r = verify(dir, { ...fast, base: 'main' })
     assert.ok(has(r, 'warning', 'AIA-E008 membership'))
@@ -118,11 +118,11 @@ test('E002 and E003: outputs edited by hand, and a structural change without an 
     const dir = copyFixture(t)
     gitInit(dir)
     sh(dir, 'git', 'switch', '-q', '-c', 'aia/fix-wording')
-    mkdirSync(join(dir, 'docs/architecture'), { recursive: true })
-    writeFileSync(join(dir, 'docs/architecture/index.md'), '# edited\n')
-    editJson(join(dir, 'docs/model/relationships/loans-to-payments.json'), (r) => (r['relationship-type'].connects.destination.node = 'notifier'))
+    mkdirSync(join(dir, 'generated'), { recursive: true })
+    writeFileSync(join(dir, 'generated/index.md'), '# edited\n')
+    editJson(join(dir, 'drafted/model/relationships/loans-to-payments.json'), (r) => (r['relationship-type'].connects.destination.node = 'notifier'))
     const r = verify(dir, { ...fast, base: 'main' })
-    assert.ok(has(r, 'error', 'AIA-E002 docs/architecture/index.md'))
+    assert.ok(has(r, 'error', 'AIA-E002 generated/index.md'))
     const e3 = r.findings.find((f) => f.code === 'AIA-E003')
     assert.match(e3.message, /a fix may not change structure/)
     assert.ok(!has(verify(dir, { ...fast, base: 'main', branch: 'integration/20270101T000000' }), 'error', 'AIA-E002'))
@@ -132,7 +132,7 @@ test('a name change alone is not structural', (t) => {
     const dir = copyFixture(t)
     gitInit(dir)
     sh(dir, 'git', 'switch', '-q', '-c', 'aia/fix-name')
-    editJson(join(dir, 'docs/model/nodes/loans.json'), (n) => (n.description = 'Records and renews loans'))
+    editJson(join(dir, 'drafted/model/nodes/loans.json'), (n) => (n.description = 'Records and renews loans'))
     assert.ok(!has(verify(dir, { ...fast, base: 'main' }), 'error', 'AIA-E003'))
 })
 
@@ -161,13 +161,13 @@ test('every finding code is documented in docs/findings.md', async () => {
 
 test('a change that touches a handed-off element notes its engineer and runtime contacts (ADR-9, #95)', (t) => {
     const dir = copyFixture(t)
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s
         .replace('engineering: null', 'engineering: dave-login')
         .replace('runtime: { ops_team: null, ops_head: null, hotline: null }', 'runtime: { ops_team: Lending ops, ops_head: null, hotline: null }')
         .replace('kind: component', 'kind: component\nhanded_off: 2026-12-20'))
     gitInit(dir)
     sh(dir, 'git', 'switch', '-q', '-c', 'aia/8-loan-limit')
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace('## Notes', '## Notes\n\nA patron borrows at most five books.'))
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s.replace('## Notes', '## Notes\n\nA patron borrows at most five books.'))
     commit(dir)
     const r = verify(dir, { ...fast, base: 'main' })
     assert.deepEqual(r.info, ['`lending` is handed off (since 2026-12-20): engineer @dave-login; Ops team Lending ops, Ops head Head of operations, hotline +00 000 000.'])
@@ -179,7 +179,7 @@ test('W010: a boundary relationship the change touches, without a protocol or a 
     const dir = copyFixture(t)
     gitInit(dir)
     sh(dir, 'git', 'switch', '-q', '-c', 'aia/9-late-fees')
-    const rel = join(dir, 'docs/model/relationships/loans-to-payments.json')
+    const rel = join(dir, 'drafted/model/relationships/loans-to-payments.json')
     editJson(rel, (r) => {
         r.description = 'Charges late fees and refunds'
     })
@@ -234,7 +234,7 @@ test('the last change of an ADR or its model leaves merges out (ADR-120, #137)',
     const adr3 = loadInstance(dir, { validateWithCalm: false }).adrs.find((a) => a.data.id === 'ADR-3')
     assert.deepEqual(lastChangesOf(dir, mergeBase, [adr3]), {}, 'nothing changed yet')
     const named = ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => adr3.data[k] ?? [])[0]
-    editJson(join(dir, `docs/model/nodes/${named}.json`), (n) => {
+    editJson(join(dir, `drafted/model/nodes/${named}.json`), (n) => {
         n.description = 'changed after the approval'
     })
     commit(dir, 'change a named element')
@@ -244,7 +244,7 @@ test('the last change of an ADR or its model leaves merges out (ADR-120, #137)',
 
 
 test('AIA-W012: an ADR that introduces what an earlier ADR introduced, unless it was removed in between (#148)', () => {
-    const adr = (id, data) => ({ file: `docs/adr/${id}.md`, data: { id, introduces: [], changes: [], removes: [], concerns: [], ...data } })
+    const adr = (id, data) => ({ file: `drafted/adr/${id}.md`, data: { id, introduces: [], changes: [], removes: [], concerns: [], ...data } })
     const doc = { nodes: [{ 'unique-id': 'notifier' }], relationships: [], flows: [] }
     const run = (adrs) => checkAdrReferences({ doc, adrs }).filter((f) => f.code === 'AIA-W012')
     const twice = run([adr('ADR-4', { introduces: ['notifier'] }), adr('ADR-9', { introduces: ['notifier'] })])

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
+import { migrateLayout, oldLayout } from '../layout.mjs'
 import { approvalMode, behindNotice, checkGitHub, consultedExperts, ignoredApprovals, lapsedApprovals, loginTest, nameOnly, rulesetNotice, selfApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
@@ -17,6 +18,8 @@ function atRef(root, ref, opts) {
     const dir = mkdtempSync(join(tmpdir(), 'aia-verify-base-'))
     try {
         git(root, ['worktree', 'add', '--detach', '--force', dir, ref])
+        // A base before ADR-106 is read in the new layout, so the upgrade's moves compare as unchanged.
+        migrateLayout(dir, { useGit: false })
         const instance = loadInstance(dir, opts)
         return { instance, findings: staticFindings(instance) }
     } finally {
@@ -33,6 +36,10 @@ function atRef(root, ref, opts) {
  *   notLast: the change is a part of a split issue other than the last, so it closes no ticket (ADR-14)
  */
 export function verify(root, { base, branch, readiness = [], validateWithCalm = true, github = null, notLast = false } = {}) {
+    if (oldLayout(root)) {
+        const f = finding('AIA-E017', 'layout', 'this instance uses the layout before ADR-106 (docs/): run /aia:bootstrap to upgrade, which moves it to src/, drafted/ and generated/', 'aia.json')
+        return { base: null, readiness: null, github: null, asking: null, notices: [], info: [], findings: [f], summary: { errors: 1, warnings: 0, advice: 0 } }
+    }
     const instance = loadInstance(root, { validateWithCalm })
     let findings = staticFindings(instance)
     const repo = isRepo(root) && realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim()) === realpathSync(root)
@@ -94,7 +101,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         return { ...f, severity: 'warning', deferred: { issue: d.issue, reason: d.reason } }
     })
     for (const [fp, d] of deferred) {
-        if (!matched.has(fp)) findings.push(finding('AIA-W002', fp, `the deferral '${fp}' (issue ${d.issue ?? '?'}) matches no finding; remove it`, 'docs/deferrals.yml'))
+        if (!matched.has(fp)) findings.push(finding('AIA-W002', fp, `the deferral '${fp}' (issue ${d.issue ?? '?'}) matches no finding; remove it`, 'src/deferrals.yml'))
     }
 
     findings.sort((a, b) => order(a) - order(b) || (a.fingerprint < b.fingerprint ? -1 : a.fingerprint > b.fingerprint ? 1 : 0))
@@ -114,7 +121,7 @@ export function lastChangesOf(root, mergeBase, adrs) {
     const out = {}
     for (const a of adrs) {
         const ids = ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => a.data[k] ?? [])
-        const files = [a.file, ...ids.flatMap((id) => ['nodes', 'relationships', 'flows'].map((d) => `docs/model/${d}/${id}.json`))]
+        const files = [a.file, ...ids.flatMap((id) => ['nodes', 'relationships', 'flows'].map((d) => `drafted/model/${d}/${id}.json`))]
         const line = git(root, ['log', '-1', '--no-merges', '--format=%H %cI', `${mergeBase}..HEAD`, '--', ...files], { allowFail: true })?.trim()
         if (line) {
             const [sha, at] = line.split(' ')
@@ -159,7 +166,7 @@ export function handedOffNotes(instance, changed, changedAdrs = []) {
     for (const kind of ['components', 'flows']) {
         for (const [id, s] of instance.specs[kind]) {
             if (!s.data.handed_off) continue
-            const touched = named.has(id) || changed.has(s.file) || [...changed].some((f) => f.startsWith('docs/model/') && f.endsWith(`/${id}.json`))
+            const touched = named.has(id) || changed.has(s.file) || [...changed].some((f) => f.startsWith('drafted/model/') && f.endsWith(`/${id}.json`))
             if (!touched) continue
             const owners = s.data.owners ?? {}
             const who = owners.engineering ? `@${owners.engineering}` : 'no engineer recorded'

@@ -14,7 +14,7 @@ This page covers:
 ## Skills
 
 Every skill is named `/aia:<skill>`. All of them follow the same rules: they run the tooling at the release pinned in
-`aia.json`, never write under `docs/architecture/`, never push to `main` or merge a pull request, bring `main` into a
+`aia.json`, never write under `generated/`, never push to `main` or merge a pull request, bring `main` into a
 branch by merge and never by rebase, never force-push, ask in numbered rounds with a recommendation per question, and
 act only after you confirm. A skill that writes files refuses to run on `main`.
 
@@ -88,20 +88,24 @@ split into several ADRs, every pull request but the last says `Refs #<issue>` an
 
 ## Files and folders of an instance
 
-| **Path**             | **Holds**                                                                          | **Made by**                                                                  | **When**                                                         |
-|----------------------|------------------------------------------------------------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------------|
-| `aia.json`           | the instance config                                                                | `/aia:bootstrap`, then people                                                | at set-up, then at each reconfiguration, upgrade or version bump |
-| `docs/adr/`          | ADRs, `NNNN-<slug>.md`                                                             | people, from drafts by `/aia:start`                                          | one per decision                                                 |
-| `docs/model/`        | model fragments, one JSON file per node, relationship or flow                      | `/aia:bootstrap` the header, then people from drafts by `/aia:start`         | at set-up, then with each decision or fix                        |
-| `docs/arc42/`        | narrative, one file per Arc42 section, with `assets/` for hand-drawn illustrations | `/aia:bootstrap` with the Arc42 prompts as comments, then people             | at set-up, then with each decision or fix                        |
-| `docs/views/`        | selections of the model for extra diagrams                                         | people, from drafts by `/aia:start`                                          | with each decision or fix                                        |
-| `docs/specs/`        | engineering spec sources: `components/<id>.md` and `flows/<id>.md`                 | people; `/aia:start` creates the placeholder, `/aia:handoff` adds the owners | with each decision, and at hand-off                              |
-| `docs/brand/`        | colours, fonts, logos and icons                                                    | `/aia:bootstrap`, then people                                                | at set-up, then by pull request                                  |
-| `docs/deferrals.yml` | deferred findings, each with a follow-up issue and a reason                        | people, approved by the lead architect                                       | when an error is deferred                                        |
-| `docs/architecture/` | the generated outputs, including `calm/architecture.json`                          | the build only                                                               | after every merge to `main` other than a build pull request      |
-| `build/grilling/`    | grilling notes, one file per issue; ignored by git                                 | `/aia:discover`                                                              | while grilling locally                                           |
-| `build/preview/`     | the local preview; ignored by git                                                  | `/aia:preview`                                                               | on request                                                       |
-| `build/`             | other local files of the skills; ignored by git                                    | skills                                                                       | when a skill runs                                                |
+`src/` holds what you write, `drafted/` what the skills draft from decisions and you may correct, and `generated/`
+what only the build writes (ADR-106).
+
+| **Path**            | **Holds**                                                                          | **Made by**                                                                  | **When**                                                         |
+|---------------------|------------------------------------------------------------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------------|
+| `aia.json`          | the instance config                                                                | `/aia:bootstrap`, then people                                                | at set-up, then at each reconfiguration, upgrade or version bump |
+| `src/architecture/` | narrative, one file per Arc42 section, with `assets/` for hand-drawn illustrations | `/aia:bootstrap` with the Arc42 prompts as comments, then people             | at set-up, then with each decision or fix                        |
+| `src/brand/`        | colours, fonts, logos and icons                                                    | `/aia:bootstrap`, then people                                                | at set-up, then by pull request                                  |
+| `src/deferrals.yml` | deferred findings, each with a follow-up issue and a reason                        | people, approved by the lead architect                                       | when an error is deferred                                        |
+| `drafted/adr/`      | ADRs, `NNNN-<slug>.md`                                                             | people, from drafts by `/aia:start`                                          | one per decision                                                 |
+| `drafted/model/`    | model fragments, one JSON file per node, relationship or flow                      | `/aia:bootstrap` the header, then people from drafts by `/aia:start`         | at set-up, then with each decision or fix                        |
+| `drafted/views/`    | selections of the model for extra diagrams                                         | people, from drafts by `/aia:start`                                          | with each decision or fix                                        |
+| `drafted/specs/`    | engineering spec sources: `components/<id>.md` and `flows/<id>.md`                 | people; `/aia:start` creates the placeholder, `/aia:handoff` adds the owners | with each decision, and at hand-off                              |
+| `generated/`        | the generated outputs, including `calm/architecture.json`                          | the build only                                                               | after every merge to `main` other than a build pull request      |
+| `.aia/agents/`      | the agents' instructions for issues, labels and the domain                         | `/aia:bootstrap`                                                             | at set-up and upgrade                                            |
+| `build/grilling/`   | grilling notes, one file per issue; ignored by git                                 | `/aia:discover`                                                              | while grilling locally                                           |
+| `build/preview/`    | the local preview; ignored by git                                                  | `/aia:preview`                                                               | on request                                                       |
+| `build/`            | other local files of the skills; ignored by git                                    | skills                                                                       | when a skill runs                                                |
 
 On GitHub, an instance also holds:
 
@@ -112,7 +116,7 @@ On GitHub, an instance also holds:
 | `eng-spec` issue                                    | the build                                                         | after a hand-off's build pull request merges, then with each change to its source |
 | Release `vX.Y.Z`                                    | the build                                                         | after each build pull request merges                                              |
 
-You write the sources; the build writes only `docs/architecture/`. See [What is made, by whom, and where](concepts.md#what-is-made-by-whom-and-where)
+You write the sources; the build writes only `generated/`. See [What is made, by whom, and where](concepts.md#what-is-made-by-whom-and-where)
 for every artefact of each phase.
 
 ## The instance config
@@ -140,7 +144,7 @@ change (ADR-59).
 
 ## Spec sources
 
-A spec source in `docs/specs/` starts with front-matter naming the model element and, once handed off, its engineer and
+A spec source in `drafted/specs/` starts with front-matter naming the model element and, once handed off, its engineer and
 runtime contacts:
 
 ```markdown
@@ -186,7 +190,7 @@ it (ADR-120).
 
 Errors that cannot be deferred include a model that fails validation, outputs edited by hand, a structural change without
 an ADR, an internal node outside any component, and label names that are not unique. A deferral is an entry in
-`docs/deferrals.yml`:
+`src/deferrals.yml`:
 
 ```yaml
 - finding: AIA-E021 checkout/R-3

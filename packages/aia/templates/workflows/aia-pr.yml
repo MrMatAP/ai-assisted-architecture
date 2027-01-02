@@ -4,10 +4,10 @@ name: aia-pr
 on:
   pull_request:
     types: [ opened, synchronize, reopened, ready_for_review ]
-    # The build's own pull requests change only docs/architecture/, and a run GitHub starts for them under the Actions
+    # The build's own pull requests change only generated/, and a run GitHub starts for them under the Actions
     # token fails before any job (#101); aia-main reports their aia-verify status itself. A person's pull request that
-    # changes only docs/architecture/ therefore gets no aia-verify check and cannot merge (see the user guide).
-    paths-ignore: [ 'docs/architecture/**' ]
+    # changes only generated/ therefore gets no aia-verify check and cannot merge (see the user guide).
+    paths-ignore: [ 'generated/**' ]
   # An approval or a withdrawal re-runs the check (ADR-93).
   pull_request_review:
     types: [ submitted, edited, dismissed ]

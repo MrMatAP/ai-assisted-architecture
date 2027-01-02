@@ -47,7 +47,7 @@ A failed reservation cancels the loan request.
 
 ## Decisions
 
-- [ADR-3](../../../adr/0003-borrowing-needs-membership.md): Borrowing a book needs a valid membership
+- [ADR-3](../../../drafted/adr/0003-borrowing-needs-membership.md): Borrowing a book needs a valid membership
 
 ## Owners
 
@@ -58,7 +58,7 @@ A failed reservation cancels the loan request.
 | Head of operations | Head of operations |
 | Hotline | +00 000 000 |
 
-Source: [docs/specs/flows/borrow-book.md](../../../specs/flows/borrow-book.md) · [Contents](../../index.md)
+Source: [drafted/specs/flows/borrow-book.md](../../../drafted/specs/flows/borrow-book.md) · [Contents](../../index.md)
 
 ---
 

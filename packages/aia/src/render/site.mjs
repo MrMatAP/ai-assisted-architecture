@@ -2,7 +2,7 @@
 // the diagrams and the assembled model, as a map of output path to content. Pure: reads only files in the instance.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
-import { SECTIONS, narrativeFile } from '../arc42.mjs'
+import { SECTIONS, narrativeFile, outputFile, sectionName } from '../arc42.mjs'
 import { splitFrontMatter } from '../frontmatter.mjs'
 import { stringify } from '../json.mjs'
 import { boundaryRelationships } from '../structure.mjs'
@@ -59,9 +59,9 @@ export async function renderSite(instance, { version, preview, out, brand }) {
         : ''
     const pageFooter = `\n---\n\n*Architecture ${stamp}. Generated from the sources; do not edit.*\n`
     // Links from an output folder back to a source path in the instance. An output folder outside the instance links
-    // as if it were docs/architecture, so the outputs never depend on where they were rendered.
+    // as if it were generated, so the outputs never depend on where they were rendered.
     const inside = !relative(root, out).startsWith('..') && !isAbsolute(relative(root, out))
-    const base = inside ? out : join(root, 'docs', 'architecture')
+    const base = inside ? out : join(root, 'generated')
     const toSource = (fromDir, path) => posix(relative(join(base, fromDir), join(root, path)))
 
     // ADRs, with titles, status and the elements they name.
@@ -226,7 +226,7 @@ export async function renderSite(instance, { version, preview, out, brand }) {
     for (const s of SECTIONS) {
         const file = join(root, narrativeFile(s))
         const narrative = existsSync(file) ? readFileSync(file, 'utf8') : ''
-        const dir = 'arc42'
+        const dir = 'architecture'
         const placed = new Set()
         let body = placeViews(
             dir,
@@ -242,8 +242,8 @@ export async function renderSite(instance, { version, preview, out, brand }) {
             body = '> **Not yet written.**'
         }
         const generated = s.blocks.filter((b) => !placed.has(b)).map((b) => blocks[b](dir, narrative)).filter(Boolean)
-        const nav = [s.n > 1 ? `[← ${SECTIONS[s.n - 2].title}](${narrativeFile(SECTIONS[s.n - 2]).slice(11)})` : null, '[Contents](../index.md)', s.n < 12 ? `[${SECTIONS[s.n].title} →](${narrativeFile(SECTIONS[s.n]).slice(11)})` : null].filter(Boolean).join(' · ')
-        files.set(narrativeFile(s).slice(5), `${banner}# ${s.n}. ${s.title}\n\n${[body, ...generated].join('\n\n')}\n\n${nav}\n${pageFooter}`)
+        const nav = [s.n > 1 ? `[← ${SECTIONS[s.n - 2].title}](${sectionName(SECTIONS[s.n - 2])})` : null, '[Contents](../index.md)', s.n < 12 ? `[${SECTIONS[s.n].title} →](${sectionName(SECTIONS[s.n])})` : null].filter(Boolean).join(' · ')
+        files.set(outputFile(s), `${banner}# ${s.n}. ${s.title}\n\n${[body, ...generated].join('\n\n')}\n\n${nav}\n${pageFooter}`)
     }
 
     // Rendered specs.
@@ -357,14 +357,14 @@ export async function renderSite(instance, { version, preview, out, brand }) {
     }
 
     // Illustrations, copied unchanged.
-    const assets = join(root, 'docs', 'arc42', 'assets')
-    if (existsSync(assets)) for (const f of readdirSync(assets).filter((f) => ILLUSTRATION.test(f)).sort()) files.set(`arc42/assets/${f}`, readFileSync(join(assets, f)))
+    const assets = join(root, 'src', 'architecture', 'assets')
+    if (existsSync(assets)) for (const f of readdirSync(assets).filter((f) => ILLUSTRATION.test(f)).sort()) files.set(`architecture/assets/${f}`, readFileSync(join(assets, f)))
 
     // The assembled model.
     files.set('calm/architecture.json', stringify(doc))
 
     // index.md.
-    const contents = SECTIONS.map((s) => `${s.n}. [${s.title}](${narrativeFile(s).slice(5)})`).join('\n')
+    const contents = SECTIONS.map((s) => `${s.n}. [${s.title}](${outputFile(s)})`).join('\n')
     const specLinks = [
         ...components.map((c) => `- Component [${c.name ?? c['unique-id']}](specs/components/${c['unique-id']}.md)`),
         ...flows.map((f) => `- Flow [${f.name ?? f['unique-id']}](specs/flows/${f['unique-id']}.md)`)

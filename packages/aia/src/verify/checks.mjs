@@ -35,17 +35,17 @@ export function loadInstance(root, { validateWithCalm = true } = {}) {
               .sort()
               .map((f) => {
                   const { data } = splitFrontMatter(readFileSync(join(p.adr, f), 'utf8'))
-                  return { file: `docs/adr/${f}`, data: data ?? {} }
+                  return { file: `drafted/adr/${f}`, data: data ?? {} }
               })
         : []
-    const viewsDir = join(root, 'docs', 'views')
+    const viewsDir = join(root, 'drafted', 'views')
     const views = existsSync(viewsDir)
         ? readdirSync(viewsDir)
               .filter((f) => f.endsWith('.json'))
               .sort()
-              .map((f) => ({ name: f.slice(0, -5), file: `docs/views/${f}`, ...JSON.parse(readFileSync(join(viewsDir, f), 'utf8')) }))
+              .map((f) => ({ name: f.slice(0, -5), file: `drafted/views/${f}`, ...JSON.parse(readFileSync(join(viewsDir, f), 'utf8')) }))
         : []
-    const deferralsFile = join(root, 'docs', 'deferrals.yml')
+    const deferralsFile = join(root, 'src', 'deferrals.yml')
     const deferrals = existsSync(deferralsFile) ? (parse(readFileSync(deferralsFile, 'utf8')) ?? []) : []
     const classification = classify(assembled.doc, new Set(specs.components.keys()))
     return { root, config, configError, assembled, doc: assembled.doc, specs, adrs, views, deferrals, classification }
@@ -148,11 +148,11 @@ export function checkSpecs({ doc, classification, specs, adrs }) {
     }
     const components = [...classification.kind].filter(([, k]) => k === 'component').map(([id]) => id)
     for (const id of components) {
-        if (!specs.components.has(id)) findings.push(finding('AIA-E008', id, `component '${id}' has no spec source docs/specs/components/${id}.md`))
+        if (!specs.components.has(id)) findings.push(finding('AIA-E008', id, `component '${id}' has no spec source drafted/specs/components/${id}.md`))
     }
     for (const f of doc.flows ?? []) {
         const id = f['unique-id']
-        if (!specs.flows.has(id)) findings.push(finding('AIA-E008', id, `flow '${id}' has no spec source docs/specs/flows/${id}.md`))
+        if (!specs.flows.has(id)) findings.push(finding('AIA-E008', id, `flow '${id}' has no spec source drafted/specs/flows/${id}.md`))
     }
     for (const kind of ['components', 'flows']) {
         for (const [id, s] of specs[kind]) {
@@ -218,17 +218,17 @@ export function checkViews({ doc, views, root }) {
     }
     const viewNames = new Set(views.map((v) => v.name))
     const sources = []
-    const arc = join(root, 'docs', 'arc42')
-    if (existsSync(arc)) for (const f of readdirSync(arc).filter((f) => f.endsWith('.md'))) sources.push(`docs/arc42/${f}`)
+    const arc = join(root, 'src', 'architecture')
+    if (existsSync(arc)) for (const f of readdirSync(arc).filter((f) => f.endsWith('.md'))) sources.push(`src/architecture/${f}`)
     for (const kind of ['components', 'flows']) {
-        const dir = join(root, 'docs', 'specs', kind)
-        if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) sources.push(`docs/specs/${kind}/${f}`)
+        const dir = join(root, 'drafted', 'specs', kind)
+        if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith('.md'))) sources.push(`drafted/specs/${kind}/${f}`)
     }
     const known = new Set(SECTIONS.flatMap((s) => s.blocks))
     for (const file of sources.sort()) {
         for (const d of directives(readFileSync(join(root, file), 'utf8'))) {
             if (d.name === 'view') {
-                if (!viewNames.has(d.arg)) findings.push(finding('AIA-E012', [file, `view ${d.arg}`], `line ${d.line}: no view '${d.arg}' in docs/views/`, file))
+                if (!viewNames.has(d.arg)) findings.push(finding('AIA-E012', [file, `view ${d.arg}`], `line ${d.line}: no view '${d.arg}' in drafted/views/`, file))
             } else if (!known.has(d.name)) {
                 findings.push(finding('AIA-E012', [file, d.name], `line ${d.line}: unknown directive aia:${d.name}`, file))
             }
@@ -254,7 +254,7 @@ export function checkChanges(instance, change) {
     const findings = []
     const { changed, branch, baseDoc } = change
     if (!branch?.startsWith('integration/')) {
-        for (const f of changed) if (f.startsWith('docs/architecture/')) findings.push(finding('AIA-E002', f, `outputs are written only by the build on integration/* branches`, f))
+        for (const f of changed) if (f.startsWith('generated/')) findings.push(finding('AIA-E002', f, `outputs are written only by the build on integration/* branches`, f))
     }
     if (baseDoc) {
         findings.push(...unreadyBoundaries(instance, baseDoc))
@@ -336,7 +336,7 @@ export function checkReadiness(instance, ids) {
             }
         }
         for (const d of deferrals ?? []) {
-            if (String(d.finding ?? '').split(' ').slice(1).some((x) => x === id || x.startsWith(`${id}/`))) fail(id, 4, `deferral '${d.finding}' concerns '${id}'`, 'docs/deferrals.yml', d.finding)
+            if (String(d.finding ?? '').split(' ').slice(1).some((x) => x === id || x.startsWith(`${id}/`))) fail(id, 4, `deferral '${d.finding}' concerns '${id}'`, 'src/deferrals.yml', d.finding)
         }
         if (kind === 'components') {
             // Interfaces at the boundary are connections between systems; people using a front end are not interfaces.

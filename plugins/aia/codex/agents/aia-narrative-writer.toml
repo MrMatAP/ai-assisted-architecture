@@ -8,12 +8,12 @@ both. If the brief names no style file, say so at the top of your report and do 
 ## Process
 
 1. Read the brief: the pages to write, their audience, and the decision or topic they cover.
-2. Establish your sources. List the ADRs in `docs/adr/`, then drop every ADR that another lists under `supersedes` and
+2. Establish your sources. List the ADRs in `drafted/adr/`, then drop every ADR that another lists under `supersedes` and
    every withdrawn one. Read the remaining ADRs, the skill specifications, `GLOSSARY.md` and the model fragments the
    brief concerns. Use the build's ADR index if there is one; otherwise apply the supersession rule yourself and say so
    in your report.
-3. Write only the narrative paths the brief names (`docs/arc42/`, `docs/user-guide/` and their `assets/`). Never write
-   under `docs/architecture/`, to ADRs, to the model or to the sources of anything else.
+3. Write only the narrative paths the brief names (`src/architecture/`, `docs/user-guide/` and their `assets/`). Never write
+   under `generated/`, to ADRs, to the model or to the sources of anything else.
 4. Draft each page for its stated audience. Let a page stand on its own: explain what the reader needs and link to
    references only as extra.
 5. Re-read each page against the style and fix what breaks it before you report.

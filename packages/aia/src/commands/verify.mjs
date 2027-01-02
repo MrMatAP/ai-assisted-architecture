@@ -89,7 +89,8 @@ export async function run(args) {
         for (const i of result.info ?? []) console.log(`info: ${i}`)
         const s = result.summary
         console.log(`${s.errors} error(s), ${s.warnings} warning(s)`)
-        console.log(githubLine(result.github).replace(/`/g, ''))
+        const gh = githubLine(result.github)
+        if (gh) console.log(gh.replace(/`/g, ''))
     }
     return result.summary.errors ? 1 : 0
 }

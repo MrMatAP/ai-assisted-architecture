@@ -11,11 +11,11 @@ Any branch.
 
 ## Reads
 
-All sources: `docs/model/`, `docs/adr/`, `docs/specs/`, `docs/arc42/`, `docs/views/`, `docs/brand/`, `aia.json`.
+All sources: `drafted/model/`, `drafted/adr/`, `drafted/specs/`, `src/architecture/`, `drafted/views/`, `src/brand/`, `aia.json`.
 
 ## Writes
 
-`build/preview/`, which git ignores, laid out like `docs/architecture/`. The output is stamped `<major>.<minor>.dev0`
+`build/preview/`, which git ignores, laid out like `generated/`. The output is stamped `<major>.<minor>.dev0`
 and marked PREVIEW.
 
 ## Asks

@@ -23,15 +23,17 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 - `aia.json`: `version`, `methodology`, `brand`, `roles`, `runtime_defaults`, `build.auto_merge`, `review.approvals`
   (rewriting a deprecated `review.enforce`), `labels.proposed_stale_days`, `verify.ai_advice_in_ci`,
   `feedback.repository`.
-- The `docs/model/` header with empty `nodes/`, `relationships/` and `flows/`; `docs/adr/`; `docs/brand/`;
-  `docs/arc42/`, `docs/specs/`, `docs/views/`.
+- The `drafted/model/` header with empty `nodes/`, `relationships/` and `flows/`; `drafted/adr/`; `src/brand/`;
+  `src/architecture/`, `drafted/specs/`, `drafted/views/`.
 - The workflow stubs `aia-pr.yml`, `aia-main.yml`, `aia-notify.yml`, pinned by commit hash and marked.
 - `.claude/settings.json`: the marketplace at `ref: v<methodology>` without auto-update, and the plugin enabled.
 - Issue forms with discipline and element dropdowns (ADR-11).
 - `.gitignore` entries for `build/`.
-- The agent-skills configuration: an "Agent skills" section in `AGENTS.md` and `docs/agents/*.md`. When the instance
+- The agent-skills configuration: an "Agent skills" section in `AGENTS.md` and `.aia/agents/*.md`. When the instance
   has a `CLAUDE.md`, it gets one line that points to `AGENTS.md`; an upgrade moves an older section from there
   (ADR-77). Only the Claude Code pin is written; the GitHub Copilot and Codex CLI pins follow once confirmed (#83, #82).
+- On upgrade, an instance still laid out under `docs/` is moved to `src/`, `drafted/` and `generated/` with `git mv`,
+  so history follows (ADR-106).
 - Labels: triage, `wayfinder:*`, `aia:challenge` and `aia:challenged` (ADR-76), `discipline::<name>` for each discipline on the roster.
 - The issue form for a challenge of an engineering spec (`aia-challenge.yml`).
 

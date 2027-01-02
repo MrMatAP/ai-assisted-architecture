@@ -23,8 +23,22 @@ A file participants change through pull requests, from which the outputs are bui
 _Avoid_: input, original
 
 **Output**:
-A file under `docs/architecture/`, written only by the build and rendered from the sources without AI.
+A file under `generated/`, written only by the build and rendered from the sources without AI.
 _Avoid_: artefact (when meaning only generated files), generated docs
+
+**`src/`**:
+The folder of the sources you write: the Arc42 narrative, the brand and the deferrals. A skill may propose a change
+there, which you confirm (ADR-106).
+_Avoid_: docs, input
+
+**`drafted/`**:
+The folder of the sources the skills draft from decisions and you may correct: ADRs, model fragments, spec sources and
+views (ADR-106).
+_Avoid_: intermediate, generated (for these files)
+
+**`generated/`**:
+The folder of the outputs, written only by the build (ADR-106).
+_Avoid_: build folder, docs
 
 **ADR**:
 A source recording why one decision was made, as a terse narrative for agents to consume.

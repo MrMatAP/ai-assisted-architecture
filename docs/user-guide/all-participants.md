@@ -223,7 +223,7 @@ A skill that refuses tells you why. The usual reasons:
 ## I found a verify error I cannot resolve
 
 1. Ask whether the error comes from your change. Only errors your pull request introduces block it.
-2. If it is deferrable and you cannot resolve it now, open a follow-up issue and add an entry to `docs/deferrals.yml`
+2. If it is deferrable and you cannot resolve it now, open a follow-up issue and add an entry to `src/deferrals.yml`
    with the finding, the issue and a reason.
 3. The lead architect approves the deferral with the pull request. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them.
 
@@ -250,10 +250,10 @@ nothing private leaks, and files it with the repository your instance configures
 
 ## Common pitfalls
 
-> **Warning** never edit files under `docs/architecture/`, never rebase a branch and never force-push. The skills
+> **Warning** never edit files under `generated/`, never rebase a branch and never force-push. The skills
 > refuse to run on `main`, a pull request that edits outputs is rejected, and the next build would overwrite them.
 
-> **Warning** a pull request that changes **only** files under `docs/architecture/` gets no `aia-verify` check at
+> **Warning** a pull request that changes **only** files under `generated/` gets no `aia-verify` check at
 > all: the check skips such pull requests, because only the build's own pull requests should change nothing else
 > (#101). Where `main` requires the check, the pull request waits for it forever instead of failing with AIA-E002, and
 > cannot merge. Close it, and make the change in the sources the build renders from. A pull request that changes

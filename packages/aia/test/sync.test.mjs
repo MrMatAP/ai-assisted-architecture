@@ -40,7 +40,7 @@ function fakeGitHub({ labels = [], issues = [] } = {}) {
 }
 
 function handOff(dir) {
-    for (const f of ['docs/specs/components/lending.md', 'docs/specs/flows/borrow-book.md']) {
+    for (const f of ['drafted/specs/components/lending.md', 'drafted/specs/flows/borrow-book.md']) {
         editText(join(dir, f), (s) => s.replace(/^owners:/m, 'handed_off: 2026-12-20\nowners:').replace('engineering: null', 'engineering: eng-login'))
     }
 }
@@ -48,7 +48,7 @@ function handOff(dir) {
 async function setup(t, gh) {
     const dir = copyFixture(t)
     handOff(dir)
-    await renderProject(dir, { out: 'docs/architecture', version: '1.0.3' })
+    await renderProject(dir, { out: 'generated', version: '1.0.3' })
     const run = () => sync(loadInstance(dir, { validateWithCalm: false }), loadBrand(dir), gh, { repo: REPO, sha: SHA })
     return { dir, run }
 }
@@ -73,10 +73,10 @@ test('a proposed label is adopted, and a renamed element renames its label', asy
     const gh = fakeGitHub({ labels: [{ name: 'component::lending', color: 'fbca04', description: PROPOSED }], issues: [{ number: 3, title: 'x' }] })
     const { dir, run } = await setup(t, gh)
     assert.ok(run().includes('label: adopted component::lending'))
-    editJson(join(dir, 'docs/model/nodes/lending.json'), (n) => {
+    editJson(join(dir, 'drafted/model/nodes/lending.json'), (n) => {
         n.name = 'Loans and portal'
     })
-    await renderProject(dir, { out: 'docs/architecture', version: '1.0.4' })
+    await renderProject(dir, { out: 'generated', version: '1.0.4' })
     const log = run()
     assert.ok(log.includes('label: renamed component::lending to component::loans-and-portal'), log.join('\n'))
     assert.ok(!gh.state.labels.some((l) => l.name === 'component::lending'))
@@ -94,7 +94,7 @@ test('handed-off elements get an eng-spec issue, kept in step and restored after
     assert.deepEqual(lending.assignees, ['eng-login'])
     assert.ok(lending.labels.includes('component::lending') && lending.labels.includes('flow::borrow-a-book'))
     assert.match(lending.body, new RegExp(`Flow issues: #${flow.number}`))
-    assert.match(lending.body, new RegExp(`https://github.com/${REPO}/raw/${SHA}/docs/architecture/diagrams/element-lending.svg`))
+    assert.match(lending.body, new RegExp(`https://github.com/${REPO}/raw/${SHA}/generated/diagrams/element-lending.svg`))
     assert.deepEqual(run(), [])
 
     // A new commit alone changes nothing.
@@ -108,8 +108,8 @@ test('handed-off elements get an eng-spec issue, kept in step and restored after
     assert.match(gh.state.comments.at(-1).body, /@eng-login .*edited by hand/)
 
     // A changed spec updates the issue with a comment on what changed.
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace('## Notes', '- **R-2** Loans end after four weeks.\n  - *Success:* every loan has a due date.\n  - *From:* ADR-3\n\n## Notes'))
-    await renderProject(dir, { out: 'docs/architecture', version: '1.0.5' })
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s.replace('## Notes', '- **R-2** Loans end after four weeks.\n  - *Success:* every loan has a due date.\n  - *From:* ADR-3\n\n## Notes'))
+    await renderProject(dir, { out: 'generated', version: '1.0.5' })
     assert.deepEqual(run(), [`eng-spec components/lending: updated #${lending.number}`])
     assert.match(gh.state.comments.at(-1).body, /Requirements added: R-2/)
     assert.deepEqual(run(), [])
@@ -150,9 +150,9 @@ test('the eng-spec issue of a removed element is closed', async (t) => {
 })
 
 test('relative links become links to the merged commit', () => {
-    const out = absoluteLinks('[![x](../../diagrams/a.svg)](../../diagrams/a.png) [s](../flows/f.md) [w](https://e.org)', 'docs/architecture/specs/components/c.md', { repo: REPO, sha: SHA })
+    const out = absoluteLinks('[![x](../../diagrams/a.svg)](../../diagrams/a.png) [s](../flows/f.md) [w](https://e.org)', 'generated/specs/components/c.md', { repo: REPO, sha: SHA })
     assert.equal(
         out,
-        `[![x](https://github.com/${REPO}/raw/${SHA}/docs/architecture/diagrams/a.svg)](https://github.com/${REPO}/raw/${SHA}/docs/architecture/diagrams/a.png) [s](https://github.com/${REPO}/blob/${SHA}/docs/architecture/specs/flows/f.md) [w](https://e.org)`
+        `[![x](https://github.com/${REPO}/raw/${SHA}/generated/diagrams/a.svg)](https://github.com/${REPO}/raw/${SHA}/generated/diagrams/a.png) [s](https://github.com/${REPO}/blob/${SHA}/generated/specs/flows/f.md) [w](https://e.org)`
     )
 })

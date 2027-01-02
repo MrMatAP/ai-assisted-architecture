@@ -49,20 +49,20 @@ Draft each part, show it, and write it only when the participant accepts or chan
    `aia adr-draft --issue <n> [--part <p>] --title "<title>" --resolution build/start/<n>-resolution.md --author <issue author> --claimed-by <assignee> --context "<one to three sentences>"`.
    Tighten its prose to the ADR-4 template: title, context, decision and why, optional Considered Options and
    Consequences. Add `supersedes` when it replaces an ADR.
-2. **The model.** For every id under **Elements**: add, change or remove the fragments under `docs/model/` (one file
+2. **The model.** For every id under **Elements**: add, change or remove the fragments under `drafted/model/` (one file
    per node, relationship or flow, named after its unique id, ADR-5). Turn proposed labels into kebab-case ids.
    For a relationship that crosses a component's boundary, ask for its protocol and its `metadata.specification`
    reference now, since hand-off requires both (ADR-98); leave them out only when the participant says they are not
    settled yet, and say that verify will warn (AIA-W010). `aia assemble --check` must pass.
-3. **Specs** (ADR-6). A new component or flow gets `docs/specs/<kind>/<id>.md` with the front-matter of ADR-6. The
+3. **Specs** (ADR-6). A new component or flow gets `drafted/specs/<kind>/<id>.md` with the front-matter of ADR-6. The
    resolution's **User stories** go in with `*From:* #<n>`. Requirements name this ADR in `*From:*`, and component
    requirements name the flow requirements they satisfy.
 4. **Narrative and views** (ADR-13, ADR-67). Have the `aia-narrative-writer` agent draft the Arc42 narratives in
-   `docs/arc42/` that the decision affects. Its brief is the resolution, the ADR as drafted, the model changes, the
+   `src/architecture/` that the decision affects. Its brief is the resolution, the ADR as drafted, the model changes, the
    narrative files the decision touches, and the paths of `<skill>/references/NARRATIVE-STYLE.md` and
    `<skill>/references/RULES.md`, which every brief to a narrative agent names (ADR-100). Have `aia-narrative-reviewer` review the draft; the writer fixes the critical
    findings, and the rest are shown with the draft in one round per file (accept, edit or skip). Adjust the views in
-   `docs/views/` yourself. Glossary terms from the decision (`Term *X*: …`) go into `GLOSSARY.md`.
+   `drafted/views/` yourself. Glossary terms from the decision (`Term *X*: …`) go into `GLOSSARY.md`.
 5. `aia verify --base origin/main --branch <branch>`. Fix or explain every introduced error before going on.
 
 ## 4. Leave behind

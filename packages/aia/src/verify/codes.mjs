@@ -1,7 +1,7 @@
 // Finding codes (ADR-7). Codes are stable: never reuse or renumber one. docs/findings.md is generated from this list.
 export const CODES = {
     'AIA-E001': { severity: 'error', deferrable: false, adr: 'ADR-5', title: 'The model does not assemble or does not validate with the CALM CLI' },
-    'AIA-E002': { severity: 'error', deferrable: false, adr: 'ADR-8', title: 'Outputs under docs/architecture/ edited on a branch other than integration/*' },
+    'AIA-E002': { severity: 'error', deferrable: false, adr: 'ADR-8', title: 'Outputs under generated/ edited on a branch other than integration/*' },
     'AIA-E003': { severity: 'error', deferrable: false, adr: 'ADR-3', title: 'A structural change to the model without an ADR in the same change' },
     'AIA-E004': { severity: 'error', deferrable: false, adr: 'ADR-10', title: 'An internal node that does not belong to exactly one component' },
     'AIA-E005': { severity: 'error', deferrable: false, adr: 'ADR-10', title: 'A derived label name that is not unique or longer than 50 characters' },
@@ -15,6 +15,7 @@ export const CODES = {
     'AIA-E013': { severity: 'error', deferrable: true, adr: 'ADR-13', title: 'A view naming an element that does not exist' },
     'AIA-E014': { severity: 'error', deferrable: false, adr: 'ADR-12', title: 'A hand-off readiness criterion that does not hold' },
     'AIA-E015': { severity: 'error', deferrable: false, adr: 'ADR-23', title: 'aia.json is missing or malformed' },
+    'AIA-E017': { severity: 'error', deferrable: false, adr: 'ADR-106', title: 'An instance laid out before ADR-106, under docs/' },
     'AIA-E016': { severity: 'error', deferrable: true, adr: 'ADR-9', title: 'A login in aia.json or a spec source that does not exist on GitHub' },
     'AIA-W001': { severity: 'warning', deferrable: true, adr: 'ADR-6', title: 'A flow requirement that no component requirement satisfies' },
     'AIA-W002': { severity: 'warning', deferrable: false, adr: 'ADR-7', title: 'A deferral whose finding no longer occurs' },

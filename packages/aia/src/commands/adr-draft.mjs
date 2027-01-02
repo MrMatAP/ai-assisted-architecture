@@ -10,7 +10,7 @@ import { parseResolution } from '../resolution.mjs'
 export const usage = `aia adr-draft --issue <n> --title <title> --resolution <comment.md> --author <login> --claimed-by <login>
               [--part <n>] [--context <text>] [--supersedes <ids>] [--date YYYY-MM-DD] [--project <dir>]
 
-  Write docs/adr/<issue>-<slug>.md from the resolution comment and print its path. Never overwrites.`
+  Write drafted/adr/<issue>-<slug>.md from the resolution comment and print its path. Never overwrites.`
 
 export async function run(args) {
     if (args.includes('--help') || !args.length) {

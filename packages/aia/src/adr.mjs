@@ -21,7 +21,7 @@ function frontMatter(front) {
 /** The ADR's id and file for an issue, and part n of a split issue. */
 export function adrIdentity(issue, title, part = null) {
     const id = part ? `ADR-${issue}.${part}` : `ADR-${issue}`
-    return { id, file: `docs/adr/${pad(issue)}-${slug(title)}.md` }
+    return { id, file: `drafted/adr/${pad(issue)}-${slug(title)}.md` }
 }
 
 /**
@@ -76,9 +76,9 @@ export function branchKind(branch) {
 }
 
 function adrOf(root, issue, part) {
-    const dir = join(root, 'docs', 'adr')
+    const dir = join(root, 'drafted', 'adr')
     const want = part ? `ADR-${issue}.${part}` : `ADR-${issue}`
-    for (const f of existsSync(dir) ? (git(root, ['ls-files', '--others', '--cached', '--exclude-standard', 'docs/adr']) ?? '').split('\n').filter(Boolean) : []) {
+    for (const f of existsSync(dir) ? (git(root, ['ls-files', '--others', '--cached', '--exclude-standard', 'drafted/adr']) ?? '').split('\n').filter(Boolean) : []) {
         const { data, body } = splitFrontMatter(readFileSync(join(root, f), 'utf8'))
         if (data?.id === want) return { file: f, data, title: /^#\s+(.+)$/m.exec(body)?.[1].trim() ?? want, gist: body.replace(/^#.*$/m, '').replace(/<!--[\s\S]*?-->/g, '').trim().split(/\n\s*\n/)[0] ?? '' }
     }
@@ -87,8 +87,8 @@ function adrOf(root, issue, part) {
 
 function deferralsAdded(root, base) {
     const read = (t) => (t ? (parse(t) ?? []) : [])
-    const now = read(existsSync(join(root, 'docs/deferrals.yml')) ? readFileSync(join(root, 'docs/deferrals.yml'), 'utf8') : '')
-    const before = new Set(read(git(root, ['show', `${base}:docs/deferrals.yml`], { allowFail: true })).map((d) => d.finding))
+    const now = read(existsSync(join(root, 'src/deferrals.yml')) ? readFileSync(join(root, 'src/deferrals.yml'), 'utf8') : '')
+    const before = new Set(read(git(root, ['show', `${base}:src/deferrals.yml`], { allowFail: true })).map((d) => d.finding))
     return now.filter((d) => !before.has(d.finding))
 }
 

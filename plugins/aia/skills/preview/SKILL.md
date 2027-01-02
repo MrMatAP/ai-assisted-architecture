@@ -9,8 +9,8 @@ Specified in `docs/skills/preview.md` of the methodology (ADR-8, ADR-13). Read `
 first, where `<skill>` is the folder of this file. `aia` means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. `aia assemble --check`. If the model does not assemble, stop and report each error with its file.
-2. `aia render --out build/preview`. The output is laid out like `docs/architecture/`, stamped
+2. `aia render --out build/preview`. The output is laid out like `generated/`, stamped
    `<major>.<minor>.dev0` and marked PREVIEW on every page and diagram. Report its warnings, such as narratives not
    yet written.
 3. Give the link to `build/preview/index.md` and to the headline diagrams `build/preview/diagrams/context.png` and
-   `overview.png`. It asks nothing. Never copy a preview into `docs/architecture/`: only the build writes there.
+   `overview.png`. It asks nothing. Never copy a preview into `generated/`: only the build writes there.

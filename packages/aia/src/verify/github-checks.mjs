@@ -272,7 +272,7 @@ export function checkGitHub(instance, data, { changedAdrs = [], readiness = [], 
             const selfBlocked = !n.own && pr.author === incoming && !(config?.review?.lead_self_approval ?? true)
             if (approved.has(incoming) && !selfBlocked) continue
             const why = selfBlocked ? `; review.lead_self_approval does not let @${incoming} approve a deferral they open` : ''
-            const f = { ...finding('AIA-W011', n.kind, `${n.what} needs the approval of the lead architect @${incoming}${why}`, n.kind === 'deferral' ? 'docs/deferrals.yml' : n.kind === 'version' ? 'aia.json' : undefined), ask: [incoming] }
+            const f = { ...finding('AIA-W011', n.kind, `${n.what} needs the approval of the lead architect @${incoming}${why}`, n.kind === 'deferral' ? 'src/deferrals.yml' : n.kind === 'version' ? 'aia.json' : undefined), ask: [incoming] }
             findings.push(enforce ? { ...f, severity: 'error' } : f)
         }
     }

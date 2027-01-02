@@ -9,7 +9,7 @@ import { copyFixture, FIXTURE } from './helpers.mjs'
 
 const { doc } = assembleProject(FIXTURE, { validateWithCalm: false })
 const brand = loadBrand(FIXTURE)
-const view = JSON.parse(readFileSync(join(FIXTURE, 'docs/views/privacy.json'), 'utf8'))
+const view = JSON.parse(readFileSync(join(FIXTURE, 'drafted/views/privacy.json'), 'utf8'))
 const size = (svg) => /width="([\d.]+)" height="([\d.]+)"/.exec(svg).slice(1).map(Number)
 
 test('headline diagrams fill the brand canvas', async () => {
@@ -55,9 +55,9 @@ test('rendering is deterministic, and the PNG uses only the brand fonts', async 
 
 test("an instance's brand overrides the default key by key", async (t) => {
     const dir = copyFixture(t)
-    mkdirSync(join(dir, 'docs/brand'), { recursive: true })
-    writeFileSync(join(dir, 'docs/brand/logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><rect width="100" height="20" fill="#123456"/></svg>')
-    writeFileSync(join(dir, 'docs/brand/brand.json'), JSON.stringify({ colours: { highlight: '#00aa00' }, logo: { file: 'logo.svg', height: 20 }, canvas: 'A4' }))
+    mkdirSync(join(dir, 'src/brand'), { recursive: true })
+    writeFileSync(join(dir, 'src/brand/logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><rect width="100" height="20" fill="#123456"/></svg>')
+    writeFileSync(join(dir, 'src/brand/brand.json'), JSON.stringify({ colours: { highlight: '#00aa00' }, logo: { file: 'logo.svg', height: 20 }, canvas: 'A4' }))
     const own = loadBrand(dir)
     assert.equal(own.colours.highlight, '#00aa00')
     assert.equal(own.colours.edge, brand.colours.edge)

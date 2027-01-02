@@ -28,7 +28,7 @@ test('readiness "auto" checks the elements this change hands off', (t) => {
     const dir = copyFixture(t)
     gitInit(dir)
     sh(dir, 'git', 'branch', 'base')
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace(/^owners:/m, 'handed_off: 2026-12-20\nowners:'))
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s.replace(/^owners:/m, 'handed_off: 2026-12-20\nowners:'))
     commit(dir, 'hand off lending')
     const r = verify(dir, { base: 'base', branch: 'handoff/lending', readiness: 'auto', validateWithCalm: false })
     assert.deepEqual(r.readiness, ['lending'])

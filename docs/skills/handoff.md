@@ -11,7 +11,7 @@ Any branch: it creates `aia/handoff-<first-id>` from the latest `main`.
 
 ## Reads
 
-The model, the spec sources, open issues with the elements' labels, `docs/deferrals.yml`, the `aia.json` roster and
+The model, the spec sources, open issues with the elements' labels, `src/deferrals.yml`, the `aia.json` roster and
 runtime defaults.
 
 ## Writes

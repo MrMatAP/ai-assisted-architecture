@@ -22,7 +22,7 @@ export async function run(args) {
         console.error(usage)
         return 2
     }
-    const file = ['components', 'flows'].map((k) => `docs/specs/${k}/${o.id}.md`).find((f) => existsSync(join(project, f)))
+    const file = ['components', 'flows'].map((k) => `drafted/specs/${k}/${o.id}.md`).find((f) => existsSync(join(project, f)))
     if (!file) {
         console.error(`aia handoff: '${o.id}' has no spec source`)
         return 1

@@ -9,7 +9,7 @@ import { copyFixture, FIXTURE } from './helpers.mjs'
 import { writeFileSync } from 'node:fs'
 
 test('hand-off writes owners and handed_off and keeps the rest of the spec', () => {
-    const text = readFileSync(join(FIXTURE, 'docs/specs/components/lending.md'), 'utf8')
+    const text = readFileSync(join(FIXTURE, 'drafted/specs/components/lending.md'), 'utf8')
     const out = setHandoff(text, { date: '2026-12-27', engineering: 'eng-login', runtime: { ops_team: 'Lending operations' } })
     const s = parseSpec(out)
     assert.equal(s.data.handed_off, '2026-12-27')
@@ -21,7 +21,7 @@ test('hand-off writes owners and handed_off and keeps the rest of the spec', () 
 
 test('a handed-off element passes the readiness check once its owners are set', (t) => {
     const dir = copyFixture(t)
-    const f = join(dir, 'docs/specs/components/lending.md')
+    const f = join(dir, 'drafted/specs/components/lending.md')
     writeFileSync(f, setHandoff(readFileSync(f, 'utf8'), { date: '2026-12-27', engineering: 'eng-login' }))
     const r = verify(dir, { readiness: ['lending'], validateWithCalm: false })
     assert.ok(!r.findings.some((x) => x.code === 'AIA-E014' && x.ids.includes('criterion-6')), JSON.stringify(r.findings))
