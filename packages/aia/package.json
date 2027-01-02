@@ -1,6 +1,6 @@
 {
   "name": "@mrmatap/aia",
-  "version": "0.0.0-dev",
+  "version": "0.1.135",
   "description": "Tooling for the AI-assisted architecture methodology: assemble, verify, render and sync an instance.",
   "license": "MIT",
   "type": "module",

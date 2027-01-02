@@ -1,12 +1,12 @@
 {
   "name": "@mrmatap/aia",
-  "version": "0.0.0-dev",
+  "version": "0.1.135",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "@mrmatap/aia",
-      "version": "0.0.0-dev",
+      "version": "0.1.135",
       "license": "MIT",
       "dependencies": {
         "@finos/calm-cli": "1.78.0",
