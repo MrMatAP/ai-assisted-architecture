@@ -131,8 +131,9 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
 7. **Confirm** the shared understanding with the participant. Without confirmation, record nothing.
    **Correcting what is posted** (#172). To correct a posted round, post a correction that names each question it
    replaces ("replaces Q1") and restates it; the rest of the round stands. To correct a posted resolution, post a
-   complete new `## Resolution` comment with a first line saying what changed and why: `/aia:start` reads the latest
-   one. Ask the people concerned to confirm it again; their confirmation of the earlier one does not carry over.
+   complete new resolution comment: it starts with `## Resolution`, and the line right under that heading, before
+   `### Decision`, says what changed and why (#174). `/aia:start` reads the latest comment that starts with the
+   heading, so a note above it would hide the correction. Ask the people concerned to confirm it again; their confirmation of the earlier one does not carry over.
 8. **Record**:
    - The resolution comment, exactly in this form:
 
