@@ -50,3 +50,11 @@ test('an id under introduces that the model already has is a problem (#148)', as
     const r = { elements: { introduces: ['notifier', 'city-mail-relay'], changes: [], removes: [], concerns: [] } }
     assert.deepEqual(introducedAlready(r, doc), [`'notifier' is already in the model: list it under "changes", not "introduces"`])
 })
+
+test('a corrected resolution keeps its note under the heading, where the parser ignores it (#174)', () => {
+    const corrected = COMMENT.replace('## Resolution\n', '## Resolution\nCorrected resolution: point 2 now defines Loan.\n\n')
+    assert.ok(corrected.startsWith('## Resolution'))
+    const r = parseResolution(corrected)
+    assert.deepEqual(r.problems, [])
+    assert.deepEqual(r.decision, parseResolution(COMMENT).decision)
+})
