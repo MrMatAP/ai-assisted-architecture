@@ -48,7 +48,9 @@ For every boundary relationship the ticket introduces or changes, it asks for th
 format (OpenAPI, AsyncAPI or prose) and, for an external contract, where it is published, and records what they
 settle in **Decision** (ADR-165). Its recommendations follow the contract rules, which the skill states: proposals in
 `drafted/contracts/<provider-id>/` as OpenAPI, AsyncAPI or prose, and a published external contract's URL in
-`metadata.realization`, never in `metadata.specification` (#170).
+`metadata.realization`, never in `metadata.specification` (#170), and a departure from a proposal needs no challenge
+(#172). A posted round is corrected by a comment that names the questions it replaces; a posted resolution by a
+complete new one, which `/aia:start` reads as the latest and which is confirmed again (#172).
 
 On a ticket about a component or flow it also asks, in a round of its own, the operability questions (ADR-71): the
 signals the element emits, how an incident is detected and handled and by whom, and its capacity and availability needs.

@@ -64,7 +64,8 @@ Draft each part, show it, and write it only when the participant accepts or chan
 
    Reuse an existing proposal when the relationship shares a contract. Set `metadata.specification` to its path, and
    keep the major version inside the document, not in the file name. A proposal is what the architecture hands to the
-   engineer, who may depart from it when realizing it. Hand-off requires the protocol (ADR-98); leave the protocol or
+   engineer, who may depart from it when realizing it, with no challenge and no change to the proposal; only a change of
+   protocol, of the contract's owner or of the relationship is challenged (ADR-76). Hand-off requires the protocol (ADR-98); leave the protocol or
    the contract out only when the participant says it is not settled yet, and say that verify will warn (AIA-W010).
    Between the instance's own components, never set `metadata.realization`: engineering adds it once the contract is
    published. `aia assemble --check` must pass.

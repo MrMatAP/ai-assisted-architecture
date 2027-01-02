@@ -105,7 +105,9 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
      direction, needs no proposal when the external party publishes its contract: its `https://` URL goes in
      `metadata.realization`. A URL never goes in `metadata.specification`.
    - Between the instance's own components a proposal is required. It is what the architecture hands to the engineer,
-     who may depart from it when realizing it.
+     who may depart from it when realizing it, with no challenge and no change to the proposal. A challenge (ADR-76)
+     is needed only for a change that alters the architecture: the protocol, the owner of the contract, or the
+     relationship. Never make a departure itself a challenge.
    **Operability.** On a ticket about a component or flow, ask these in a round of their own before resolving, each
    with a recommendation, and record what they settle as requirements with success criteria (ADR-71): which signals
    the element emits (logs, metrics, traces); how an incident is detected and handled, and by whom; its capacity and
@@ -127,6 +129,10 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
    counts as that person's answer; if the name matches no roster entry, ask the participant who answered. Taxonomy
    labels added there mention the people concerned through `aia-notify`.
 7. **Confirm** the shared understanding with the participant. Without confirmation, record nothing.
+   **Correcting what is posted** (#172). To correct a posted round, post a correction that names each question it
+   replaces ("replaces Q1") and restates it; the rest of the round stands. To correct a posted resolution, post a
+   complete new `## Resolution` comment with a first line saying what changed and why: `/aia:start` reads the latest
+   one. Ask the people concerned to confirm it again; their confirmation of the earlier one does not carry over.
 8. **Record**:
    - The resolution comment, exactly in this form:
 
