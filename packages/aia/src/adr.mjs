@@ -141,10 +141,8 @@ export function pullRequestText(root, o) {
     if (unsettled.length) lines.push('', '**Unsettled objections:**', ...unsettled.map((x) => `- ${objectionLine(x, o.objections.issue)}`))
     const added = deferralsAdded(root, o.base)
     if (added.length) lines.push('', '**Deferrals added:**', ...added.map((d) => `- \`${d.finding}\` → #${d.issue}: ${d.reason ?? ''}`))
-    if (o.verify) {
-        const s = o.verify.summary
-        lines.push('', `**aia verify:** ${s.errors} error(s), ${s.warnings} warning(s)${s.advice ? `, ${s.advice} advice` : ''}.`)
-    }
+    // No verify counts: every run, approval runs included, updates the check and its comment but never this body, which
+    // also becomes the squash commit (#151).
     const trailers = [...new Set(contributors.filter((c) => typeof c === 'string' && c))].map((login) => {
         const u = o.users?.[login] ?? {}
         return `Co-authored-by: ${u.name ?? login} <${u.id ? `${u.id}+` : ''}${login}@users.noreply.github.com>`

@@ -22,8 +22,8 @@ Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `<s
    `--objections build/objections.json` for a decision, `--not-last` for every part but the last of a split issue and
    `--description` for a fix. It gives the title (`ADR-n: <title>`,
    `Fix: <description>`, `Hand off: <ids>` or `Version <x.y>`) and the body: `Closes #n` or `Refs #n`, the gist of the
-   ADR, the elements, the deferrals added, the verify summary, and one `Co-authored-by` trailer per contributor with a
-   login.
+   ADR, the elements, the deferrals added, and one `Co-authored-by` trailer per contributor with a login. The verify
+   findings are not in the body: the `aia-verify` check and its comment keep them current (#151).
 6. Before the pull request is first opened, show the title and body and wait for confirmation.
 7. `git push -u origin <branch>`, then `gh pr create --base main --title … --body …`, or `gh pr edit <n> --title … --body …`
    when it exists. Never merge it: reviewers or auto-merge do. Print its link, and say that an approval or a
