@@ -114,3 +114,72 @@ test('aia-pr asks the approvers after verify, and asking never fails the check (
     assert.match(ask.run, /aia ask --repo "\$GITHUB_REPOSITORY" --pr "\$PR" --verify build\/verify\.json \|\| true/)
     assert.match(ask.if, /env\.SKIP != 'true'/)
 })
+
+// A step's run script, executed as GitHub runs it (bash -eo pipefail) in a folder holding the given aia.json.
+const WORKFLOWS = new URL('../.github/workflows/', import.meta.url)
+async function runStep(workflow, name, aiaJson, env = {}) {
+    const { parse } = await import('yaml')
+    const { execFileSync } = await import('node:child_process')
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const jobs = Object.values(parse(readFileSync(new URL(workflow, WORKFLOWS), 'utf8')).jobs)
+    const step = jobs.flatMap((j) => j.steps ?? []).find((s) => s.name === name)
+    assert.ok(step, `${workflow} has a step "${name}"`)
+    const dir = mkdtempSync(join(tmpdir(), 'aia-step-'))
+    writeFileSync(join(dir, 'aia.json'), typeof aiaJson === 'string' ? aiaJson : JSON.stringify(aiaJson))
+    const files = { GITHUB_ENV: join(dir, 'env'), GITHUB_OUTPUT: join(dir, 'output') }
+    for (const f of Object.values(files)) writeFileSync(f, '')
+    execFileSync('git', ['init', '-q', dir])
+    let status = 0
+    try {
+        execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+            cwd: dir,
+            env: { PATH: process.env.PATH, RUNNER_TEMP: dir, TOOLING: '', ...files, ...env },
+            stdio: 'pipe'
+        })
+    } catch (e) {
+        status = e.status
+    }
+    return { status, env: readFileSync(files.GITHUB_ENV, 'utf8'), output: readFileSync(files.GITHUB_OUTPUT, 'utf8') }
+}
+
+const INJECTED = '0.1.1\nAIA_PACKAGE=https://attacker.example/evil.tgz'
+
+test('the tooling is picked only from a release version, and nothing else reaches $GITHUB_ENV (security)', async () => {
+    for (const [workflow, name] of [['aia-pr.yml', 'Pick the tooling'], ['aia-main.yml', 'Read aia.json']]) {
+        const ok = await runStep(workflow, name, { methodology: '0.1.135', version: '1.1' })
+        assert.equal(ok.status, 0, `${workflow}: a release version passes`)
+        assert.match(ok.env, /^AIA_PACKAGE=https:\/\/github\.com\/MrMatAP\/ai-assisted-architecture\/releases\/download\/v0\.1\.135\/mrmatap-aia-0\.1\.135\.tgz$/m)
+        for (const methodology of [INJECTED, 'latest', '0.1', '0.1.1 ', '../0.1.1', 1]) {
+            const bad = await runStep(workflow, name, { methodology, version: '1.1' })
+            assert.notEqual(bad.status, 0, `${workflow}: ${JSON.stringify(methodology)} is refused`)
+            assert.doesNotMatch(bad.env, /AIA_PACKAGE|attacker/, `${workflow}: nothing is written for ${JSON.stringify(methodology)}`)
+        }
+        const tooling = await runStep(workflow, name, { methodology: '0.1.135', version: '1.1' }, { TOOLING: 'x.tgz\nAIA_PACKAGE=evil' })
+        assert.notEqual(tooling.status, 0, `${workflow}: a multi-line tooling input is refused`)
+        assert.doesNotMatch(tooling.env, /evil/)
+    }
+    for (const name of ['Mention the people concerned', 'Keep aia:challenged current']) {
+        const bad = await runStep('aia-notify.yml', name, { methodology: INJECTED })
+        assert.notEqual(bad.status, 0, `aia-notify "${name}" refuses a version that is not a release`)
+    }
+})
+
+test('aia-main writes only a major.minor version to its outputs (security)', async () => {
+    const ok = await runStep('aia-main.yml', 'Read aia.json', { methodology: '0.1.135', version: '1.1' })
+    assert.match(ok.output, /^major=1$/m)
+    assert.match(ok.output, /^minor=1$/m)
+    const bad = await runStep('aia-main.yml', 'Read aia.json', { methodology: '0.1.135', version: '1.1\nauto_merge=false' })
+    assert.notEqual(bad.status, 0)
+    assert.doesNotMatch(bad.output, /auto_merge=false/)
+})
+
+test('npx never reads the npm config of the checkout (security)', () => {
+    for (const workflow of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) {
+        const text = readFileSync(new URL(workflow, WORKFLOWS), 'utf8')
+        const calls = text.split('\n').filter((l) => /\bnpx\b/.test(l) && !/^\s*#/.test(l) && !/description:/.test(l))
+        assert.ok(calls.length, `${workflow} calls npx`)
+        for (const call of calls) assert.match(call, /npx --prefix "\$RUNNER_TEMP\/aia-tooling" /, `${workflow}: ${call.trim()}`)
+    }
+})
