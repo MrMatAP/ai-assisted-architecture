@@ -38,6 +38,13 @@ Component: loans and the portal
 | Signs users in | Library portal | City identity provider | OIDC |
 | Reads profiles | Library portal | Members API | HTTPS |
 
+## Contracts
+
+| Contract | Provider | Relationships | Realization |
+|---|---|---|---|
+| [catalogue-api.openapi.yaml](../../../drafted/contracts/catalogue/catalogue-api.openapi.yaml) | Catalogue | loans-to-catalogue | *Not yet provided* |
+| [members-api.openapi.yaml](../../../drafted/contracts/membership/members-api.openapi.yaml) | Membership | loans-to-members | [https://example.org/membership/openapi/v1](https://example.org/membership/openapi/v1) |
+
 ## Controls and disciplines
 
 *None.*

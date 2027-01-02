@@ -244,6 +244,17 @@ _Avoid_: ticket, design doc
 The part of an engineering spec written by participants and kept in git; the rest is generated.
 _Avoid_: spec template, spec draft
 
+**Contract Proposal**:
+The architecture's draft of a contract between components, an OpenAPI or AsyncAPI document in
+`drafted/contracts/<provider-id>/` that a relationship names in `metadata.specification` (ADR-161). In CALM an
+*interface* belongs to a node; the contract is the document that specifies it.
+_Avoid_: interface spec, API spec
+
+**Contract Realization**:
+Where engineering publishes the implemented contract, an `https://` URL in a relationship's `metadata.realization`
+(ADR-161).
+_Avoid_: implementation link
+
 **User story**:
 A need of a user that a component or flow must meet, confirmed by the participants of the issue it came from.
 _Avoid_: use case, feature

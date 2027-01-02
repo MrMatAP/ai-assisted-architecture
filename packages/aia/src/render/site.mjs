@@ -5,6 +5,7 @@ import { isAbsolute, join, relative } from 'node:path'
 import { SECTIONS, narrativeFile, needsNarrative, outputFile, sectionName } from '../arc42.mjs'
 import { splitFrontMatter } from '../frontmatter.mjs'
 import { stringify } from '../json.mjs'
+import { contractRows, providerOf } from '../contracts.mjs'
 import { boundaryRelationships } from '../structure.mjs'
 import { selectView } from '../verify/checks.mjs'
 import { renderDiagram, toPng } from './diagram.mjs'
@@ -73,6 +74,17 @@ export async function renderSite(instance, { version, preview, out, brand }) {
     for (const a of adrInfo) for (const s of a.data.supersedes ?? []) adrInfo.find((b) => b.id === s)?.supersededBy.push(a.id)
     adrInfo.sort((a, b) => adrNumber(a.id) - adrNumber(b.id) || (a.id < b.id ? -1 : 1))
     const adrNames = (a) => ['introduces', 'changes', 'removes', 'concerns'].flatMap((k) => a.data[k] ?? [])
+    // ADR-161: one row per Contract Proposal, with its Contract Realization or a placeholder.
+    const contractsTable = (fromDir, rels) =>
+        table(
+            ['Contract', 'Provider', 'Relationships', 'Realization'],
+            contractRows(rels).map((c) => [
+                `[${c.spec.split('/').pop()}](${toSource(fromDir, c.spec.replace(/^\.\//, ''))})`,
+                nameOf(providerOf(c.spec)),
+                c.relationships.join(', '),
+                c.realization ? `[${c.realization}](${c.realization})` : '*Not yet provided*'
+            ])
+        ) ?? '*No contracts in the model yet.*'
     const adrLink = (fromDir, a) => `[${a.id}](${toSource(fromDir, a.file)}): ${a.title}`
     const adrsFor = (ids) => adrInfo.filter((a) => adrNames(a).some((n) => ids.has(n)))
 
@@ -150,6 +162,7 @@ export async function renderSite(instance, { version, preview, out, brand }) {
             const list = adrInfo.filter((a) => named.includes(a.id)).map((a) => `- ${adrLink(dir, a)}`)
             return list.length ? list.join('\n') : null
         },
+        contracts: (dir) => `### Contracts\n\n${contractsTable(dir, doc.relationships ?? [])}`,
         'building-block-diagram': (dir) => image(dir, 'overview', `${doc.name}: building blocks`),
         'black-box-table': () =>
             table(
@@ -315,6 +328,8 @@ export async function renderSite(instance, { version, preview, out, brand }) {
                 table(['Element', 'Interface', 'Details'], interfaces) ?? '*No interfaces in the model.*',
                 '## Boundary relationships',
                 table(['Relationship', 'From', 'To', 'Protocol'], boundary) ?? '*None.*',
+                '## Contracts',
+                contractsTable(dir, boundaryRelationships(doc, cls, id)),
                 '## Controls and disciplines',
                 table(['Element', 'Kind', 'Name', 'Description'], tags) ?? '*None.*',
                 '## Decisions',

@@ -1,0 +1,14 @@
+# Contract Proposal (ADR-161): how lending reserves a copy. Engineering owns the realization.
+openapi: 3.1.0
+info:
+  title: Catalogue API
+  version: 1.0.0
+paths:
+  /v1/copies/{copyId}/reservation:
+    put:
+      summary: Reserve a copy; repeating the call changes nothing
+      parameters:
+        - { name: copyId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Reserved }
+        '409': { description: The copy is not available }

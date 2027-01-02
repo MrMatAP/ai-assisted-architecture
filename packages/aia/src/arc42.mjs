@@ -9,7 +9,7 @@ export const SECTIONS = [
         n: 5, lead: 'generated',
         slug: 'building-block-view',
         title: 'Building Block View',
-        blocks: ['building-block-diagram', 'black-box-table']
+        blocks: ['building-block-diagram', 'black-box-table', 'contracts']
     },
     { n: 6, lead: 'generated', slug: 'runtime-view', title: 'Runtime View', blocks: ['flows'] },
     { n: 7, lead: 'generated', slug: 'deployment-view', title: 'Deployment View', blocks: ['deployment-diagram', 'deployment-table'] },

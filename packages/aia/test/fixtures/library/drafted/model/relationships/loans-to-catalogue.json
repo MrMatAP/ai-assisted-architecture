@@ -11,5 +11,8 @@
     }
   },
   "description": "Reserves copies",
-  "protocol": "HTTPS"
+  "protocol": "HTTPS",
+  "metadata": {
+    "specification": "drafted/contracts/catalogue/catalogue-api.openapi.yaml"
+  }
 }

@@ -10,6 +10,7 @@ import { loadSpecs } from '../specs.mjs'
 import { boundaryRelationships, classify, derivedLabels } from '../structure.mjs'
 import { directives, narrativeFile, needsNarrative, SECTIONS } from '../arc42.mjs'
 import { assembleProject } from '../commands/assemble.mjs'
+import { proposalFiles, proposalProblem, specificationProblem } from '../contracts.mjs'
 import { finding } from './codes.mjs'
 import { APPROVALS } from './github-checks.mjs'
 
@@ -344,6 +345,7 @@ export function checkReadiness(instance, ids) {
                 const rid = rel['unique-id']
                 if (!rel.protocol) fail(id, 5, `boundary relationship '${rid}' has no protocol`, undefined, rid)
                 if (!rel.metadata?.specification) fail(id, 5, `boundary relationship '${rid}' has no metadata.specification reference`, undefined, rid)
+                else if (specificationProblem(instance.root, rel.metadata.specification)) fail(id, 5, `boundary relationship '${rid}': its specification does not resolve to a Contract Proposal`, undefined, rid)
             }
         }
         const owners = s.data.owners ?? {}
@@ -399,4 +401,28 @@ export function checkVersion({ config }, latestTag) {
     return []
 }
 
-export const STATIC_CHECKS = [checkAssembly, checkConfig, checkComponents, checkLabels, checkAdrReferences, checkSpecs, checkDisciplines, checkViews, checkNarrative]
+/** AIA-E018 and AIA-W013 (ADR-161): specification references resolve to Contract Proposals, and proposals parse. */
+export function checkContracts(instance) {
+    const { root, doc } = instance
+    const findings = []
+    for (const rel of doc.relationships ?? []) {
+        const id = rel['unique-id']
+        const file = `drafted/model/relationships/${id}.json`
+        const spec = rel.metadata?.specification
+        if (spec !== undefined) {
+            const problem = specificationProblem(root, spec)
+            if (problem) findings.push(finding('AIA-E018', `${id} specification`, `relationship '${id}': metadata.specification '${spec}' ${problem}`, file))
+        }
+        const real = rel.metadata?.realization
+        if (real !== undefined && !(typeof real === 'string' && /^https:\/\/\S+$/.test(real))) {
+            findings.push(finding('AIA-E018', `${id} realization`, `relationship '${id}': metadata.realization '${real}' is not an https:// URL`, file))
+        }
+    }
+    for (const path of proposalFiles(root)) {
+        const problem = proposalProblem(root, path)
+        if (problem) findings.push(finding('AIA-W013', path, `${path} ${problem}`, path))
+    }
+    return findings
+}
+
+export const STATIC_CHECKS = [checkAssembly, checkConfig, checkComponents, checkLabels, checkAdrReferences, checkSpecs, checkDisciplines, checkViews, checkNarrative, checkContracts]
