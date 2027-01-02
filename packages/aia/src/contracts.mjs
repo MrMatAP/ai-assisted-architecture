@@ -64,5 +64,10 @@ export function contractRows(relationships) {
     return [...bySpec.values()].sort((a, b) => a.spec.localeCompare(b.spec))
 }
 
-/** The provider of a proposal: the folder under drafted/contracts/. */
-export const providerOf = (spec) => spec.replace(/^\.\//, '').slice(CONTRACTS.length + 1).split('/')[0] ?? ''
+/** The provider of a proposal: the folder under drafted/contracts/, or null for a reference outside it. */
+export function providerOf(spec) {
+    const path = spec.replace(/^\.\//, '')
+    if (!path.startsWith(`${CONTRACTS}/`)) return null
+    const parts = path.slice(CONTRACTS.length + 1).split('/')
+    return parts.length > 1 ? parts[0] : null
+}
