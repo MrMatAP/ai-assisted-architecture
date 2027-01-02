@@ -8,7 +8,7 @@ import { paths } from '../project.mjs'
 import { splitFrontMatter } from '../frontmatter.mjs'
 import { loadSpecs } from '../specs.mjs'
 import { boundaryRelationships, classify, derivedLabels } from '../structure.mjs'
-import { directives, narrativeFile, SECTIONS } from '../arc42.mjs'
+import { directives, narrativeFile, needsNarrative, SECTIONS } from '../arc42.mjs'
 import { assembleProject } from '../commands/assemble.mjs'
 import { finding } from './codes.mjs'
 import { APPROVALS } from './github-checks.mjs'
@@ -239,7 +239,7 @@ export function checkViews({ doc, views, root }) {
 
 export function checkNarrative({ root }) {
     const findings = []
-    for (const s of SECTIONS) {
+    for (const s of SECTIONS.filter(needsNarrative)) {
         const file = narrativeFile(s)
         const full = join(root, file)
         const text = existsSync(full) ? readFileSync(full, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/^#.*$/gm, '').trim() : ''

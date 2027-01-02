@@ -13,6 +13,7 @@ This page covers:
 - reviewing a pull request, with or without AI advice, and what an approval is
 - relaying for someone who has no GitHub account
 - what to do when a skill stops or verify reports an error you cannot resolve
+- writing narrative
 - small fixes and questions about the methodology
 
 ![A participant's steps in the workflow, highlighted](assets/workflow-participant.svg)
@@ -227,9 +228,34 @@ A skill that refuses tells you why. The usual reasons:
    with the finding, the issue and a reason.
 3. The lead architect approves the deferral with the pull request. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them.
 
+## I want to write narrative
+
+You write the Arc42 narrative in `src/architecture/NN-<slug>.md`; the chapters, and which need your prose, are in
+[Concepts](concepts.md#the-arc42-documentation). Write prose there, not the generated content: the build adds its
+blocks after your text, or where you place a directive such as `<!-- aia:flows -->`. There are three ways in.
+
+- **With a decision.** When you run `/aia:start`, the narrative writer, the [agent](reference.md#agents) that drafts
+  narrative for a skill, drafts the chapters the decision affects. It is also told which narrative-led chapters are
+  still empty, and drafts one only when the decision supplies its content. The narrative reviewer checks the draft
+  first, then you accept, edit or skip each file before the pull request.
+- **As a fix.** To write or correct prose that no decision changes, [make a small fix](#i-want-to-fix-something-small):
+  run `/aia:fix`, edit the file and run `/aia:merge`. For example, the privacy expert states that patron records stay
+  in the EU: put the sentence verbatim into `src/architecture/02-constraints.md`. If the constraint should also be in
+  the model, raise an issue for it: a constraint in the model is a decision, and the grilling records why it holds.
+- **From the root map.** When the lead architect charts the root map and §1 is still empty, `/aia:discover` drafts
+  §1 Introduction and Goals from the map's **Destination** and **Notes**. Once the lead architect confirms it, the
+  skill raises it from `aia/fix-introduction-and-goals` in a pull request of its own.
+
+`/aia:preview` shows the result before it merges. `/aia:verify` lists the narrative-led chapters still empty on `main`
+together, on one information line ("Not yet written: …") that never blocks. A pull request that empties one gets
+the warning AIA-W004.
+
+> **Note** a later decision may propose changes to a file you wrote. You still accept, edit or skip each one, and the
+> pull request is reviewed.
+
 ## I want to fix something small
 
-A description, a label or metadata that changes nothing structural may skip the issue and the ADR.
+A description, a label, metadata or narrative prose that changes nothing structural may skip the issue and the ADR.
 
 1. Run `/aia:fix` and give a short description. It creates the branch `aia/fix-<slug>` from the latest `main`.
 2. Make the change and run `/aia:merge`. The pull request is titled `Fix: <description>`.
@@ -277,4 +303,8 @@ nothing private leaks, and files it with the repository your instance configures
 
 > **Learn more** [ADR-14](../adr/0014-issue-branch-mechanics.md) describes the branch mechanics in full,
 > [ADR-11](../adr/0011-discovery-with-maps-and-grilling.md) Discovery and answering on behalf of someone,
-> [ADR-74](../adr/0074-an-approval-is-a-review-or-a-comment.md) approval comments.
+> [ADR-74](../adr/0074-an-approval-is-a-review-or-a-comment.md) approval comments,
+> [ADR-13](../adr/0013-arc42-generated-and-narrative.md) and
+> [ADR-67](../adr/0067-start-drafts-narrative-with-the-narrative-writer.md) how narrative is drafted, and
+> [ADR-106](../adr/0106-sources-drafts-and-outputs-in-three-folders-and-narrative-only-where-it-leads.md) which chapters
+> need it.

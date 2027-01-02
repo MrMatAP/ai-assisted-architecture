@@ -53,7 +53,13 @@ With `{repo}` from `gh repo view --json nameWithOwner --jq .nameWithOwner`:
 5. Create the tickets you can phrase sharply now, as sub-issues with their type and taxonomy labels. Propose labels for
    elements that do not exist yet with `aia label propose <kind>::<slug>`, which takes the colour from `brand.json`.
    Wire the blocking links in a second pass, once every ticket has an id.
-6. Stop. Charting resolves no ticket.
+6. **Root map only: §1 Introduction and Goals** (ADR-106), when `src/architecture/01-introduction-and-goals.md` has no
+   narrative yet. Have the `aia-narrative-writer` agent draft it from the map's **Destination** and **Notes**. Its
+   brief names the map, the file, and the paths of `<skill>/references/NARRATIVE-STYLE.md` and
+   `<skill>/references/RULES.md`. Show the draft; once the lead architect confirms it, commit it on
+   `aia/fix-introduction-and-goals` and raise it with
+   `/aia:merge --description "Introduction and goals from the root map"`, in a pull request of its own.
+7. Stop. Charting resolves no ticket.
 
 ## Add a ticket to a map (lead architect)
 

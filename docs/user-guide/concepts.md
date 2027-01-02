@@ -7,7 +7,8 @@ This page covers:
 
 - the workflow at a glance, with an end-to-end example
 - the roles, and who approves what
-- what an instance holds: its sources and its outputs, and who makes each
+- what an instance holds: its sources and its outputs, the three folders they live in, and who makes each
+- the twelve Arc42 chapters, and how your narrative and the generated blocks combine
 - where AI writes and where deterministic tools build
 - components, flows and labels
 - the four phases a question passes through
@@ -116,13 +117,26 @@ a specific version in the instance configuration.
 > require a node interpreter accessible to their agent.
 > Participants without access to an agent or git may contribute via issue comments.
 
+## The three folders
+
+An instance keeps its files in three folders, by who writes them (ADR-106):
+
+| **Folder**   | **Who writes it**                                           | **Holds**                                                                                          |
+|--------------|-------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| `src/`       | you; a skill only proposes a change, which you confirm      | the narrative `src/architecture/NN-<slug>.md` and its `assets/`, `src/brand/`, `src/deferrals.yml` |
+| `drafted/`   | the skills, from decisions; you may correct what they draft | ADRs, model fragments, engineering spec sources and views                                          |
+| `generated/` | the build only                                              | the rendered documentation, the assembled CALM architecture, the diagrams and the specs            |
+
+`src/` and `drafted/` are both sources, changed through pull requests and checked alike. Editing `generated/` by hand
+is an error that cannot be deferred. `aia.json`, `GLOSSARY.md` and `AGENTS.md` stay at the root of the repository, where their conventions expect them.
+
 ## Sources
 
 Sources are changed only through pull requests.
 
 - **ADRs** (architecture decision records) record *why* a decision was made. Each is a terse narrative written for
   agents to consume, drafted by AI from the resolution of an issue and reviewed by people. An ADR is identified by the
-  issue it resolves, so `ADR-42` lives in `docs/adr/0042-<slug>.md`, and it records the issue's author, who claimed
+  issue it resolves, so `ADR-42` lives in `drafted/adr/0042-<slug>.md`, and it records the issue's author, who claimed
   it and who contributed. Once merged, an ADR is never edited: a change of mind is a new ADR that *supersedes* the old
   one. An ADR has no stored status; whether it is superseded is derived from the later ADRs.
 - **The model** records *what* the architecture is now, in the [FINOS CALM](https://calm.finos.org) format. It holds
@@ -131,9 +145,10 @@ Sources are changed only through pull requests.
   small JSON file per element in `drafted/model/`, and tooling assembles them into one architecture. The model is
   authoritative for what the architecture is: an ADR that disagrees with it is a *discrepancy*.
 - **Narrative documentation** is the human-readable [Arc42](https://arc42.org/documentation/) documentation, one file per
-  section in `src/architecture/`. It covers what the model cannot say: goals, solution strategy, quality goals, risks, and the
-  prose around generated diagrams. AI drafts it from the ADRs and the model, in the same pull request as the decision
-  it explains.
+  chapter in `src/architecture/`. It covers what the model cannot say: goals, solution strategy, quality goals, risks,
+  and the prose around generated diagrams. You write it; `/aia:start` may propose changes with a decision, and you
+  confirm each file. See [The Arc42 documentation](#the-arc42-documentation).
+- **Deferrals** in `src/deferrals.yml` record the errors deferred to a follow-up issue, each with its reason.
 - **Views** in `drafted/views/` select parts of the model for extra diagrams.
 - **Engineering spec sources** in `drafted/specs/` hold one spec per component and one per flow: only what cannot be
   derived, namely user stories, requirements with success criteria, failure handling and notes.
@@ -148,14 +163,52 @@ relationship's type or protocol) needs an ADR in the same pull request.
 Outputs are written only by the build, without AI, from the sources. Building the same sources twice gives the same
 result. They are committed under `generated/`, so they stay browsable:
 
-- the Arc42 documentation, each section's narrative with generated blocks such as the context diagram, the
-  building-block diagram, the runtime view of every flow, the deployment mapping and the index of ADRs
+- the Arc42 documentation, each chapter's narrative with its generated blocks (see
+  [The Arc42 documentation](#the-arc42-documentation))
 - the assembled CALM architecture
 - the generated diagrams, branded and meant to be shown to decision-makers
 - the rendered engineering specs
 
 The context diagram shows how the system interacts with other systems. The building-block diagram zooms into the
 internal systems.
+
+## The Arc42 documentation
+
+[Arc42](https://arc42.org) is a template for architecture documentation in twelve chapters. An instance holds one
+file per chapter, `src/architecture/NN-<slug>.md`, and the build renders each into `generated/architecture/` with its
+generated blocks. Each chapter is *narrative-led* or *generated-led*: it says whether your prose or the generated blocks
+carry the chapter (ADR-13's Mode, ADR-106).
+
+- **Narrative-led** chapters are mainly your prose. The build may add a short block from the model, the ADRs or the
+  spec sources. Until you write the chapter's narrative, it shows *Not yet written*. `/aia:verify` lists such chapters
+  on one information line while they are empty on `main`, and warns when a pull request empties one.
+- **Generated-led** chapters are mainly generated from the model, the ADRs and the glossary. With no prose, the chapter
+  shows its blocks alone, with no *Not yet written* marker and no warning.
+
+| **Chapter**                  | **Lead**  | **Your narrative says**                                           | **The build generates**                            |
+|------------------------------|-----------|-------------------------------------------------------------------|----------------------------------------------------|
+| 1. Introduction and Goals    | narrative | the task, the top quality goals and the stakeholders              | nothing                                            |
+| 2. Constraints               | narrative | what the architecture must respect: rules, standards, conventions | the architecture-wide controls of the model        |
+| 3. Context and Scope         | generated | optional: what the context diagram leaves out                     | the context diagram and the table of partners      |
+| 4. Solution Strategy         | narrative | the fundamental choices and why, naming the ADRs behind them      | a link to each ADR the narrative names             |
+| 5. Building Block View       | generated | optional: how to read the decomposition                           | the building-block diagram and the black-box table |
+| 6. Runtime View              | generated | optional: which flows matter most                                 | a diagram and the steps of every flow              |
+| 7. Deployment View           | generated | optional: the environments and their reasons                      | the deployment diagram and table                   |
+| 8. Crosscutting Concepts     | narrative | the concepts that span components, such as security or logging    | the controls and discipline labels of the elements |
+| 9. Architecture Decisions    | generated | optional: how decisions are made here                             | the index of ADRs                                  |
+| 10. Quality Requirements     | narrative | the quality tree and what each goal means                         | the flow requirements with a measure of success    |
+| 11. Risks and Technical Debt | narrative | the known risks and debts, and what is done about them            | the deferred findings                              |
+| 12. Glossary                 | generated | optional: an introduction                                         | the terms of `GLOSSARY.md`                         |
+
+In a chapter, the build renders your narrative as written and adds its blocks after it, or where a directive such as
+`<!-- aia:context-diagram -->` places them. For example, a §3 file with one paragraph on what the context leaves out,
+followed by `<!-- aia:context-diagram -->`, renders that paragraph above the diagram and the table of partners after
+it. A new instance starts with every file holding the Arc42 prompts as comments, which are not narrative. How to write
+a chapter is a task on [All participants](all-participants.md#i-want-to-write-narrative).
+
+> **Learn more** [ADR-13](../adr/0013-arc42-generated-and-narrative.md) describes the Arc42 sources and their blocks,
+> [ADR-106](../adr/0106-sources-drafts-and-outputs-in-three-folders-and-narrative-only-where-it-leads.md) the three
+> folders and which chapters need narrative.
 
 ## What is made, by whom, and where
 
@@ -166,7 +219,7 @@ when, and who may change it.
 |----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|--------------------------------------------------------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | ***Set-up***                                                                                             |                                                                         |                                                                          |                                                                              |                                                                                            |
 | The repository                                                                                           | GitHub                                                                  | the lead architect, by hand; `/aia:bootstrap` never creates repositories | once                                                                         | the lead architect                                                                         |
-| Instance config, workflow stubs, folder skeleton with the Arc42 prompts as comments, labels, issue forms | `aia.json`, `.github/`, `docs/`, labels on GitHub                       | `/aia:bootstrap`, on `aia/bootstrap` or the current branch               | at set-up, and at each reconfiguration or upgrade                            | the lead architect, through `/aia:bootstrap`; the version through `/aia:version-bump`      |
+| Instance config, workflow stubs, folder skeleton with the Arc42 prompts as comments, labels, issue forms | `aia.json`, `GLOSSARY.md`, `AGENTS.md`, `.aia/agents/`, `.github/`, `src/`, `drafted/`, labels on GitHub | `/aia:bootstrap`, on `aia/bootstrap` or the current branch               | at set-up, and at each reconfiguration or upgrade                            | the lead architect, through `/aia:bootstrap`; the version through `/aia:version-bump`      |
 | Baseline issue, for an existing system                                                                   | a GitHub issue                                                          | `/aia:bootstrap`, when you accept its offer                              | at set-up                                                                    | worked through Discovery like any ticket                                                   |
 | ***Discovery***                                                                                          |                                                                         |                                                                          |                                                                              |                                                                                            |
 | Root map and tickets                                                                                     | GitHub issues labelled `wayfinder:*`                                    | the lead architect, with `/aia:discover`; anyone may open an issue       | throughout Discovery                                                         | the lead architect, or the experts for an issue's discipline, triage new issues onto a map |
@@ -183,28 +236,6 @@ when, and who may change it.
 | ***Hand-off***                                                                                           |                                                                         |                                                                          |                                                                              |                                                                                            |
 | Hand-off pull request                                                                                    | `aia/handoff-<first-id>`                                                | `/aia:handoff`, run by the lead architect                                | once per component or flow                                                   | reviewed by the approvers; the lead architect's approval declares the hand-off             |
 | Engineering spec issue                                                                                   | a GitHub issue labelled `eng-spec`                                      | the build                                                                | after the hand-off's build pull request merges, then in step with its source | nobody by hand: change its spec source; its engineer may challenge it                      |
-
-### Adding your own content
-
-Everything you write lives in the sources: `src/architecture/`, `drafted/specs/`, `drafted/views/`, `src/architecture/assets/` and
-`src/brand/`. The build writes only `generated/`, so it never overwrites them. It renders your narrative as
-written and adds its generated blocks after it, or where a directive such as `<!-- aia:context-diagram -->` places
-them.
-
-For example, a stakeholder gives you an explicit constraint that must appear as written. Put it verbatim into
-`src/architecture/02-constraints.md`: Arc42 §2 is your narrative followed by the architecture-wide controls the build
-generates. When a later decision touches that file, the narrative writer of `/aia:start` may propose changes to it, but
-the participant accepts, edits or skips each file, and the pull request is reviewed. A constraint that should also be in
-the model can in addition be recorded as an architecture-wide control in the model header, from which §2 generates its
-list of controls.
-
-For now, bring such content in with `/aia:fix` and name the stakeholder in the pull request. A dedicated path for
-narrative-only input is an open question, tracked in
-[issue 113](https://github.com/MrMatAP/ai-assisted-architecture/issues/113).
-
-> **Learn more** [ADR-8](../adr/0008-build-pipeline.md) describes the build, [ADR-13](../adr/0013-arc42-generated-and-narrative.md)
-> the Arc42 sources and their generated blocks, and [ADR-67](../adr/0067-start-drafts-narrative-with-the-narrative-writer.md)
-> how `/aia:start` drafts narrative.
 
 ## AI when writing, deterministic tools when building
 

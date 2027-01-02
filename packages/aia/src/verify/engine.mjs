@@ -42,6 +42,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     }
     const instance = loadInstance(root, { validateWithCalm })
     let findings = staticFindings(instance)
+    let unwrittenLine = null
     const repo = isRepo(root) && realpathSync(git(root, ['rev-parse', '--show-toplevel']).trim()) === realpathSync(root)
     if (repo) findings.push(...checkVersion(instance, latestReleaseTag(root)))
 
@@ -54,6 +55,12 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         baseInstance = atBase.instance
         const onBase = new Set(atBase.findings.map((f) => f.fingerprint))
         findings = findings.map((f) => (onBase.has(f.fingerprint) && f.severity === 'error' ? { ...f, severity: 'warning', onBase: true } : f))
+        // Narrative unwritten on main already is one information line, not a warning on every pull request (ADR-106).
+        const unwritten = findings.filter((f) => f.code === 'AIA-W004' && onBase.has(f.fingerprint))
+        if (unwritten.length) {
+            findings = findings.filter((f) => !unwritten.includes(f))
+            unwrittenLine = `Not yet written: ${unwritten.map((f) => f.message.replace(/:.*$/, '')).join(', ')} (ADR-106).`
+        }
         const b = branch ?? currentBranch(root)
         findings.push(...checkChanges(instance, { changed: files, branch: b, baseDoc: atBase.instance.doc }))
         baseInfo = { ref: base, mergeBase, branch: b, changed: files.size }
@@ -65,6 +72,7 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
     const notices = []
     const info = []
     let consulted = []
+    if (unwrittenLine) info.push(unwrittenLine)
     const changed = baseInfo ? changedFiles(root, base).files : new Set()
     const changedAdrs = instance.adrs.filter((a) => changed.has(a.file))
     // Without a pull request, the change closes the tickets of its ADRs, as /aia:merge will write (#95).
