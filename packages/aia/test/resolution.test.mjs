@@ -58,3 +58,12 @@ test('a corrected resolution keeps its note under the heading, where the parser 
     assert.deepEqual(r.problems, [])
     assert.deepEqual(r.decision, parseResolution(COMMENT).decision)
 })
+
+test('a contributor with a note is its login, and a malformed contributor is a problem (#176)', () => {
+    const withNote = COMMENT.replace('- @lead-login\n', '- @lead-login (Ada, lead architect; Erin, engineer)\n')
+    const r = parseResolution(withNote)
+    assert.deepEqual(r.problems, [])
+    assert.deepEqual(r.contributors, ['lead-login', { name: 'Jane Example', via: 'lead-login' }])
+    const bad = parseResolution(COMMENT.replace('- @lead-login\n', '- Ada, Erin and Priya\n'))
+    assert.ok(bad.problems.some((p) => p.includes('"Ada, Erin and Priya" is not a GitHub login')), bad.problems.join('; '))
+})
