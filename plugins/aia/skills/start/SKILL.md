@@ -51,15 +51,23 @@ Draft each part, show it, and write it only when the participant accepts or chan
    Consequences. Add `supersedes` when it replaces an ADR.
 2. **The model.** For every id under **Elements**: add, change or remove the fragments under `drafted/model/` (one file
    per node, relationship or flow, named after its unique id, ADR-5). Turn proposed labels into kebab-case ids.
-   For a relationship that crosses a component's boundary, ask for its protocol now, since hand-off requires it
-   (ADR-98), and draft its **Contract Proposal** (ADR-161): an OpenAPI skeleton for requests and responses, or an
-   AsyncAPI skeleton for events, with the operations or messages the decision supplies, at
-   `drafted/contracts/<provider-id>/<name>.openapi.yaml` or `.asyncapi.yaml`. The provider is the component that
-   offers the contract. Reuse an existing proposal when the relationship shares a contract. Set
-   `metadata.specification` to that path, and keep the major version inside the document, not in the file name. Leave
-   the protocol or the proposal out only when the participant says they are not settled yet, and say that verify will
-   warn (AIA-W010). Never set `metadata.realization`: engineering adds it once the contract is published.
-   `aia assemble --check` must pass.
+   For a relationship that crosses a component's boundary, follow what **Decision** settled about its contract
+   (ADR-165); where it is silent, propose the protocol and the format and ask the participant to confirm:
+   - **An external end** (a node with `metadata.external`, or a system in no component), in either direction: when
+     the external system publishes the contract, set `metadata.realization` to its `https://` URL and draft nothing.
+     Draft a proposal under `drafted/contracts/<external-id>/` only when none is published, or when the instance
+     defines the contract itself.
+   - **Otherwise**, draft the **Contract Proposal** (ADR-161): an OpenAPI skeleton for requests and responses, an
+     AsyncAPI skeleton for events, or `.md` prose when the contract has no machine-readable form, with the operations,
+     messages or terms the decision supplies, at `drafted/contracts/<provider-id>/<name>.openapi.yaml`,
+     `.asyncapi.yaml` or `.md`. The provider is the component that offers the contract.
+
+   Reuse an existing proposal when the relationship shares a contract. Set `metadata.specification` to its path, and
+   keep the major version inside the document, not in the file name. A proposal is what the architecture hands to the
+   engineer, who may depart from it when realizing it. Hand-off requires the protocol (ADR-98); leave the protocol or
+   the contract out only when the participant says it is not settled yet, and say that verify will warn (AIA-W010).
+   Between the instance's own components, never set `metadata.realization`: engineering adds it once the contract is
+   published. `aia assemble --check` must pass.
 3. **Specs** (ADR-6). A new component or flow gets `drafted/specs/<kind>/<id>.md` with the front-matter of ADR-6. The
    resolution's **User stories** go in with `*From:* #<n>`. Requirements name this ADR in `*From:*`, and component
    requirements name the flow requirements they satisfy.

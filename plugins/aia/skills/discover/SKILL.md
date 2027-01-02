@@ -91,6 +91,11 @@ For "add a ticket to map #<n>", when one question is new and the map is otherwis
    recommendation, worded so that "yes" accepts it. Look facts up yourself; ask only for decisions. Challenge terms
    against `GLOSSARY.md` and propose precise ones. Invent concrete scenarios at the edges. Check proposed element ids
    against the model: kebab-case, unique across nodes, relationships and flows. **Never answer your own questions.**
+   **Boundary contracts** (ADR-165). For every relationship at a component's boundary that the ticket introduces or
+   changes, ask in one round, each with a recommendation: its protocol; who defines its contract, the instance or an
+   external party; its format, OpenAPI, AsyncAPI or prose; and for an external contract, the URL where it is
+   published. Record what they settle as Decision points, such as "`lending-uses-membership`: HTTPS, defined by
+   membership, OpenAPI". The grilling does not wait for an answer: an open contract is left for `/aia:start`.
    **Operability.** On a ticket about a component or flow, ask these in a round of their own before resolving, each
    with a recommendation, and record what they settle as requirements with success criteria (ADR-71): which signals
    the element emits (logs, metrics, traces); how an incident is detected and handled, and by whom; its capacity and

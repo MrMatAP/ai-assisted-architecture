@@ -101,8 +101,8 @@ Experts for the discipline labels on the issue are still asked to review.
 
 ## I want to record where a contract is realized
 
-A Contract Proposal is the architecture's intent, not the contract you publish. Once your service publishes its
-implemented contract, record where:
+A Contract Proposal is what the architecture hands to you, not the contract you publish: you may depart from it as you
+realize the contract. Once your service publishes its implemented contract, record where:
 
 1. Run `/aia:fix` with a description such as "Realization of the members API".
 2. In each relationship that names the proposal, add the URL next to `metadata.specification`:
@@ -110,8 +110,12 @@ implemented contract, record where:
 3. Run `/aia:merge`. Adding a realization changes nothing structural, so the fix needs no issue. After the build, the
    contracts in §5 and on your spec show the link in place of *Not yet provided*.
 
-To change the proposal itself after hand-off, [challenge the spec](#i-have-a-question-about-the-spec): the proposal
-stays as the architecture's intent, and the realization is the working contract.
+The same steps record the published contract of an external system that your component uses: at an external end the
+realization is enough, and no proposal is needed.
+
+A realization that departs from the proposal needs no challenge, and the proposal is not updated to match it. Only a
+change that alters the architecture, such as a different protocol, another owner of the contract or a different
+relationship, goes through a [challenge](#i-have-a-question-about-the-spec) (ADR-165).
 
 ## I want to involve Operations
 
@@ -150,4 +154,5 @@ Next: [Reference](reference.md), which lists the skills, labels and the fields o
 > [ADR-71](../adr/0071-experts-engineers-and-optional-approvals.md) consulting Operations on the implementation,
 > [ADR-12](../adr/0012-hand-off-readiness.md) hand-off and
 > [ADR-76](../adr/0076-engineers-challenge-a-spec-and-nobody-approves-it.md) challenges and
-> [ADR-161](../adr/0161-contract-proposals-and-contract-realizations.md) contracts.
+> [ADR-161](../adr/0161-contract-proposals-and-contract-realizations.md) and
+> [ADR-165](../adr/0165-external-and-prose-contracts-and-the-proposal-as-a-hand-over.md) contracts.

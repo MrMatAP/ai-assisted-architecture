@@ -23,8 +23,10 @@ Turns a resolved issue into a decision branch and drafts the decision with AI he
 - `drafted/adr/NNNN-<slug>.md`, drafted from the resolution, with front-matter `id`, `date`, `issue`, `author`,
   `claimed_by` and the contributors from the resolution.
 - Proposed changes to model fragments, spec sources (ADR-6), Arc42 narrative (ADR-13) and views. For a relationship
-  at a component's boundary it asks for the protocol that hand-off requires (ADR-98) and drafts its Contract Proposal in
-  `drafted/contracts/<provider-id>/`, which `metadata.specification` names (ADR-161). The narrative is
+  at a component's boundary it follows what the resolution settled about its contract, and otherwise proposes the
+  protocol and format for the participant to confirm (ADR-165). It drafts a Contract Proposal in OpenAPI, AsyncAPI or
+  prose in `drafted/contracts/<provider-id>/`, which `metadata.specification` names (ADR-161). For an external end that
+  publishes its contract, it records the URL as `metadata.realization` and drafts nothing. The narrative is
   drafted by the narrative writer. The narrative reviewer reviews each draft before the participant sees it; the writer
   fixes the critical findings and the rest are shown next to the draft (ADR-67). Both are given the narrative style
   (ADR-100).

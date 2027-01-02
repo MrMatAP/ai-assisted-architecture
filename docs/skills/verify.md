@@ -40,8 +40,9 @@ lists the engineer and runtime contacts of each handed-off element the change to
 It warns about each boundary relationship the change introduces or changes without a protocol or a specification
 reference (AIA-W010, ADR-98), which hand-off will require. A specification reference must be the path of a Contract
 Proposal under `drafted/contracts/` that exists, and a `metadata.realization` an `https://` URL (AIA-E018, ADR-161); a
-proposal that does not parse as YAML, or whose top-level `openapi` or `asyncapi` key does not match its file name, is
-a warning (AIA-W013). Hand-off readiness criterion 5 needs the specification to resolve.
+proposal that does not parse as YAML, whose top-level `openapi` or `asyncapi` key does not match its file name, or a
+prose `.md` proposal that is empty, is a warning (AIA-W013). Hand-off readiness criterion 5 needs the specification to
+resolve; a relationship with an external end may carry a realization instead, and AIA-W010 accepts that too (ADR-165).
 The advice includes a review of the narrative files the branch changes by the narrative reviewer, whoever wrote them,
 reported as AIA-A002 with each finding's review rating (ADR-68), against the narrative style it is given (ADR-100).
 CI does not run this review, which is an open gap

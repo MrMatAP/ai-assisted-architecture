@@ -245,14 +245,15 @@ The part of an engineering spec written by participants and kept in git; the res
 _Avoid_: spec template, spec draft
 
 **Contract Proposal**:
-The architecture's draft of a contract between components, an OpenAPI or AsyncAPI document in
-`drafted/contracts/<provider-id>/` that a relationship names in `metadata.specification` (ADR-161). In CALM an
+The architecture's draft of a contract, an OpenAPI, AsyncAPI or prose document in `drafted/contracts/<provider-id>/`
+that a relationship names in `metadata.specification` (ADR-161, ADR-165). It is handed to the engineer, who may depart
+from it when realizing it. Required between the instance's own components, optional at an external end. In CALM an
 *interface* belongs to a node; the contract is the document that specifies it.
 _Avoid_: interface spec, API spec
 
 **Contract Realization**:
-Where engineering publishes the implemented contract, an `https://` URL in a relationship's `metadata.realization`
-(ADR-161).
+Where the implemented contract is published, an `https://` URL in a relationship's `metadata.realization` (ADR-161).
+At an external end it is enough on its own: the external system owns the contract (ADR-165).
 _Avoid_: implementation link
 
 **User story**:
