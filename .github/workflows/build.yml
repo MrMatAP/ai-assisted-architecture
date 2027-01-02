@@ -31,7 +31,7 @@ jobs:
     steps:
     - name: Version the methodology
       id: version
-      uses: MrMatAP/mrmat-versioning-action@b7c9f14b889ce587ac5cc8ae51a4d1b38c4a6a8b # 1.0.29
+      uses: MrMatAP/mrmat-versioning-action@dad72582c8530a50825666fde7177b817dd7a677 # 1.0.74
       with:
         ecosystem: javascript
         major: 0
