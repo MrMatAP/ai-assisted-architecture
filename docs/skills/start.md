@@ -37,6 +37,8 @@ issue is split into several ADRs.
 
 ## Refuses or stops when
 
+- The checkout is behind `origin/main`, or is neither `main` nor a branch of the issue: it offers to switch or
+  fast-forward before any check runs, and changes nothing without confirmation (#146).
 - The issue has no resolution comment.
 - A pull request is already linked.
 - A local branch for the issue exists; it offers to switch to it.

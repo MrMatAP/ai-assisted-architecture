@@ -12,6 +12,13 @@ first, where `<skill>` is the folder of this file. Adapted from Matt Pocock's wa
 This skill changes **no files in the repository**: no ADR, no model change. Those come with `/aia:start`. It writes to
 GitHub and to `build/grilling/<issue>.md`, which git ignores.
 
+## Before anything
+
+`git fetch --prune origin`. **Stop** and offer to fix it, never changing the checkout without confirmation (#146),
+when the checkout is behind `origin/main` or is neither `main` nor a branch of the ticket in hand: offer
+`git switch main` and `git pull --ff-only`, or `/aia:catchup` on the ticket's own branch. The model, the ADRs and
+the pinned tooling are read from the checkout, so a stale one grills and drafts against an old architecture.
+
 ## Vocabulary
 
 - **Map**: an issue labelled `wayfinder:map`. The root map is "Map: <system> architecture", with the destination

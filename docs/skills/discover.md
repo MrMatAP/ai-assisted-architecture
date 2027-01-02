@@ -49,6 +49,8 @@ label; the grilling does not wait for it.
 
 ## Refuses or stops when
 
+- The checkout is behind `origin/main`, or is neither `main` nor a branch of the ticket: it offers to switch or
+  fast-forward, and changes nothing without confirmation (#146).
 - The ticket is claimed by someone else.
 - It is asked to answer its own questions: a grilling resolves only with the human.
 - The participant does not confirm the shared understanding: nothing is recorded.

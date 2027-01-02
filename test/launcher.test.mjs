@@ -58,3 +58,13 @@ test('runs a local tooling checkout and passes arguments and exit code through',
     const bad = launch(dir, ['nonsense'], { AIA_TOOLING_PATH: TOOLING })
     assert.equal(bad.status, 2)
 })
+
+test('a checkout behind origin/main is told to pull, not to reinstall an older plugin (#146)', async () => {
+    const { mismatchWarning } = await import('../plugins/aia/scripts/aia.mjs')
+    const behind = mismatchWarning('0.1.95', '0.1.40', '0.1.95')
+    assert.match(behind, /this checkout pins 0\.1\.40, but origin\/main pins 0\.1\.95/)
+    assert.match(behind, /git pull --ff-only/)
+    assert.doesNotMatch(behind, /reinstall/)
+    assert.match(mismatchWarning('0.1.95', '0.1.40', '0.1.40'), /reinstall it from this pin/)
+    assert.match(mismatchWarning('0.1.95', '0.1.40'), /reinstall it from this pin/)
+})
