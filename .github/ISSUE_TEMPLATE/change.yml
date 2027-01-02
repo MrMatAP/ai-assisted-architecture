@@ -1,0 +1,43 @@
+name: Change proposal
+description: A concrete change to how the methodology works, for a skill, a rule, a finding or the documentation.
+labels: [ enhancement, needs-triage ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A settled proposal is grilled on this issue and becomes an ADR named after it. For an idea that is not yet
+        concrete, start a discussion under Ideas instead. Use an invented example, never names from your own
+        architecture.
+
+        A security vulnerability does not belong here: report it through
+        [private vulnerability reporting](https://github.com/MrMatAP/ai-assisted-architecture/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What does not work today, and for whom? Name the ADRs or skills concerned, if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change, and how would a participant notice it?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Invented example
+      description: A small example that shows the problem and the proposal, such as a library or a bookshop.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue contains no names, decisions or content from a private architecture.
+          required: true

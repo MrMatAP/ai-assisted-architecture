@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/MrMatAP/ai-assisted-architecture/security/advisories/new
+    about: Privately, never in a public issue or discussion. See SECURITY.md.
+  - name: Ask a question
+    url: https://github.com/MrMatAP/ai-assisted-architecture/discussions/categories/q-a
+    about: How to use the methodology, a skill or the aia command. Answered questions help the next reader.
+  - name: Discuss an idea
+    url: https://github.com/MrMatAP/ai-assisted-architecture/discussions/categories/ideas
+    about: An idea that is not yet a concrete change. Once it is, it becomes a change proposal.
+  - name: Report from an instance with /aia:feedback
+    url: https://github.com/MrMatAP/ai-assisted-architecture/blob/main/docs/skills/feedback.md
+    about: Run /aia:feedback in your instance; it keeps your architecture's names out of this public repository.
