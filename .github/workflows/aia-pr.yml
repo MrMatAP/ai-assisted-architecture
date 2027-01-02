@@ -72,6 +72,12 @@ jobs:
         TOOLING: ${{ inputs.tooling }}
       run: |
         methodology=$(node -p "require('./aia.json').methodology")
+        # aia.json is data of the checkout, which on a pull request its author controls: only a release version may
+        # reach $GITHUB_ENV or npx, and the tooling input only as one line.
+        [[ "$methodology" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::aia.json methodology is not a release version (major.minor.patch)"; exit 1; }
+        [[ "$TOOLING" != *$'\n'* ]] || { echo "::error::the tooling input spans more than one line"; exit 1; }
+        # npx runs with its npm project outside the checkout, so a .npmrc there cannot redirect the registry.
+        mkdir -p "$RUNNER_TEMP/aia-tooling"
         echo "AIA_PACKAGE=${TOOLING:-https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v${methodology}/mrmatap-aia-${methodology}.tgz}" >> "$GITHUB_ENV"
         echo "AI_ADVICE=$(node -p "Boolean(require('./aia.json').verify?.ai_advice_in_ci)")" >> "$GITHUB_ENV"
         # With approvals ignored, an approval run has nothing to re-check (ADR-120).
@@ -88,7 +94,7 @@ jobs:
       if: env.SKIP != 'true'
       run: |
         set +e
-        npx --yes --package "$AIA_PACKAGE" aia verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
+        npx --prefix "$RUNNER_TEMP/aia-tooling" --yes --package "$AIA_PACKAGE" aia verify --base "origin/${BASE_REF}" --branch "$HEAD_REF" --readiness auto \
           --github --repo "$GITHUB_REPOSITORY" --pr "$PR" --out build
         echo "status=$?" >> "$GITHUB_OUTPUT"
     - name: Ask the approvers
@@ -96,7 +102,7 @@ jobs:
       if: always() && env.SKIP != 'true'
       run: |
         [ -f build/verify.json ] || exit 0
-        npx --yes --package "$AIA_PACKAGE" aia ask --repo "$GITHUB_REPOSITORY" --pr "$PR" --verify build/verify.json || true
+        npx --prefix "$RUNNER_TEMP/aia-tooling" --yes --package "$AIA_PACKAGE" aia ask --repo "$GITHUB_REPOSITORY" --pr "$PR" --verify build/verify.json || true
     - name: Annotate the findings
       if: always() && env.SKIP != 'true'
       run: |
@@ -119,7 +125,7 @@ jobs:
           exit 0
         fi
         git diff "origin/${BASE_REF}...HEAD" > build/change.diff
-        npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" -p \
+        npx --prefix "$RUNNER_TEMP/aia-tooling" --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" -p \
           --allowedTools "Read,Grep,Glob" \
           "You give AI advice (ADR-7) on the change in build/change.diff to an AI-Assisted Architecture instance: ADR content versus the model in drafted/model, Arc42 narratives versus the model, and requirements in drafted/specs versus the ADRs they come from. List at most ten points as Markdown bullets, each starting with **AIA-A001**, naming the file. Advice never blocks. Print only the bullets, or 'No advice.'" \
           > build/advice.md || echo "AI advice failed; see the log." > build/advice.md

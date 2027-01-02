@@ -53,9 +53,17 @@ jobs:
         TOOLING: ${{ inputs.tooling }}
       run: |
         methodology=$(node -p "require('./aia.json').methodology")
+        # aia.json is data of the checkout, which on a pull request its author controls: only a release version may
+        # reach $GITHUB_ENV or npx, and the tooling input only as one line.
+        [[ "$methodology" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::aia.json methodology is not a release version (major.minor.patch)"; exit 1; }
+        [[ "$TOOLING" != *$'\n'* ]] || { echo "::error::the tooling input spans more than one line"; exit 1; }
+        # npx runs with its npm project outside the checkout, so a .npmrc there cannot redirect the registry.
+        mkdir -p "$RUNNER_TEMP/aia-tooling"
         echo "AIA_PACKAGE=${TOOLING:-https://github.com/MrMatAP/ai-assisted-architecture/releases/download/v${methodology}/mrmatap-aia-${methodology}.tgz}" >> "$GITHUB_ENV"
         node -e '
           const c = require("./aia.json")
+          // Only a major.minor version reaches $GITHUB_OUTPUT.
+          if (!/^[0-9]+\.[0-9]+$/.test(String(c.version))) { console.error("::error::aia.json version is not major.minor"); process.exit(1) }
           const [major, minor] = String(c.version).split(".")
           console.log(`major=${major}\nminor=${minor}\nauto_merge=${c.build?.auto_merge !== false}`)' >> "$GITHUB_OUTPUT"
         git config user.name "github-actions[bot]"
@@ -99,7 +107,7 @@ jobs:
         HEAD_SHA: ${{ steps.plan.outputs.head }}
         AUTO_MERGE: ${{ steps.config.outputs.auto_merge }}
       run: |
-        npx --yes --package "$AIA_PACKAGE" aia render --out generated --version "$VERSION"
+        npx --prefix "$RUNNER_TEMP/aia-tooling" --yes --package "$AIA_PACKAGE" aia render --out generated --version "$VERSION"
         if git diff --quiet && [ -z "$(git status --porcelain generated)" ]; then
           echo "The outputs are already current; no build needed."
           exit 0
@@ -118,7 +126,7 @@ jobs:
 
         # The default token starts no workflow for this pull request, so report aia-verify here.
         set +e
-        npx --yes --package "$AIA_PACKAGE" aia verify --base origin/main --branch "$branch" --out build
+        npx --prefix "$RUNNER_TEMP/aia-tooling" --yes --package "$AIA_PACKAGE" aia verify --base origin/main --branch "$branch" --out build
         status=$?
         set -e
         if [ "$status" = 0 ]; then state=success; else state=failure; fi
@@ -183,4 +191,4 @@ jobs:
       run: |
         git fetch -q origin main
         git switch -q --detach origin/main
-        npx --yes --package "$AIA_PACKAGE" aia sync --repo "$GITHUB_REPOSITORY" --sha "$(git rev-parse HEAD)"
+        npx --prefix "$RUNNER_TEMP/aia-tooling" --yes --package "$AIA_PACKAGE" aia sync --repo "$GITHUB_REPOSITORY" --sha "$(git rev-parse HEAD)"
