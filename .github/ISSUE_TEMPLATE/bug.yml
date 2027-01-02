@@ -1,0 +1,71 @@
+name: Bug report
+description: A skill, the aia command, a workflow or the documentation does not do what it says.
+labels: [ bug, needs-triage ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public. Describe the problem with an invented example, never with names from your own
+        architecture. From an instance, `/aia:feedback` drafts this issue for you and checks it for such names.
+
+        A security vulnerability does not belong here: report it through
+        [private vulnerability reporting](https://github.com/MrMatAP/ai-assisted-architecture/security/advisories/new).
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - A skill (/aia:…)
+        - The aia command line
+        - A finding of aia verify
+        - The reusable workflows (aia-pr, aia-main, aia-notify)
+        - The user guide or README
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Methodology version
+      description: '`methodology` in your instance''s aia.json, or the release you installed.'
+      placeholder: 0.1.123
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - GitHub Copilot
+        - Codex CLI
+        - None (command line or workflow only)
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The command or skill you ran, and its output or the finding code, such as AIA-E018.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Name the ADR, skill specification or guide page that says so, if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The smallest invented instance or steps that show it.
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue contains no names, decisions or content from a private architecture.
+          required: true
