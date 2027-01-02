@@ -48,6 +48,10 @@ export function askComment({ unrequested = [], names = [], author = null, mentio
     if (!logins.length && !names.length) return null
     const lines = [MARKER]
     if (logins.length) lines.push(`${logins.map((l) => `@${l}`).join(', ')}: your review is needed on this pull request.`)
-    if (names.length) lines.push(`Without a GitHub login: ${names.join(', ')}.${author ? ` @${author}, please arrange a facilitator to relay their review (ADR-11).` : ' A facilitator relays their review (ADR-11).'}`)
+    if (names.length) {
+        lines.push(`Without a GitHub login: ${names.join(', ')}.${author ? ` @${author}, please arrange a facilitator to relay their review (ADR-11).` : ' A facilitator relays their review (ADR-11).'}`)
+        // The relay format, so a facilitator who reads this knows what to post (#149).
+        lines.push(`The facilitator, who needs write access, posts a comment that starts:\n\n\`\`\`\n**Approved**\n**On behalf of:** <name> (<discipline>)\n\`\`\`\n\nfollowed by what the person checked (ADR-74).`)
+    }
     return lines.join('\n\n') + '\n'
 }

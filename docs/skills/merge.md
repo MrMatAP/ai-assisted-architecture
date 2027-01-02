@@ -25,6 +25,9 @@ The branch, the latest `main`, the ADR and its front-matter, the verify findings
   - the objections to the resolution that no **Dissent** entry records, under **Unsettled objections** (ADR-119)
   - one `Co-authored-by` trailer per contributor with a login, so the squash commit reads as ADR-14 shows
 
+It tells the participant how a facilitator posts each approval wanted from someone without a GitHub login:
+`**Approved**` and `**On behalf of:** <name> (<discipline>)` on the first two lines of a comment (#149).
+
 ## Asks
 
 To confirm the title and body before the pull request is first opened; conflicts as in `/aia:catchup`.

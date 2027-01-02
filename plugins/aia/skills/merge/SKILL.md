@@ -28,3 +28,7 @@ Specified in `docs/skills/merge.md` of the methodology (ADR-7, ADR-14). Read `<s
 7. `git push -u origin <branch>`, then `gh pr create --base main --title … --body …`, or `gh pr edit <n> --title … --body …`
    when it exists. Never merge it: reviewers or auto-merge do. Print its link, and say that an approval or a
    withdrawal re-runs the `aia-verify` check by itself (ADR-93). If it does not, the lead architect re-runs it.
+   For each approval `build/verify.json` wants from someone without a GitHub login (an AIA-W005 that says "through a
+   facilitator"), tell the participant that a facilitator with write access posts it as a pull request comment
+   whose first two lines are `**Approved**` and `**On behalf of:** <name> (<discipline>)`, followed by what the person
+   checked (ADR-11, ADR-74). The `aia-ask` comment on the pull request says the same.
