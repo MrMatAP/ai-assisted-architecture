@@ -193,3 +193,43 @@ test('review.enforce is rewritten as review.approvals, by apply and by upgrade (
     apply(dir, plan(dir, { ...ANSWERS, ...currentAnswers(dir) }))
     assert.deepEqual(JSON.parse(read(dir, 'aia.json')).review, { approvals: 'notification' })
 })
+
+test('the brand folder is the "brand" of aia.json: src/brand by default, honoured when set, and followed on upgrade', async (t) => {
+    const { loadBrand } = await import('../src/render/brand.mjs')
+    const { brandDir } = await import('../src/project.mjs')
+    const fresh = emptyRepo(t)
+    apply(fresh, plan(fresh, ANSWERS))
+    assert.equal(JSON.parse(read(fresh, 'aia.json')).brand, 'src/brand')
+    assert.ok(existsSync(join(fresh, 'src/brand/brand.json')))
+
+    const custom = emptyRepo(t)
+    apply(custom, plan(custom, { ...ANSWERS, brand: 'branding', brandOverrides: { colours: { primary: '#123456' } } }))
+    assert.equal(JSON.parse(read(custom, 'aia.json')).brand, 'branding')
+    assert.ok(existsSync(join(custom, 'branding/brand.json')) && !existsSync(join(custom, 'src/brand')))
+    assert.equal(loadBrand(custom).colours.primary, '#123456', 'the renderer reads the configured folder')
+    assert.equal(currentAnswers(custom).brandOverrides.colours.primary, '#123456', 'so does the interview')
+
+    const old = emptyRepo(t)
+    apply(old, plan(old, ANSWERS))
+    const config = JSON.parse(read(old, 'aia.json'))
+    writeFileSync(join(old, 'aia.json'), JSON.stringify({ ...config, brand: 'docs/brand' }, null, 2) + '\n')
+    mkdirSync(join(old, 'docs'))
+    for (const [from, to] of [['src/brand', 'docs/brand'], ['drafted/model', 'docs/model']]) {
+        mkdirSync(join(old, to), { recursive: true })
+        writeFileSync(join(old, to, '.keep'), '')
+        rmSync(join(old, from), { recursive: true, force: true })
+    }
+    rmSync(join(old, 'drafted'), { recursive: true, force: true })
+    upgrade(old, { version: '0.2.0', sha: SHA })
+    assert.equal(JSON.parse(read(old, 'aia.json')).brand, 'src/brand', 'the key follows the moved folder')
+    assert.equal(brandDir(old), 'src/brand')
+})
+
+test('a brand folder outside the repository is a malformed aia.json', (t) => {
+    const dir = emptyRepo(t)
+    apply(dir, plan(dir, ANSWERS))
+    for (const bad of ['../elsewhere', '/etc/brand']) {
+        writeFileSync(join(dir, 'aia.json'), JSON.stringify({ ...JSON.parse(read(dir, 'aia.json')), brand: bad }, null, 2) + '\n')
+        assert.ok(verify(dir, { validateWithCalm: false }).findings.some((f) => f.code === 'AIA-E015' && /"brand" must be a relative path/.test(f.message)), bad)
+    }
+})

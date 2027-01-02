@@ -156,7 +156,8 @@ Sources are changed only through pull requests.
   (ADR-161).
 - **Engineering spec sources** in `drafted/specs/` hold one spec per component and one per flow: only what cannot be
   derived, namely user stories, requirements with success criteria, failure handling and notes.
-- **Branding** in `src/brand/` defines the colours, fonts, logos and icons of every generated graphic.
+- **Branding** in `src/brand/`, or the folder `brand` names in `aia.json`, defines the colours, fonts, logos and icons
+  of every generated graphic.
 
 ADRs and the model are tied by ids. An ADR lists the model elements it introduces, changes or removes. Every
 structural change to the model (adding or removing a node, relationship, flow or interface, or changing a

@@ -124,21 +124,21 @@ for every artefact of each phase.
 
 `aia.json` at the instance's root holds:
 
-| **Key**                       | **Meaning**                                                                                  | **Default**           |
-|-------------------------------|----------------------------------------------------------------------------------------------|-----------------------|
-| `version`                     | the architecture version's major.minor                                                       | set by the lead architect |
-| `methodology`                 | the pinned methodology release                                                               | the latest at set-up  |
-| `brand`                       | the path to the branding                                                                     | the neutral default   |
-| `roles.lead_architect`        | the lead architect's GitHub login                                                            | the person who set up |
-| `roles.disciplines`           | each discipline mapped to its experts, by login or by name                                   | none                  |
-| `runtime_defaults`            | default runtime contacts (Ops team, Ops head and hotline) for components                     | none                  |
-| `build.auto_merge`            | whether the build's pull requests open with auto-merge                                       | on                    |
-| `review.approvals`            | how approvals are managed: `notification`, `enforced` or `ignore` (see below)                | `notification`        |
-| `review.lead_self_approval`   | whether the lead architect's approval counts on decisions they claimed themselves            | on                    |
-| `review.consulted_only`       | disciplines whose experts are consulted but never counted among the approvers                | none                  |
-| `labels.proposed_stale_days`  | the age in days after which a proposed label is reported as stale                            | 5                     |
-| `verify.ai_advice_in_ci`      | whether CI also runs `AIA-A001` AI advice; needs an API key as a repository secret; open gap: [Review ratings](#review-ratings) | off                   |
-| `feedback.repository`         | where `/aia:feedback` files issues; `none` keeps the draft in `build/feedback-<slug>.md`     | the methodology repository |
+| **Key**                      | **Meaning**                                                                                                                     | **Default**                |
+|------------------------------|---------------------------------------------------------------------------------------------------------------------------------|----------------------------|
+| `version`                    | the architecture version's major.minor                                                                                          | set by the lead architect  |
+| `methodology`                | the pinned methodology release                                                                                                  | the latest at set-up       |
+| `brand`                      | the brand folder, relative to the repository root; the renderer reads its `brand.json`                                          | `src/brand`                |
+| `roles.lead_architect`       | the lead architect's GitHub login                                                                                               | the person who set up      |
+| `roles.disciplines`          | each discipline mapped to its experts, by login or by name                                                                      | none                       |
+| `runtime_defaults`           | default runtime contacts (Ops team, Ops head and hotline) for components                                                        | none                       |
+| `build.auto_merge`           | whether the build's pull requests open with auto-merge                                                                          | on                         |
+| `review.approvals`           | how approvals are managed: `notification`, `enforced` or `ignore` (see below)                                                   | `notification`             |
+| `review.lead_self_approval`  | whether the lead architect's approval counts on decisions they claimed themselves                                               | on                         |
+| `review.consulted_only`      | disciplines whose experts are consulted but never counted among the approvers                                                   | none                       |
+| `labels.proposed_stale_days` | the age in days after which a proposed label is reported as stale                                                               | 5                          |
+| `verify.ai_advice_in_ci`     | whether CI also runs `AIA-A001` AI advice; needs an API key as a repository secret; open gap: [Review ratings](#review-ratings) | off                        |
+| `feedback.repository`        | where `/aia:feedback` files issues; `none` keeps the draft in `build/feedback-<slug>.md`                                        | the methodology repository |
 
 The names `runtime_defaults` and `owners.runtime` keep the older term "runtime" for the runtime contacts; the keys do not
 change (ADR-59).
