@@ -98,3 +98,11 @@ test('the pull request lists the objections the participant went on despite (ADR
     const body = pullRequestText(dir, { branch: 'aia/fix-typo', base: 'base', objections }).body
     assert.match(body, /\*\*Unsettled objections:\*\*\n- @privacy-login \(privacy\): renewals leak reading habits\. \(objection to the resolution on #42\)/)
 })
+
+test('the pull request body carries no verify counts, which only the check keeps current (#151)', (t) => {
+    const dir = copyFixture(t)
+    gitInit(dir)
+    sh(dir, 'git', 'branch', 'base')
+    const body = pullRequestText(dir, { branch: 'aia/fix-typo', base: 'base', verify: { summary: { errors: 0, warnings: 7, advice: 0 }, readiness: [] } }).body
+    assert.doesNotMatch(body, /warning\(s\)|aia verify:/)
+})
