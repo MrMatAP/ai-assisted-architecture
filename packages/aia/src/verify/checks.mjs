@@ -124,6 +124,17 @@ export function checkAdrReferences({ doc, adrs }) {
             }
         }
     }
+    // An element is introduced once; a later decision changes it (#148). Removing it in between allows it again.
+    const num = (a) => Number(/\d+/.exec(String(adrId(a)))?.[0] ?? Infinity)
+    const introducedBy = new Map()
+    for (const a of [...adrs].sort((x, y) => num(x) - num(y))) {
+        for (const id of a.data.removes ?? []) introducedBy.delete(id)
+        for (const id of a.data.introduces ?? []) {
+            const first = introducedBy.get(id)
+            if (first) findings.push(finding('AIA-W012', [adrId(a), id], `${adrId(a)} introduces '${id}', which ${first} already introduced; list it under changes`, a.file))
+            else introducedBy.set(id, adrId(a))
+        }
+    }
     return findings
 }
 

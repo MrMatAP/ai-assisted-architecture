@@ -4,6 +4,7 @@ import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { verify } from '../src/verify/engine.mjs'
 import { CODES } from '../src/verify/codes.mjs'
+import { checkAdrReferences } from '../src/verify/checks.mjs'
 import { copyFixture, editJson, editText, FIXTURE, gitInit, commit, sh } from './helpers.mjs'
 
 const fast = { validateWithCalm: false }
@@ -239,4 +240,15 @@ test('the last change of an ADR or its model leaves merges out (ADR-120, #137)',
     commit(dir, 'change a named element')
     const head = sh(dir, 'git', 'rev-parse', 'HEAD').trim()
     assert.equal(lastChangesOf(dir, mergeBase, [adr3])['ADR-3'].sha, head)
+})
+
+
+test('AIA-W012: an ADR that introduces what an earlier ADR introduced, unless it was removed in between (#148)', () => {
+    const adr = (id, data) => ({ file: `docs/adr/${id}.md`, data: { id, introduces: [], changes: [], removes: [], concerns: [], ...data } })
+    const doc = { nodes: [{ 'unique-id': 'notifier' }], relationships: [], flows: [] }
+    const run = (adrs) => checkAdrReferences({ doc, adrs }).filter((f) => f.code === 'AIA-W012')
+    const twice = run([adr('ADR-4', { introduces: ['notifier'] }), adr('ADR-9', { introduces: ['notifier'] })])
+    assert.deepEqual(twice.map((f) => f.ids), [['ADR-9', 'notifier']])
+    assert.match(twice[0].message, /ADR-9 introduces 'notifier', which ADR-4 already introduced; list it under changes/)
+    assert.deepEqual(run([adr('ADR-4', { introduces: ['notifier'] }), adr('ADR-6', { removes: ['notifier'] }), adr('ADR-9', { introduces: ['notifier'] })]), [])
 })

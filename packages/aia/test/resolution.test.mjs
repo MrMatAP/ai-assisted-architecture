@@ -43,3 +43,10 @@ test('a relayed contributor may be written "Name (via @login)" (#103)', () => {
     const r = parseResolution(COMMENT.replace('- { name: Jane Example, via: lead-login }', '- Olu Example (via @carol-login)'))
     assert.deepEqual(r.contributors, ['lead-login', { name: 'Olu Example', via: 'carol-login' }])
 })
+
+test('an id under introduces that the model already has is a problem (#148)', async () => {
+    const { introducedAlready } = await import('../src/commands/resolution.mjs')
+    const doc = { nodes: [{ 'unique-id': 'notifier' }], relationships: [], flows: [] }
+    const r = { elements: { introduces: ['notifier', 'city-mail-relay'], changes: [], removes: [], concerns: [] } }
+    assert.deepEqual(introducedAlready(r, doc), [`'notifier' is already in the model: list it under "changes", not "introduces"`])
+})
