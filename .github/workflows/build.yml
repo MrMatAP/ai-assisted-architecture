@@ -96,23 +96,17 @@ jobs:
         git commit -am "Release v$VERSION"
         git tag -a "v$VERSION" -m "Release v$VERSION"
         git push origin "refs/tags/v$VERSION"
-    - name: Create the release
-      uses: MrMatAP/mrmat-release-action@abaf919fe4499c5d96d1fe8b3a9758fe548de21b # 1.0.61
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        release_name: Release v${{ env.VERSION }}
-        release_version: v${{ env.VERSION }}
-        release_description: |
-          Release v${{ env.VERSION }} of the AI-assisted architecture methodology: the `aia` plugin and the
-          `@mrmatap/aia` tooling package.
-        update_latest: false
-    - name: Attach the tooling package to the release
+    # Release immutability refuses assets on a published release: gh creates the release as a draft, uploads the
+    # tooling package, and publishes it only then.
+    - name: Create the release with its tooling package
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         mkdir -p build
         npm pack --workspace packages/aia --pack-destination build
-        gh release upload "v$VERSION" "build/mrmatap-aia-$VERSION.tgz"
+        gh release create "v$VERSION" "build/mrmatap-aia-$VERSION.tgz" --verify-tag \
+          --title "Release v$VERSION" \
+          --notes "Release v$VERSION of the AI-assisted architecture methodology: the \`aia\` plugin and the \`@mrmatap/aia\` tooling package."
     - name: Publish the tooling package
       if: ${{ vars.NPM_PUBLISH == 'true' }}
       run: npm publish --workspace packages/aia --provenance --access public
