@@ -240,7 +240,7 @@ function syncSpecs(instance, names, gh, log, { repo, sha, outputs }) {
         if (present.has(id) || i.state === 'closed') continue
         const adr = removedBy(instance, id)
         gh.comment(i.number, adr ? `Removed by ${adr}.` : 'The element was removed from the model.')
-        gh.updateIssue(i.number, { state: 'closed', state_reason: 'completed' })
+        gh.updateIssue(i.number, { state: 'closed', stateReason: 'completed' })
         log.push(`eng-spec ${key}: closed #${i.number}`)
     }
 }

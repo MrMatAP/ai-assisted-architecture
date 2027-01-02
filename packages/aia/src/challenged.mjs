@@ -4,7 +4,7 @@ import { CHALLENGE, CHALLENGED, challengeTargets, openChallenges } from './sync/
 
 /**
  * Add or remove aia:challenged on the spec issues a challenge names, now or before an edit.
- * @param {object} gh a client with listIssues, getIssue, addLabels and removeLabel (sync/github.mjs)
+ * @param {object} gh a client with listIssues, getIssue, addLabels and removeLabel (platform/github.mjs)
  * @param {string[]} bodies the challenge's body now and, after an edit, before it
  * @returns {string[]} what changed
  */

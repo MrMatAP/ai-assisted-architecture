@@ -20,7 +20,7 @@ None
 ### Contributors
 - @lead-login
 ${dissent}`
-const comment = (login, body, at, id = 1) => ({ id, user: { login }, body, created_at: at })
+const comment = (by, body, at, id = 1) => ({ id, by, body, at })
 
 test('the Dissent section is parsed, credited in Considered Options and named in the front-matter (ADR-119)', () => {
     const r = parseResolution(resolution('### Dissent\n- @privacy-login (privacy): keep loans open, because renewals leak reading habits. Settled by the lead architect: four weeks, renewals logged without titles.'))
@@ -41,7 +41,7 @@ test('objections apply to the latest resolution, count from the people concerned
         comment('stranger', '**Objection** I dislike it', '2027-01-01T11:05:00Z'),
         comment('lead-login', 'Looks right to me.', '2027-01-01T11:10:00Z')
     ]
-    const r = objections(instance, comments, [{ user: { login: 'lead-login' }, content: '-1' }], labels)
+    const r = objections(instance, comments, [{ by: 'lead-login', content: '-1' }], labels)
     assert.deepEqual(r.unsettled.map((o) => [o.by, o.reason]), [['privacy-login', 'renewals leak reading habits.']])
     assert.deepEqual(r.others.map((o) => o.by), ['stranger'])
     assert.deepEqual(r.noReason, ['lead-login'], 'a thumbs-down without an Objection reply')

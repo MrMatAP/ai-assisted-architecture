@@ -1,7 +1,7 @@
 // aia bootstrap <defaults|apply|labels|upgrade|checklist> [--project <dir>]
 // The deterministic half of /aia:bootstrap (ADR-23): the skill asks, this writes.
 import { existsSync, readFileSync } from 'node:fs'
-import { ghClient } from '../sync/github.mjs'
+import { github } from '../platform/github.mjs'
 import { defaultRepo } from '../git.mjs'
 import { join } from 'node:path'
 import { takeProject } from '../project.mjs'
@@ -76,7 +76,7 @@ export async function run(args) {
             return 2
         }
         const dry = opts.includes('--dry-run')
-        const log = applyLabels(ghClient(repo), wanted, { dryRun: dry })
+        const log = applyLabels(github(repo), wanted, { dryRun: dry })
         for (const l of log) console.log(dry ? `would ${l}` : l)
         console.log(`aia bootstrap labels: ${log.length ? `${log.length} label${log.length === 1 ? '' : 's'} ${dry ? 'to change' : 'changed'}` : 'all present'}`)
         return 0

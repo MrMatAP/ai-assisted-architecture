@@ -1,11 +1,11 @@
 // aia unclaim <issue> [--reason <text>] [--project <dir>] [--repo owner/name] [--dry-run]
 // Release a claim: unassign the issue and say so in a comment (ADR-73). Refuses a closed issue, an issue with an open
 // closing pull request, and a caller who is neither the assignee nor the lead architect.
-import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { takeProject } from '../project.mjs'
-import { git } from '../git.mjs'
+import { defaultRepo, git } from '../git.mjs'
+import { github } from '../platform/github.mjs'
 import { checkUnclaim, releaseComment, unpushedBranches } from '../unclaim.mjs'
 
 export const usage = `aia unclaim <issue> [--reason <text>] [--project <dir>] [--repo owner/name] [--dry-run]
@@ -13,11 +13,6 @@ export const usage = `aia unclaim <issue> [--reason <text>] [--project <dir>] [-
   Unassign an issue and post one comment saying who released it. Refuses a closed issue, an issue that an open pull
   request closes, and anyone but the assignee or the lead architect. Never deletes a local branch.`
 
-function gh(args, input) {
-    const r = spawnSync('gh', args, { encoding: 'utf8', input })
-    if (r.status !== 0) throw new Error(`gh ${args.join(' ')}: ${(r.stderr || r.stdout).trim()}`)
-    return r.stdout
-}
 
 export async function run(args) {
     if (args.includes('--help')) {
@@ -43,12 +38,17 @@ export async function run(args) {
         console.error(`aia unclaim: name the issue\n\n${usage}`)
         return 2
     }
-    const R = repo ? ['-R', repo] : []
+    repo ??= defaultRepo(project)
+    if (!repo) {
+        console.error(`aia unclaim: no repository (pass --repo, or add an origin remote)\n\n${usage}`)
+        return 2
+    }
+    const platform = github(repo)
     const lead = JSON.parse(readFileSync(join(project, 'aia.json'), 'utf8')).roles?.lead_architect ?? null
-    const caller = gh(['api', 'user', '--jq', '.login']).trim()
-    const i = JSON.parse(gh(['issue', 'view', String(number), ...R, '--json', 'number,state,assignees']))
-    const issue = { number: i.number, state: i.state.toLowerCase(), assignees: i.assignees.map((a) => a.login) }
-    const openPullRequests = JSON.parse(gh(['pr', 'list', ...R, '--state', 'open', '--limit', '200', '--json', 'number,body']))
+    const caller = platform.currentUser()
+    const { number: n, state, assignees } = platform.getIssue(number)
+    const issue = { number: n, state, assignees }
+    const openPullRequests = platform.openChangeRequests()
     const { ok, refusals } = checkUnclaim({ issue, caller, lead, openPullRequests })
     if (!ok) {
         for (const r of refusals) console.error(`aia unclaim: ${r}`)
@@ -64,8 +64,8 @@ export async function run(args) {
         console.log(releaseComment({ caller, assignees: issue.assignees, reason }))
         return 0
     }
-    for (const a of issue.assignees) gh(['issue', 'edit', String(number), ...R, '--remove-assignee', a])
-    gh(['issue', 'comment', String(number), ...R, '--body', releaseComment({ caller, assignees: issue.assignees, reason })])
+    if (issue.assignees.length) platform.removeAssignees(number, issue.assignees)
+    platform.comment(number, releaseComment({ caller, assignees: issue.assignees, reason }))
     console.log(`released #${number}`)
     return 0
 }

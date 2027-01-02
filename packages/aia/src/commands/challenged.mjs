@@ -2,7 +2,7 @@
 // Keeps aia:challenged current on the engineering spec issues a challenge names (ADR-98); run by aia-notify.
 import { readFileSync } from 'node:fs'
 import { updateChallenged } from '../challenged.mjs'
-import { ghClient } from '../sync/github.mjs'
+import { github } from '../platform/github.mjs'
 
 export const usage = `aia challenged --repo <owner/name> --body-file <file> [--body-file <file>]
 
@@ -28,7 +28,7 @@ export async function run(args) {
         console.error(usage)
         return 2
     }
-    const log = updateChallenged(ghClient(repo), files.map((f) => readFileSync(f, 'utf8')))
+    const log = updateChallenged(github(repo), files.map((f) => readFileSync(f, 'utf8')))
     for (const l of log) console.log(l)
     if (!log.length) console.log('aia challenged: nothing to change')
     return 0

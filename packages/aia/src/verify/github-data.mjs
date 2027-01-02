@@ -1,21 +1,12 @@
-// Fetch, once, the GitHub data the GitHub checks need, through the gh CLI. Returns null with a notice when there is
-// no token, so verify skips those checks instead of failing.
-import { spawnSync } from 'node:child_process'
+// Fetch, once, the platform data the platform checks need, through the platform client (#111). Returns null with a
+// notice when there is no token, so verify skips those checks instead of failing.
 import { derivedLabels } from '../structure.mjs'
 import { CHALLENGE, openChallenges, specEdited } from '../sync/sync.mjs'
 import { namedLogins, referencedIssues } from './github-checks.mjs'
 import { closedIssues } from '../unclaim.mjs'
+import { github } from '../platform/github.mjs'
 
-function gh(args, env = process.env) {
-    const r = spawnSync('gh', args, { env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    return { ok: r.status === 0, out: r.stdout ?? '', err: r.stderr ?? '' }
-}
-const json = (r) => (r.ok && r.out.trim() ? JSON.parse(r.out) : null)
-
-export function hasToken(env = process.env) {
-    if (env.GH_TOKEN || env.GITHUB_TOKEN) return true
-    return gh(['auth', 'status'], env).ok
-}
+export const hasToken = (env = process.env) => github('x/y', { env }).hasToken()
 
 /**
  * Who has approved: the latest statement per person across reviews and comments (ADR-74). An approving review, or a
@@ -24,6 +15,8 @@ export function hasToken(env = process.env) {
  * comment) counts for that person and never also for the facilitator who posted it (ADR-11), but only when it names a
  * roster entry without a GitHub login and its poster has write access to the repository (#120). Any other on-behalf
  * statement neither approves nor withdraws, and is returned under `ignored` with the reason.
+ * @param {object[]} reviews { by, state, at, body } (platform/github.mjs)
+ * @param {object[]} comments { by, at, body }
  * @param {{relayable?: string[], writers?: string[], logins?: string[]}} who
  *   relayable: the names of roster entries without a login; writers: posters with write access; logins: logins the
  *   instance names, to say why a statement naming one is ignored
@@ -34,15 +27,15 @@ export function approvalStatements(reviews, comments, { relayable = [], writers 
     const BEHALF = /^\*\*On behalf of:\*\*\s*([^(,\n]+)/
     const statements = []
     for (const r of reviews) {
-        if (!r.user || !['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)) continue
-        statements.push({ at: r.submitted_at ?? '', by: r.user.login, via: 'review', approve: r.state === 'APPROVED', behalf: BEHALF.exec(r.body ?? '')?.[1]?.trim() })
+        if (!r.by || !['approved', 'changes_requested', 'dismissed'].includes(r.state)) continue
+        statements.push({ at: r.at ?? '', by: r.by, via: 'review', approve: r.state === 'approved', behalf: BEHALF.exec(r.body ?? '')?.[1]?.trim() })
     }
     for (const c of comments) {
-        if (!c.user) continue
+        if (!c.by) continue
         const [first = '', ...rest] = (c.body ?? '').trim().split('\n')
         const approve = /^\*\*Approved\*\*/i.test(first)
         if (!approve && !/^\*\*Withdrawn\*\*/i.test(first)) continue
-        statements.push({ at: c.created_at ?? '', by: c.user.login, via: 'comment', approve, behalf: BEHALF.exec(rest.find((l) => BEHALF.test(l)) ?? '')?.[1]?.trim() })
+        statements.push({ at: c.at ?? '', by: c.by, via: 'comment', approve, behalf: BEHALF.exec(rest.find((l) => BEHALF.test(l)) ?? '')?.[1]?.trim() })
     }
     statements.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
     const lower = (list) => new Set(list.map((x) => x.toLowerCase()))
@@ -69,81 +62,64 @@ export function approvalStatements(reviews, comments, { relayable = [], writers 
     return { approvals: approved.map(([name]) => name), approvedBy: approved.map(([name, s]) => ({ name, by: s.by, via: s.via, at: s.at })), ignored }
 }
 
-/**
- * The status checks main requires, from its rulesets and from classic branch protection, or null when neither can be
- * read (ADR-120).
- */
-function requiredChecks(repo) {
-    const rules = json(gh(['api', `repos/${repo}/rules/branches/main`]))
-    const branch = json(gh(['api', `repos/${repo}/branches/main`]))
-    if (!Array.isArray(rules) && !branch) return null
-    const fromRules = (rules ?? []).filter((r) => r.type === 'required_status_checks').flatMap((r) => (r.parameters?.required_status_checks ?? []).map((c) => c.context))
-    const fromProtection = branch?.protection?.required_status_checks?.contexts ?? []
-    return [...new Set([...fromRules, ...fromProtection])]
-}
-
 /** Who may be named on behalf, and which posters of on-behalf statements have write access (#120). */
-function onBehalfContext(instance, repo, reviews, comments) {
+function onBehalfContext(instance, platform, reviews, comments) {
     const relayable = []
     for (const list of Object.values(instance.config?.roles?.disciplines ?? {})) for (const e of list ?? []) if (e && typeof e === 'object' && e.name && !e.login) relayable.push(e.name)
-    const posters = new Set([...reviews, ...comments].filter((x) => x.user && /\*\*On behalf of:\*\*/.test(x.body ?? '')).map((x) => x.user.login))
-    const writers = [...posters].filter((login) => {
-        const p = json(gh(['api', `repos/${repo}/collaborators/${login}/permission`]))
-        return ['admin', 'maintain', 'write'].includes(p?.role_name) || ['admin', 'write'].includes(p?.permission)
-    })
+    const posters = new Set([...reviews, ...comments].filter((x) => x.by && /\*\*On behalf of:\*\*/.test(x.body ?? '')).map((x) => x.by))
+    const writers = [...posters].filter((login) => platform.writeAccess(login))
     return { relayable, writers, logins: [...namedLogins(instance).keys()] }
 }
 
-export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env = process.env } = {}) {
+const attempt = (f, fallback) => {
+    try {
+        return f()
+    } catch {
+        return fallback
+    }
+}
+
+/**
+ * @param {{repo?: string, pr?: number|string|null, readiness?: string[], env?: object, platform?: object}} options
+ *   platform: the platform client; default the GitHub client of repo
+ */
+export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env = process.env, platform = null } = {}) {
     if (!repo) return { data: null, notice: 'GitHub checks skipped: no repository (pass --repo, set GITHUB_REPOSITORY or add a GitHub origin remote)' }
-    if (!hasToken(env)) return { data: null, notice: 'GitHub checks skipped: no GitHub token (GH_TOKEN, GITHUB_TOKEN or gh auth login)' }
-    const [owner, name] = repo.split('/')
+    const p = platform ?? github(repo, { env })
+    if (!p.hasToken()) return { data: null, notice: 'GitHub checks skipped: no GitHub token (GH_TOKEN, GITHUB_TOKEN or gh auth login)' }
     const users = {}
-    // Only a 404 means the login does not exist; any other failure leaves it unknown, and unchecked.
+    // Only a definite "does not exist" marks a login unknown; any other failure leaves it unchecked.
     for (const login of namedLogins(instance).keys()) {
-        const r = gh(['api', `users/${login}`, '--silent'])
-        if (r.ok) users[login] = true
-        else if (/HTTP 404|Not Found/i.test(r.err)) users[login] = false
+        const exists = p.userExists(login)
+        if (exists !== null) users[login] = exists
     }
     const issues = {}
     for (const n of referencedIssues(instance)) {
-        const i = json(gh(['api', `repos/${repo}/issues/${n}`]))
-        if (i) issues[n] = { state: i.state, state_reason: i.state_reason ?? null, labels: i.labels.map((l) => l.name) }
+        const i = p.findIssue(n)
+        if (i) issues[n] = { state: i.state, state_reason: i.stateReason, labels: i.labels }
     }
-    const labels = []
-    let after = null
-    do {
-        const q = `query($o:String!,$n:String!,$a:String){repository(owner:$o,name:$n){labels(first:100,after:$a){pageInfo{hasNextPage endCursor} nodes{name description createdAt}}}}`
-        const r = json(gh(['api', 'graphql', '-f', `query=${q}`, '-f', `o=${owner}`, '-f', `n=${name}`, ...(after ? ['-f', `a=${after}`] : [])]))
-        const page = r?.data?.repository?.labels
-        if (!page) break
-        labels.push(...page.nodes.map((l) => ({ name: l.name, description: l.description ?? '', createdAt: l.createdAt })))
-        after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
-    } while (after)
+    const labels = attempt(() => p.listLabels(), []).map(({ name, description, createdAt }) => ({ name, description, createdAt }))
     const openIssuesByLabel = {}
     const labelOf = new Map(derivedLabels(instance.doc, instance.classification).map((l) => [l.id, l.name]))
     for (const id of readiness) {
         const label = labelOf.get(id)
         if (!label) continue
-        const list = json(gh(['api', `repos/${repo}/issues?labels=${encodeURIComponent(label)}&state=open&per_page=100`, '--paginate', '--slurp'])) ?? []
-        openIssuesByLabel[label] = list.flat().filter((i) => !i.pull_request).map((i) => ({ number: i.number, labels: i.labels.map((l) => l.name) }))
+        openIssuesByLabel[label] = attempt(() => p.listIssues(label, 'open'), []).map((i) => ({ number: i.number, labels: i.labels }))
     }
     // The engineering spec issues, whether each was edited by hand, and the open challenges that name them (ADR-76).
-    const listIssues = (label, state) => (json(gh(['api', `repos/${repo}/issues?labels=${encodeURIComponent(label)}&state=${state}&per_page=100`, '--paginate', '--slurp'])) ?? []).flat().filter((i) => !i.pull_request)
-    const challenges = openChallenges(listIssues(CHALLENGE, 'open').map((i) => ({ number: i.number, state: i.state, body: i.body ?? '' })))
-    const engSpecs = listIssues('eng-spec', 'open').flatMap((i) => {
+    const challenges = openChallenges(attempt(() => p.listIssues(CHALLENGE, 'open'), []).map((i) => ({ number: i.number, state: i.state, body: i.body })))
+    const engSpecs = attempt(() => p.listIssues('eng-spec', 'open'), []).flatMap((i) => {
         const key = /<!-- aia:eng-spec id=(\S+) /.exec(i.body ?? '')?.[1]
         return key ? [{ number: i.number, key, edited: Boolean(specEdited(i.body)), challenges: challenges.get(i.number) ?? [] }] : []
     })
     let pullRequest = null
     if (pr) {
-        const reviews = (json(gh(['api', `repos/${repo}/pulls/${pr}/reviews?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
-        const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
-        const pull = json(gh(['api', `repos/${repo}/pulls/${pr}`]))
-        const body = pull?.body ?? ''
+        const reviews = attempt(() => p.reviews(pr), [])
+        const comments = attempt(() => p.listComments(pr), [])
+        const change = attempt(() => p.changeRequest(pr), null)
         // How many commits of the base the head lacks: a checkout of the merge ref always contains the base (#150).
-        const compare = pull?.base?.ref && pull?.head?.sha ? json(gh(['api', `repos/${repo}/compare/${encodeURIComponent(pull.base.ref)}...${pull.head.sha}`, '--jq', '{behind_by}'])) : null
-        pullRequest = { number: Number(pr), author: pull?.user?.login ?? null, base: pull?.base?.ref ?? null, behindBy: compare?.behind_by ?? null, closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
+        const behindBy = change?.base && change?.headSha ? p.behindBy(change.base, change.headSha) : null
+        pullRequest = { number: Number(pr), author: change?.author ?? null, base: change?.base ?? null, behindBy, closes: closedIssues(change?.body ?? ''), ...approvalStatements(reviews, comments, onBehalfContext(instance, p, reviews, comments)) }
     }
-    return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, requiredChecks: requiredChecks(repo), now: new Date().toISOString() }, notice: null }
+    return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, requiredChecks: p.requiredChecks('main'), now: new Date().toISOString() }, notice: null }
 }

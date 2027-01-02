@@ -119,8 +119,8 @@ test('a change of the lead architect needs one approval, both when approvals are
 })
 
 test('approval comments and reviews: the latest statement per person wins (ADR-74)', () => {
-    const review = (login, state, at, body = '') => ({ user: { login }, state, submitted_at: at, body })
-    const comment = (login, body, at) => ({ user: { login }, body, created_at: at })
+    const review = (by, state, at, body = '') => ({ by, state: state.toLowerCase(), at, body })
+    const comment = (by, body, at) => ({ by, body, at })
     const reviews = [review('ann', 'APPROVED', '2026-12-01T10:00:00Z'), review('bob', 'CHANGES_REQUESTED', '2026-12-01T10:05:00Z')]
     const comments = [
         comment('bob', '**approved** looks fine', '2026-12-01T11:00:00Z'),
@@ -238,8 +238,8 @@ test('the report says whether the GitHub checks ran, against what, or why not (#
 })
 
 test('an on-behalf statement counts only for a roster entry without a login, posted with write access (#120)', () => {
-    const review = (login, state, at, body = '') => ({ user: { login }, state, submitted_at: at, body })
-    const comment = (login, body, at) => ({ user: { login }, body, created_at: at })
+    const review = (by, state, at, body = '') => ({ by, state: state.toLowerCase(), at, body })
+    const comment = (by, body, at) => ({ by, body, at })
     const who = { relayable: ['Jane Example'], writers: ['fac'], logins: ['alice', 'bob', 'lead-login'] }
     // Approving in the name of a member with a login, or of the lead architect, counts for nobody.
     const forged = approvalStatements([], [comment('mallory', '**Approved**\n**On behalf of:** alice', '2026-12-01T10:00:00Z'), comment('mallory', '**Approved**\n**On behalf of:** lead-login', '2026-12-01T10:01:00Z')], who)

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { challengeIssue } from '../challenged.mjs'
 import { defaultRepo } from '../git.mjs'
 import { takeProject } from '../project.mjs'
-import { ghClient } from '../sync/github.mjs'
+import { github } from '../platform/github.mjs'
 
 export const usage = `aia challenge <spec issue>... --title <text> (--why <text> | --body-file <file>) [--repo owner/name] [--project <dir>]
 
@@ -38,7 +38,7 @@ export async function run(args) {
         console.error(`aia challenge: ${specs.length ? 'no repository (pass --repo or add a GitHub origin remote)' : 'name the spec issue'}\n\n${usage}`)
         return 2
     }
-    const gh = ghClient(repo)
+    const gh = github(repo)
     const { issue, refusals } = challengeIssue(gh, { specs, title, why })
     if (!issue) {
         for (const r of refusals) console.error(`aia challenge: ${r}`)
