@@ -31,7 +31,7 @@ test('no shared skill or rule names one agent\'s variables (ADR-77)', () => {
 
 test('every skill that calls a narrative agent ships the style and the rules, and passes them (ADR-100)', () => {
     const callers = skills.filter((s) => definitions.some((d) => readFileSync(join(PLUGIN, 'skills', s, 'SKILL.md'), 'utf8').includes(d)))
-    assert.deepEqual(callers.sort(), ['catchup', 'start', 'verify'])
+    assert.deepEqual(callers.sort(), ['catchup', 'discover', 'start', 'verify'])
     for (const s of callers) {
         for (const f of ['NARRATIVE-STYLE.md', 'RULES.md']) {
             assert.ok(existsSync(join(PLUGIN, 'skills', s, 'references', f)), `${s}: references/${f}`)

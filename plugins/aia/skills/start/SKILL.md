@@ -59,7 +59,8 @@ Draft each part, show it, and write it only when the participant accepts or chan
    requirements name the flow requirements they satisfy.
 4. **Narrative and views** (ADR-13, ADR-67). Have the `aia-narrative-writer` agent draft the Arc42 narratives in
    `src/architecture/` that the decision affects. Its brief is the resolution, the ADR as drafted, the model changes, the
-   narrative files the decision touches, and the paths of `<skill>/references/NARRATIVE-STYLE.md` and
+   narrative files the decision touches, the narrative-led sections that are still empty (§1, §2, §4, §8, §10 and §11:
+   draft one only when the decision supplies its content, ADR-106), and the paths of `<skill>/references/NARRATIVE-STYLE.md` and
    `<skill>/references/RULES.md`, which every brief to a narrative agent names (ADR-100). Have `aia-narrative-reviewer` review the draft; the writer fixes the critical
    findings, and the rest are shown with the draft in one round per file (accept, edit or skip). Adjust the views in
    `drafted/views/` yourself. Glossary terms from the decision (`Term *X*: …`) go into `GLOSSARY.md`.

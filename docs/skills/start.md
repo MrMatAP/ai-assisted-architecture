@@ -35,6 +35,9 @@ To accept, edit or skip each drafted part, in numbered rounds, before writing it
 with the reviewer's remaining findings. It also asks for the split number when an
 issue is split into several ADRs.
 
+The narrative writer's brief also names the narrative-led Arc42 sections that are still empty, to be drafted only
+when the decision supplies their content (ADR-106).
+
 ## Refuses or stops when
 
 - The checkout is behind `origin/main`, or is neither `main` nor a branch of the issue: it offers to switch or

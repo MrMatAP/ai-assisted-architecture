@@ -2,7 +2,7 @@
 // the diagrams and the assembled model, as a map of output path to content. Pure: reads only files in the instance.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, relative } from 'node:path'
-import { SECTIONS, narrativeFile, outputFile, sectionName } from '../arc42.mjs'
+import { SECTIONS, narrativeFile, needsNarrative, outputFile, sectionName } from '../arc42.mjs'
 import { splitFrontMatter } from '../frontmatter.mjs'
 import { stringify } from '../json.mjs'
 import { boundaryRelationships } from '../structure.mjs'
@@ -237,13 +237,16 @@ export async function renderSite(instance, { version, preview, out, brand }) {
                 return blocks[name](dir, narrative) ?? ''
             })
         ).trim()
+        // A generated-led section without narrative is its blocks alone (ADR-106).
         if (isEmpty(narrative)) {
-            warnings.push(`${narrativeFile(s)} is missing or empty`)
-            body = '> **Not yet written.**'
+            if (needsNarrative(s)) {
+                warnings.push(`${narrativeFile(s)} is missing or empty`)
+                body = '> **Not yet written.**'
+            } else body = ''
         }
         const generated = s.blocks.filter((b) => !placed.has(b)).map((b) => blocks[b](dir, narrative)).filter(Boolean)
         const nav = [s.n > 1 ? `[← ${SECTIONS[s.n - 2].title}](${sectionName(SECTIONS[s.n - 2])})` : null, '[Contents](../index.md)', s.n < 12 ? `[${SECTIONS[s.n].title} →](${sectionName(SECTIONS[s.n])})` : null].filter(Boolean).join(' · ')
-        files.set(outputFile(s), `${banner}# ${s.n}. ${s.title}\n\n${[body, ...generated].join('\n\n')}\n\n${nav}\n${pageFooter}`)
+        files.set(outputFile(s), `${banner}# ${s.n}. ${s.title}\n\n${[body, ...generated].filter(Boolean).join('\n\n')}\n\n${nav}\n${pageFooter}`)
     }
 
     // Rendered specs.

@@ -76,10 +76,27 @@ test('E012, E013 and W003: directives and views', (t) => {
     assert.ok(has(r, 'warning', 'AIA-W003 ghost'))
 })
 
-test('W004: an empty narrative', (t) => {
+test('W004: an empty narrative-led section; a generated-led one needs none (ADR-106)', (t) => {
     const dir = copyFixture(t)
+    writeFileSync(join(dir, 'src/architecture/02-constraints.md'), '<!-- prompts only -->\n')
     writeFileSync(join(dir, 'src/architecture/07-deployment-view.md'), '<!-- prompts only -->\n')
-    assert.ok(has(verify(dir, fast), 'warning', 'AIA-W004 src/architecture/07-deployment-view.md'))
+    const r = verify(dir, fast)
+    assert.ok(has(r, 'warning', 'AIA-W004 src/architecture/02-constraints.md'))
+    assert.ok(!has(r, 'warning', 'AIA-W004 src/architecture/07-deployment-view.md'), '§7 is generated-led')
+})
+
+test('W004 already on main is one information line; a pull request that empties a narrative still warns (ADR-106)', (t) => {
+    const dir = copyFixture(t)
+    gitInit(dir)
+    writeFileSync(join(dir, 'src/architecture/02-constraints.md'), '<!-- prompts only -->\n')
+    commit(dir, 'an unwritten §2 on main')
+    sh(dir, 'git', 'branch', 'base')
+    writeFileSync(join(dir, 'src/architecture/04-solution-strategy.md'), '<!-- emptied -->\n')
+    commit(dir, 'empties §4')
+    const r = verify(dir, { ...fast, base: 'base' })
+    assert.ok(!has(r, 'warning', 'AIA-W004 src/architecture/02-constraints.md'), 'not a warning again')
+    assert.ok(r.info.includes('Not yet written: §2 Constraints (ADR-106).'), r.info.join('\n'))
+    assert.ok(has(r, 'warning', 'AIA-W004 src/architecture/04-solution-strategy.md'), 'the pull request made this gap')
 })
 
 test('a deferral turns a deferrable error into a warning; a stale one is reported', (t) => {

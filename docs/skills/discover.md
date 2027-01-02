@@ -34,7 +34,9 @@ Any branch; it changes no files in the repository. The issue tracker is the inst
   - fog graduated or ruled out of scope
 - **Locally:** `build/grilling/<issue>.md`, which git ignores, holding the rounds and answers so far.
 
-No ADR and no model change: those come with `/aia:start`.
+No ADR and no model change: those come with `/aia:start`. The one exception is the root map's §1 Introduction and
+Goals: when it has no narrative yet, the narrative writer drafts it from the map's **Destination**, and it is raised on
+`aia/fix-introduction-and-goals` in a pull request of its own (ADR-106).
 
 ## Asks
 

@@ -20,7 +20,7 @@ export const CODES = {
     'AIA-W001': { severity: 'warning', deferrable: true, adr: 'ADR-6', title: 'A flow requirement that no component requirement satisfies' },
     'AIA-W002': { severity: 'warning', deferrable: false, adr: 'ADR-7', title: 'A deferral whose finding no longer occurs' },
     'AIA-W003': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A view that selects nothing' },
-    'AIA-W004': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A missing or empty Arc42 narrative' },
+    'AIA-W004': { severity: 'warning', deferrable: false, adr: 'ADR-13', title: 'A missing or empty narrative in a narrative-led Arc42 section (ADR-106)' },
     'AIA-W005': { severity: 'warning', deferrable: true, adr: 'ADR-9', title: 'An approval missing from the approvers of a decision (an error when approvals are enforced)' },
     'AIA-W006': { severity: 'warning', deferrable: false, adr: 'ADR-10', title: "A proposed label on a decision's issue that no element named in its ADR matches" },
     'AIA-W008': { severity: 'warning', deferrable: true, adr: 'ADR-72', title: 'A change of the lead architect without the approval of the outgoing or the incoming lead architect (both, and an error, when approvals are enforced)' },
