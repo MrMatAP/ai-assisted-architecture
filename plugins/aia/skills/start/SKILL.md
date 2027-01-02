@@ -11,6 +11,10 @@ Specified in `docs/skills/start.md` of the methodology (ADR-4, ADR-11, ADR-14). 
 
 ## 1. Check the issue
 
+0. `git fetch --prune origin`. **Stop** and offer to fix it, never changing the checkout without confirmation (#146),
+   when the checkout is behind `origin/main` or is neither `main` nor a branch of the ticket in hand: offer
+   `git switch main` and `git pull --ff-only`, or `/aia:catchup` on the ticket's own branch. The model, the ADRs and
+   the pinned tooling are read from the checkout, so a stale one grills and drafts against an old architecture.
 1. `gh issue view <n> --json number,title,author,assignees,comments,state`. The issue needs a comment that starts with
    `## Resolution`; write the latest one to `build/start/<n>-resolution.md` and run `aia resolution` on it. **Refuse**
    when there is none or it reports problems; point to `/aia:discover`.

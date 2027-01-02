@@ -73,6 +73,40 @@ function pinnedVersion(project) {
     return config.methodology
 }
 
+/** The release origin/main pins, as last fetched, or null when there is none to read. */
+function mainPin(project) {
+    const r = spawnSync('git', ['show', 'origin/main:aia.json'], { cwd: project, encoding: 'utf8' })
+    if (r.status !== 0) return null
+    try {
+        return JSON.parse(r.stdout).methodology ?? null
+    } catch {
+        return null
+    }
+}
+
+/**
+ * The warning when the plugin and the instance's pin differ. When origin/main already pins the plugin's release, the
+ * checkout is only behind (#146): pull or catch up, do not reinstall an older plugin.
+ */
+export function mismatchWarning(plugin, pinned, onMain = null) {
+    if (onMain === plugin) {
+        return (
+            `this checkout pins ${pinned}, but origin/main pins ${plugin}, the plugin's release: the checkout is behind. ` +
+            'On main, run git pull --ff-only; on an aia/* branch, run /aia:catchup; on another branch, switch to main. ' +
+            `Until then the tooling runs at ${pinned}.`
+        )
+    }
+    // One machine runs one methodology release at a time (#94): the user-level marketplace follows the last add.
+    return (
+        `the plugin is release ${plugin} but this instance pins ${pinned}. The tooling runs at ${pinned}; the skill ` +
+        'instructions come from the plugin. One machine runs one methodology release at a time, so the plugin ' +
+        `follows the instance whose marketplace was added last. To work here, reinstall it from this pin: ` +
+        `claude plugin marketplace remove aia; claude plugin marketplace add ` +
+        `MrMatAP/ai-assisted-architecture#v${pinned} --sparse .claude-plugin plugins; ` +
+        'claude plugin update aia@aia; then restart Claude Code'
+    )
+}
+
 /** Decide which tooling to run and with what. */
 export function resolveTooling(project, env = process.env) {
     const plugin = pluginVersion()
@@ -82,15 +116,7 @@ export function resolveTooling(project, env = process.env) {
     if (pinned === null) {
         warnings.push(`no aia.json in ${project}: using the plugin's own release ${plugin}`)
     } else if (pinned !== plugin && !isDevVersion(plugin)) {
-        // One machine runs one methodology release at a time (#94): the user-level marketplace follows the last add.
-        warnings.push(
-            `the plugin is release ${plugin} but this instance pins ${pinned}. The tooling runs at ${pinned}; the skill ` +
-                'instructions come from the plugin. One machine runs one methodology release at a time, so the plugin ' +
-                `follows the instance whose marketplace was added last. To work here, reinstall it from this pin: ` +
-                `claude plugin marketplace remove aia; claude plugin marketplace add ` +
-                `MrMatAP/ai-assisted-architecture#v${pinned} --sparse .claude-plugin plugins; ` +
-                'claude plugin update aia@aia; then restart Claude Code'
-        )
+        warnings.push(mismatchWarning(plugin, pinned, mainPin(project)))
     }
     if (env.AIA_TOOLING_PATH) {
         const bin = join(resolve(env.AIA_TOOLING_PATH), 'bin', 'aia.mjs')
