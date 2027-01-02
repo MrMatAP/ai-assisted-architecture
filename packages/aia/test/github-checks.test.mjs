@@ -397,3 +397,11 @@ test('a missing approval of a name without a login asks for a facilitator, even 
     assert.ok(f, 'Olu is asked')
     assert.match(f.message, /needs the approval of Olu \(through a facilitator\)/)
 })
+
+test('a pull request behind its base says to catch up (#150)', async () => {
+    const { behindNotice } = await import('../src/verify/github-checks.mjs')
+    assert.equal(behindNotice({ pullRequest: { base: 'main', behindBy: 2 } }), '`main` moved on by 2 commits since this branch: run /aia:catchup and push before merging.')
+    assert.match(behindNotice({ pullRequest: { base: 'main', behindBy: 1 } }), /by 1 commit since/)
+    assert.equal(behindNotice({ pullRequest: { base: 'main', behindBy: 0 } }), null)
+    assert.equal(behindNotice({ pullRequest: null }), null)
+})

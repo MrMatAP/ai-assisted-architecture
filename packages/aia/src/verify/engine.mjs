@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changedFiles, currentBranch, git, isRepo, latestReleaseTag } from '../git.mjs'
 import { finding } from './codes.mjs'
-import { approvalMode, checkGitHub, consultedExperts, ignoredApprovals, lapsedApprovals, loginTest, nameOnly, rulesetNotice, selfApprovals } from './github-checks.mjs'
+import { approvalMode, behindNotice, checkGitHub, consultedExperts, ignoredApprovals, lapsedApprovals, loginTest, nameOnly, rulesetNotice, selfApprovals } from './github-checks.mjs'
 import { checkChanges, checkReadiness, checkVersion, loadInstance, STATIC_CHECKS } from './checks.mjs'
 
 function staticFindings(instance) {
@@ -66,6 +66,8 @@ export function verify(root, { base, branch, readiness = [], validateWithCalm = 
         const lastChanges = baseInfo && approvalMode(instance.config).mode === 'enforced' ? lastChangesOf(root, baseInfo.mergeBase, changedAdrs) : {}
         findings.push(...checkGitHub(instance, github.data, { changedAdrs, readiness, baseConfig: baseInstance?.config ?? null, baseDeferrals: baseInstance ? baseInstance.deferrals : null, changed, closes, lastChanges }))
         info.push(...ignoredApprovals(instance, github.data), ...selfApprovals(instance, github.data, changedAdrs), ...lapsedApprovals(instance, github.data, changedAdrs, lastChanges))
+        const behind = behindNotice(github.data)
+        if (behind) info.push(behind)
         const rules = rulesetNotice(instance, github.data)
         if (rules) notices.push(rules)
         consulted = consultedExperts(instance, github.data, changedAdrs)

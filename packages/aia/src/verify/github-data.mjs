@@ -141,7 +141,9 @@ export function fetchGitHubData(instance, { repo, pr = null, readiness = [], env
         const comments = (json(gh(['api', `repos/${repo}/issues/${pr}/comments?per_page=100`, '--paginate', '--slurp'])) ?? []).flat()
         const pull = json(gh(['api', `repos/${repo}/pulls/${pr}`]))
         const body = pull?.body ?? ''
-        pullRequest = { number: Number(pr), author: pull?.user?.login ?? null, closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
+        // How many commits of the base the head lacks: a checkout of the merge ref always contains the base (#150).
+        const compare = pull?.base?.ref && pull?.head?.sha ? json(gh(['api', `repos/${repo}/compare/${encodeURIComponent(pull.base.ref)}...${pull.head.sha}`, '--jq', '{behind_by}'])) : null
+        pullRequest = { number: Number(pr), author: pull?.user?.login ?? null, base: pull?.base?.ref ?? null, behindBy: compare?.behind_by ?? null, closes: closedIssues(body), ...approvalStatements(reviews, comments, onBehalfContext(instance, repo, reviews, comments)) }
     }
     return { data: { users, issues, labels, openIssuesByLabel, engSpecs, pullRequest, requiredChecks: requiredChecks(repo), now: new Date().toISOString() }, notice: null }
 }

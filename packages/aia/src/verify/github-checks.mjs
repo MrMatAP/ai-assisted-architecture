@@ -134,6 +134,13 @@ export function rulesetNotice(instance, data) {
     return 'Approvals are enforced, but the rules for main do not require the aia-verify check, so a pull request can merge without its approvals (ADR-120). Require it in a ruleset or branch protection.'
 }
 
+/** An information line when the pull request's head lacks commits of its base, so GitHub will refuse the merge (#150). */
+export function behindNotice(data) {
+    const pr = data?.pullRequest
+    if (!pr?.behindBy) return null
+    return `\`${pr.base ?? 'main'}\` moved on by ${pr.behindBy} commit${pr.behindBy === 1 ? '' : 's'} since this branch: run /aia:catchup and push before merging.`
+}
+
 /** The claimants' own approvals of their decisions, as information (ADR-9, ADR-120). */
 export function selfApprovals(instance, data, changedAdrs = []) {
     const { config } = instance
