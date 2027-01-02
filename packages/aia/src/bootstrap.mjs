@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { SECTIONS, narrativeFile } from './arc42.mjs'
 import { stringify } from './json.mjs'
-import { migrateLayout } from './layout.mjs'
-import { SCHEMA } from './project.mjs'
+import { migrateLayout, movedPath } from './layout.mjs'
+import { brandDir, SCHEMA } from './project.mjs'
 import { slug } from './structure.mjs'
 
 export const METHODOLOGY_REPO = 'MrMatAP/ai-assisted-architecture'
@@ -100,7 +100,7 @@ export function migrateReview(config) {
 export function currentAnswers(root) {
     const config = migrateReview(readJson(join(root, 'aia.json')))
     const header = readJson(join(root, 'drafted', 'model', 'architecture.json'))
-    const brand = readJson(join(root, 'src', 'brand', 'brand.json'))
+    const brand = readJson(join(root, brandDir(root, config), 'brand.json'))
     return {
         exists: Boolean(config),
         name: header?.name ?? null,
@@ -204,7 +204,9 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     const next = merge(merge(DEFAULTS, config ?? {}), {
         version: answers.version,
         methodology: answers.methodology,
-        brand: 'src/brand',
+        // The brand folder chosen in the interview, else the configured one; a path of the layout before ADR-106
+        // follows the move.
+        brand: ((b) => movedPath(b) ?? b)(answers.brand ?? config?.brand ?? DEFAULTS.brand),
         roles: answers.roles,
         runtime_defaults: answers.runtime_defaults,
         build: answers.build,
@@ -227,8 +229,9 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     }
     for (const s of SECTIONS) create(narrativeFile(s), narrative(s))
     create('GLOSSARY.md', `# Glossary\n\n<!-- Terms of ${answers.name}, one per entry: **Term**: definition. -->\n`)
-    const brand = merge(readJson(join(root, 'src', 'brand', 'brand.json')) ?? {}, answers.brandOverrides ?? {})
-    own('src/brand/brand.json', json(brand))
+    const brandFolder = brandDir(root, next)
+    const brand = merge(readJson(join(root, brandFolder, 'brand.json')) ?? {}, answers.brandOverrides ?? {})
+    own(`${brandFolder}/brand.json`, json(brand))
 
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) own(`.github/workflows/${w}`, stub(w, answers.sha, answers.methodology))
     own('.github/ISSUE_TEMPLATE/aia-question.yml', issueForm(Object.keys(next.roles?.disciplines ?? {}).sort(), elementLabels))
@@ -351,7 +354,9 @@ export function upgrade(root, { version, sha }) {
     }
     // The layout of ADR-106 first, so every file below is written where the new release reads it.
     const moved = migrateLayout(root)
-    const files = [{ path: 'aia.json', content: json({ ...migrateReview(config), methodology: version }), mode: 'own' }]
+    // A brand folder of the old layout moved with the rest, so the key follows it.
+    const brand = config.brand && movedPath(config.brand) ? { brand: movedPath(config.brand) } : {}
+    const files = [{ path: 'aia.json', content: json({ ...migrateReview(config), ...brand, methodology: version }), mode: 'own' }]
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) files.push({ path: `.github/workflows/${w}`, content: stub(w, sha, version), mode: 'own' })
     files.push({ path: '.github/ISSUE_TEMPLATE/aia-challenge.yml', content: challengeForm(), mode: 'own' })
     const claudePin = readJson(join(root, '.claude', 'settings.json'))

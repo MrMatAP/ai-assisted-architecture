@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import { stringify } from '../json.mjs'
-import { paths } from '../project.mjs'
+import { brandProblem, paths } from '../project.mjs'
 import { splitFrontMatter } from '../frontmatter.mjs'
 import { loadSpecs } from '../specs.mjs'
 import { boundaryRelationships, classify, derivedLabels } from '../structure.mjs'
@@ -83,6 +83,8 @@ export function checkConfig({ config, configError }) {
     const findings = []
     if (!/^\d+\.\d+$/.test(config.version ?? '')) findings.push(finding('AIA-E015', 'version', '"version" must be major.minor, such as "2.1"', 'aia.json'))
     if (!/^\d+\.\d+\.\d+$/.test(config.methodology ?? '')) findings.push(finding('AIA-E015', 'methodology', '"methodology" must be an exact release, such as "1.4.0"', 'aia.json'))
+    const brand = brandProblem(config.brand)
+    if (brand) findings.push(finding('AIA-E015', 'brand', `"brand" ${brand}, such as "src/brand"`, 'aia.json'))
     const review = config.review ?? {}
     if (review.approvals !== undefined && !APPROVALS.includes(review.approvals)) findings.push(finding('AIA-E015', 'review.approvals', `"review.approvals" must be one of ${APPROVALS.map((a) => `"${a}"`).join(', ')}`, 'aia.json'))
     if (review.approvals !== undefined && review.enforce !== undefined) findings.push(finding('AIA-E015', 'review.enforce', '"review.enforce" and "review.approvals" are both set; remove "review.enforce", which "review.approvals" replaces (ADR-120)', 'aia.json'))

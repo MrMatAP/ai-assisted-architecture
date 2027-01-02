@@ -20,7 +20,7 @@ methodology release. Used by the lead architect. See ADR-23 and ADR-24.
 
 ## Writes
 
-- `aia.json`: `version`, `methodology`, `brand`, `roles`, `runtime_defaults`, `build.auto_merge`, `review.approvals`
+- `aia.json`: `version`, `methodology`, `brand` (the brand folder, `src/brand` unless set; an upgrade rewrites a folder it moves), `roles`, `runtime_defaults`, `build.auto_merge`, `review.approvals`
   (rewriting a deprecated `review.enforce`), `labels.proposed_stale_days`, `verify.ai_advice_in_ci`,
   `feedback.repository`.
 - The `drafted/model/` header with empty `nodes/`, `relationships/` and `flows/`; `drafted/adr/`; `src/brand/`;

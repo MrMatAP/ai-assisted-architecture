@@ -45,9 +45,10 @@ Ask in numbered rounds, each question with its recommendation (the current value
    needs an `ANTHROPIC_API_KEY` repository secret that the instance provides itself).
 7. `feedback.repository`: where methodology issues go, `MrMatAP/ai-assisted-architecture` by default, an
    organisation's own tracker, or `none`.
-8. **Branding**: the neutral default, or the instance's colours, font files and logo. Overrides go into
-   `src/brand/brand.json` key by key (`colours`, `font`, `logo`, `canvas`, `labelColours`, `nodeTypes`); file paths
-   are relative to `src/brand/`, and the logo and fonts are copied there.
+8. **Branding**: the neutral default, or the instance's colours, font files and logo. The brand folder is `brand` in
+   `aia.json`, `src/brand` unless the lead architect names another folder inside the repository. Overrides go into
+   its `brand.json` key by key (`colours`, `font`, `logo`, `canvas`, `labelColours`, `nodeTypes`); file paths are
+   relative to the brand folder, and the logo and fonts are copied there.
 9. For an existing system: open the **baseline issue**? (Recommended when there is a system to bring in.)
 10. Open a **pull request** at the end? (Recommended: yes.)
 

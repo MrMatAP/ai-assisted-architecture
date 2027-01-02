@@ -1,6 +1,6 @@
 // Where an instance keeps its sources and outputs (ADR-5, ADR-8).
 import { existsSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
 
 export const SCHEMA = 'https://calm.finos.org/release/1.4/meta/calm.json'
 
@@ -38,4 +38,28 @@ export function takeProject(args) {
     }
     if (!project) throw new Error('--project needs a directory')
     return { project: resolve(project), rest }
+}
+
+export const DEFAULT_BRAND = 'src/brand'
+
+const safeConfig = (root) => {
+    try {
+        return readConfig(root)
+    } catch {
+        return null
+    }
+}
+
+/** Why a configured brand folder is not usable, or null: it must be a relative path inside the repository. */
+export function brandProblem(brand) {
+    if (brand === undefined) return null
+    if (typeof brand !== 'string' || !brand.trim()) return 'must be a path'
+    if (isAbsolute(brand) || /^[a-z]:[\\/]/i.test(brand) || brand.split(/[\\/]/).includes('..')) return 'must be a relative path inside the repository'
+    return null
+}
+
+/** The instance's brand folder, relative to its root: "brand" in aia.json, or src/brand (ADR-13, ADR-106). */
+export function brandDir(root, config = safeConfig(root)) {
+    const brand = config?.brand
+    return brandProblem(brand) === null && brand !== undefined ? brand.replace(/^\.\//, '').replace(/\/+$/, '') : DEFAULT_BRAND
 }
