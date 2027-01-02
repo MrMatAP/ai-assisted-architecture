@@ -35,7 +35,7 @@ export async function run(args) {
         for (const p of errors) console.error(`error: ${p.file ? `${p.file}: ` : ''}${p.message}`)
         return 1
     }
-    if (kind === 'view') opts.view = JSON.parse(readFileSync(join(project, 'docs', 'views', `${id}.json`), 'utf8'))
+    if (kind === 'view') opts.view = JSON.parse(readFileSync(join(project, 'drafted', 'views', `${id}.json`), 'utf8'))
     const brand = loadBrand(project)
     let svg
     try {

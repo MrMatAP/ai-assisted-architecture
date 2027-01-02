@@ -39,7 +39,7 @@ their visibility, access or settings.
    colours, font and logo).
 3. Confirm. The skill writes `aia.json`, the empty model, the folders for ADRs, narrative, specs, views and branding,
    the workflow files that call the methodology's reusable workflows, the pinned plugin settings in
-   `.claude/settings.json`, the issue forms, the labels, and an "Agent skills" section in `AGENTS.md` (an existing `CLAUDE.md` gets one line that points to it) with `docs/agents/*.md`, which
+   `.claude/settings.json`, the issue forms, the labels, and an "Agent skills" section in `AGENTS.md` (an existing `CLAUDE.md` gets one line that points to it) with `.aia/agents/*.md`, which
    tell other skills how to file issues and name ADRs. On `main` it creates the branch `aia/bootstrap`; it asks
    whether to open a pull request.
 4. If the system already exists, accept the offer of a *baseline issue*. It lists the kinds of sources worth linking:
@@ -103,10 +103,10 @@ their visibility, access or settings.
 
 ## I want to approve a deferral
 
-An error that a pull request introduces must be resolved or deferred. A deferral is an entry in `docs/deferrals.yml` with
+An error that a pull request introduces must be resolved or deferred. A deferral is an entry in `src/deferrals.yml` with
 the finding, a follow-up issue and a reason.
 
-1. Review the pull request that adds or changes `docs/deferrals.yml`.
+1. Review the pull request that adds or changes `src/deferrals.yml`.
 2. Check that the follow-up issue exists and that the reason is specific.
 3. Approve only if the deferral is acceptable. Some errors cannot be deferred; see the [reference](reference.md#findings-and-severities).
    Until you approve, `/aia:verify` reports AIA-W011, an error when approvals are enforced. When you defer an error of
@@ -185,7 +185,7 @@ Each merge produces a build pull request that regenerates the outputs. You are n
 merges once its checks pass; review it when something looks wrong. Once it merges, a GitHub Release is created.
 
 The build reports the `aia-verify` status of its pull request itself. The `aia-pr` check skips pull requests that
-change only `docs/architecture/`, so it never runs there; see the warning in
+change only `generated/`, so it never runs there; see the warning in
 [Common pitfalls](all-participants.md#common-pitfalls) for what that means for anyone else's pull request (#101).
 
 ## A first week

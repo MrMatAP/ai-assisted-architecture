@@ -1,4 +1,4 @@
-// Spec sources (ADR-6): docs/specs/components/<id>.md and docs/specs/flows/<id>.md.
+// Spec sources (ADR-6): drafted/specs/components/<id>.md and drafted/specs/flows/<id>.md.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { splitFrontMatter } from './frontmatter.mjs'
@@ -48,11 +48,11 @@ export function parseSpec(text) {
 export function loadSpecs(root) {
     const specs = { components: new Map(), flows: new Map() }
     for (const kind of ['components', 'flows']) {
-        const dir = join(root, 'docs', 'specs', kind)
+        const dir = join(root, 'drafted', 'specs', kind)
         if (!existsSync(dir)) continue
         for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
             const id = f.slice(0, -3)
-            specs[kind].set(id, { file: `docs/specs/${kind}/${f}`, ...parseSpec(readFileSync(join(dir, f), 'utf8')) })
+            specs[kind].set(id, { file: `drafted/specs/${kind}/${f}`, ...parseSpec(readFileSync(join(dir, f), 'utf8')) })
         }
     }
     return specs

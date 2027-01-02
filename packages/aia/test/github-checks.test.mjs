@@ -64,10 +64,10 @@ test('review.approvals enforced makes a missing approval an error (ADR-120)', (t
 
 test('approvers: experts, else the lead architect, after hand-off the engineer', (t) => {
     const dir = copyFixture(t)
-    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+    editJson(join(dir, 'drafted/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::privacy'] }
     })
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace(/^owners:/m, 'handed_off: 2026-12-20\nowners:').replace('engineering: null', 'engineering: eng-login'))
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s.replace(/^owners:/m, 'handed_off: 2026-12-20\nowners:').replace('engineering: null', 'engineering: eng-login'))
     const instance = loadInstance(dir, { validateWithCalm: false })
     assert.deepEqual(approversOf(instance, 'members-db'), ['privacy-login'])
     assert.deepEqual(approversOf(instance, 'catalogue'), ['lead-login'])
@@ -79,7 +79,7 @@ test('an operations expert approves like any other expert, unless the discipline
     editJson(join(dir, 'aia.json'), (c) => {
         c.roles.disciplines.operations = ['ops-login']
     })
-    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+    editJson(join(dir, 'drafted/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations'] }
     })
     assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['ops-login'], 'counted by default')
@@ -87,7 +87,7 @@ test('an operations expert approves like any other expert, unless the discipline
         c.review = { consulted_only: ['operations'] }
     })
     assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['lead-login'], 'falls back to the lead architect')
-    editJson(join(dir, 'docs/model/nodes/members-db.json'), (n) => {
+    editJson(join(dir, 'drafted/model/nodes/members-db.json'), (n) => {
         n.metadata = { ...(n.metadata ?? {}), labels: ['discipline::operations', 'discipline::privacy'] }
     })
     assert.deepEqual(approversOf(loadInstance(dir, { validateWithCalm: false }), 'members-db'), ['privacy-login'])
@@ -161,7 +161,7 @@ test('a hand-edited spec issue without an open challenge is a warning on a pull 
     data.engSpecs = [{ number: 12, key: 'components/lending', edited: true, challenges: [] }]
     const w009 = (changed, d = data) => checkGitHub(instance, d, { changed: new Set(changed) }).filter((f) => f.code === 'AIA-W009')
     assert.deepEqual(fps(w009([spec.file])), ['warning AIA-W009 components/lending #12'])
-    assert.deepEqual(w009(['docs/adr/0001-x.md']), [], 'not touched')
+    assert.deepEqual(w009(['drafted/adr/0001-x.md']), [], 'not touched')
     assert.deepEqual(w009([spec.file], { ...data, engSpecs: [{ ...data.engSpecs[0], challenges: [50] }] }), [], 'an open challenge excuses it')
     assert.deepEqual(w009([spec.file], { ...data, engSpecs: [{ ...data.engSpecs[0], edited: false }] }), [], 'not edited')
 })
@@ -192,7 +192,7 @@ test('a story from the ticket this pull request closes counts as resolved (#87)'
 
 test('readiness criteria 3 and 6', (t) => {
     const dir = copyFixture(t)
-    editText(join(dir, 'docs/specs/components/lending.md'), (s) => s.replace('engineering: null', 'engineering: gone-login'))
+    editText(join(dir, 'drafted/specs/components/lending.md'), (s) => s.replace('engineering: null', 'engineering: gone-login'))
     const f = fps(run(dir, recorded(), { changed: false, readiness: ['lending'] }))
     assert.ok(f.includes('error AIA-E014 lending criterion-3 #12'))
     assert.ok(!f.some((x) => x.includes('#13')), 'aia:after-handoff is exempt')

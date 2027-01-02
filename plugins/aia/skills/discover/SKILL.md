@@ -44,7 +44,7 @@ With `{repo}` from `gh repo view --json nameWithOwner --jq .nameWithOwner`:
 ## Chart a map (lead architect)
 
 1. Refuse unless the current user is `roles.lead_architect` in `aia.json`.
-2. Read the model (`docs/model/`), the ADRs, `GLOSSARY.md` and the roster. Name the **destination** with the lead
+2. Read the model (`drafted/model/`), the ADRs, `GLOSSARY.md` and the roster. Name the **destination** with the lead
    architect; for the root map it is fixed.
 3. Grill **breadth-first** across the system: the components, flows, external systems and actors in view, and the open
    questions per discipline. Numbered rounds, a recommendation per question.

@@ -20,7 +20,7 @@ Turns a resolved issue into a decision branch and drafts the decision with AI he
 
 ## Writes
 
-- `docs/adr/NNNN-<slug>.md`, drafted from the resolution, with front-matter `id`, `date`, `issue`, `author`,
+- `drafted/adr/NNNN-<slug>.md`, drafted from the resolution, with front-matter `id`, `date`, `issue`, `author`,
   `claimed_by` and the contributors from the resolution.
 - Proposed changes to model fragments, spec sources (ADR-6), Arc42 narrative (ADR-13) and views. For a relationship
   at a component's boundary it asks for the protocol and the specification reference that hand-off requires (ADR-98). The narrative is

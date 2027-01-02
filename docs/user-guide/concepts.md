@@ -34,13 +34,13 @@ through these phases concurrently.
    `enforced` in the instance configuration. Once merged, the decision is part of the architecture on `main` and the
    ticket is closed.
 3. **Publication** follows every merge of a pull request into `main` other than a *build pull request*, the one the
-   build raises itself. The build regenerates the documentation and diagrams into `docs/architecture`, the assembled
-   [FINOS CALM](https://calm.finos.org) model from the sources into `docs/architecture/calm/architecture.json` and the
-   rendered engineering specs into `docs/architecture/specs`. It then raises a build pull request to merge the artefacts
+   build raises itself. The build regenerates the documentation and diagrams into `generated`, the assembled
+   [FINOS CALM](https://calm.finos.org) model from the sources into `generated/calm/architecture.json` and the
+   rendered engineering specs into `generated/specs`. It then raises a build pull request to merge the artefacts
    it generated into `main`.
 4. **Hand-off** gives a stable component or flow to the people who build and run it. The lead architect runs
    `/aia:handoff`. Once its pull request merges, the build renders the engineering spec from its source in
-   `docs/specs/`; once the build pull request merges too, it publishes the spec as an issue labelled `eng-spec`,
+   `drafted/specs/`; once the build pull request merges too, it publishes the spec as an issue labelled `eng-spec`,
    assigned to the engineer.
 
 An end-to-end example:
@@ -128,16 +128,16 @@ Sources are changed only through pull requests.
 - **The model** records *what* the architecture is now, in the [FINOS CALM](https://calm.finos.org) format. It holds
   *nodes* (systems, services, databases and so on), *relationships* between them, *flows* that describe business
   sequences, and *interfaces*. Together these are *model elements*, each with a unique id. The model is kept as one
-  small JSON file per element in `docs/model/`, and tooling assembles them into one architecture. The model is
+  small JSON file per element in `drafted/model/`, and tooling assembles them into one architecture. The model is
   authoritative for what the architecture is: an ADR that disagrees with it is a *discrepancy*.
 - **Narrative documentation** is the human-readable [Arc42](https://arc42.org/documentation/) documentation, one file per
-  section in `docs/arc42/`. It covers what the model cannot say: goals, solution strategy, quality goals, risks, and the
+  section in `src/architecture/`. It covers what the model cannot say: goals, solution strategy, quality goals, risks, and the
   prose around generated diagrams. AI drafts it from the ADRs and the model, in the same pull request as the decision
   it explains.
-- **Views** in `docs/views/` select parts of the model for extra diagrams.
-- **Engineering spec sources** in `docs/specs/` hold one spec per component and one per flow: only what cannot be
+- **Views** in `drafted/views/` select parts of the model for extra diagrams.
+- **Engineering spec sources** in `drafted/specs/` hold one spec per component and one per flow: only what cannot be
   derived, namely user stories, requirements with success criteria, failure handling and notes.
-- **Branding** in `docs/brand/` defines the colours, fonts, logos and icons of every generated graphic.
+- **Branding** in `src/brand/` defines the colours, fonts, logos and icons of every generated graphic.
 
 ADRs and the model are tied by ids. An ADR lists the model elements it introduces, changes or removes. Every
 structural change to the model (adding or removing a node, relationship, flow or interface, or changing a
@@ -146,7 +146,7 @@ relationship's type or protocol) needs an ADR in the same pull request.
 ## Outputs
 
 Outputs are written only by the build, without AI, from the sources. Building the same sources twice gives the same
-result. They are committed under `docs/architecture/`, so they stay browsable:
+result. They are committed under `generated/`, so they stay browsable:
 
 - the Arc42 documentation, each section's narrative with generated blocks such as the context diagram, the
   building-block diagram, the runtime view of every flow, the deployment mapping and the index of ADRs
@@ -174,11 +174,11 @@ when, and who may change it.
 | Resolution comment                                                                                       | on the ticket                                                           | `/aia:discover`                                                          | at resolution                                                                | confirmed by the approvers and experts concerned                                           |
 | ***Decision***                                                                                           |                                                                         |                                                                          |                                                                              |                                                                                            |
 | Issue branch and pull request                                                                            | `aia/<issue>-<slug>`                                                    | `/aia:start`, then `/aia:merge`                                          | once per resolved ticket                                                     | the participant who claimed the ticket                                                     |
-| ADR, model fragments, narrative, spec sources, views                                                     | `docs/adr/`, `docs/model/`, `docs/arc42/`, `docs/specs/`, `docs/views/` | drafted by `/aia:start`, each file confirmed by you                      | with each decision                                                           | people, through pull requests only; a merged ADR is never edited                           |
+| ADR, model fragments, narrative, spec sources, views                                                     | `drafted/adr/`, `drafted/model/`, `src/architecture/`, `drafted/specs/`, `drafted/views/` | drafted by `/aia:start`, each file confirmed by you                      | with each decision                                                           | people, through pull requests only; a merged ADR is never edited                           |
 | Local preview                                                                                            | `build/preview/`, ignored by git                                        | `/aia:preview`                                                           | on request                                                                   | rendered again by the next `/aia:preview`                                                  |
 | ***Publication***                                                                                        |                                                                         |                                                                          |                                                                              |                                                                                            |
 | Build branch and pull request                                                                            | `integration/<timestamp>`, titled `Build vX.Y.Z`                        | the build                                                                | after every merge to `main` other than a build pull request                  | nobody                                                                                     |
-| Outputs                                                                                                  | `docs/architecture/`                                                    | the build                                                                | in each build pull request                                                   | nobody: editing them by hand is an error that cannot be deferred                           |
+| Outputs                                                                                                  | `generated/`                                                    | the build                                                                | in each build pull request                                                   | nobody: editing them by hand is an error that cannot be deferred                           |
 | Release `vX.Y.Z` and synced labels                                                                       | GitHub                                                                  | the build                                                                | after the build pull request merges                                          | the build; anyone may add a proposed label during Discovery                                |
 | ***Hand-off***                                                                                           |                                                                         |                                                                          |                                                                              |                                                                                            |
 | Hand-off pull request                                                                                    | `aia/handoff-<first-id>`                                                | `/aia:handoff`, run by the lead architect                                | once per component or flow                                                   | reviewed by the approvers; the lead architect's approval declares the hand-off             |
@@ -186,13 +186,13 @@ when, and who may change it.
 
 ### Adding your own content
 
-Everything you write lives in the sources: `docs/arc42/`, `docs/specs/`, `docs/views/`, `docs/arc42/assets/` and
-`docs/brand/`. The build writes only `docs/architecture/`, so it never overwrites them. It renders your narrative as
+Everything you write lives in the sources: `src/architecture/`, `drafted/specs/`, `drafted/views/`, `src/architecture/assets/` and
+`src/brand/`. The build writes only `generated/`, so it never overwrites them. It renders your narrative as
 written and adds its generated blocks after it, or where a directive such as `<!-- aia:context-diagram -->` places
 them.
 
 For example, a stakeholder gives you an explicit constraint that must appear as written. Put it verbatim into
-`docs/arc42/02-constraints.md`: Arc42 §2 is your narrative followed by the architecture-wide controls the build
+`src/architecture/02-constraints.md`: Arc42 §2 is your narrative followed by the architecture-wide controls the build
 generates. When a later decision touches that file, the narrative writer of `/aia:start` may propose changes to it, but
 the participant accepts, edits or skips each file, and the pull request is reviewed. A constraint that should also be in
 the model can in addition be recorded as an architecture-wide control in the model header, from which §2 generates its
@@ -334,7 +334,7 @@ pull request that changes narrative therefore has no `AIA-A002` advice unless a 
 branch; see
 [All participants](all-participants.md#i-want-to-review-a-pull-request-that-has-no-ai-advice).
 
-An error may be **deferred** to a follow-up issue by an entry in `docs/deferrals.yml`, which the lead architect
+An error may be **deferred** to a follow-up issue by an entry in `src/deferrals.yml`, which the lead architect
 approves. Some errors cannot be deferred; the [reference](reference.md#findings-and-severities) names them. The same check runs as a required check in CI, so
 consistency does not depend on people remembering to run it.
 

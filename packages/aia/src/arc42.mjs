@@ -20,7 +20,11 @@ export const SECTIONS = [
 ]
 
 /** The narrative file of a section, relative to the instance root. */
-export const narrativeFile = (s) => `docs/arc42/${String(s.n).padStart(2, '0')}-${s.slug}.md`
+export const sectionName = (s) => `${String(s.n).padStart(2, '0')}-${s.slug}.md`
+/** The narrative source of a section, relative to the instance root (ADR-106). */
+export const narrativeFile = (s) => `src/architecture/${sectionName(s)}`
+/** The rendered section, relative to generated/ (ADR-106). */
+export const outputFile = (s) => `architecture/${sectionName(s)}`
 
 export const BLOCKS = new Set(SECTIONS.flatMap((s) => s.blocks))
 

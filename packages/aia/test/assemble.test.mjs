@@ -27,7 +27,7 @@ test('the invented library assembles into a valid CALM architecture', () => {
     assert.deepEqual(problems, [])
     assert.equal(doc.nodes.length, 15)
     assert.equal(doc.relationships.length, 16)
-    assert.deepEqual(doc.adrs, ['docs/adr/0003-borrowing-needs-membership.md'])
+    assert.deepEqual(doc.adrs, ['drafted/adr/0003-borrowing-needs-membership.md'])
     assert.deepEqual(
         doc.nodes.map((n) => n['unique-id']),
         [...doc.nodes.map((n) => n['unique-id'])].sort()
@@ -42,45 +42,45 @@ test('assembling is deterministic', () => {
 
 test('a file name that does not match its unique-id is an error naming the file', (t) => {
     const dir = copy(t)
-    renameSync(join(dir, 'docs/model/nodes/portal.json'), join(dir, 'docs/model/nodes/web-portal.json'))
+    renameSync(join(dir, 'drafted/model/nodes/portal.json'), join(dir, 'drafted/model/nodes/web-portal.json'))
     const { problems } = assembleProject(dir, { validateWithCalm: false })
-    assert.ok(problems.some((p) => p.file === 'docs/model/nodes/web-portal.json' && /must match the unique-id 'portal'/.test(p.message)))
+    assert.ok(problems.some((p) => p.file === 'drafted/model/nodes/web-portal.json' && /must match the unique-id 'portal'/.test(p.message)))
 })
 
 test('a unique-id used twice across kinds is an error', (t) => {
     const dir = copy(t)
-    editJson(join(dir, 'docs/model/flows/borrow-book.json'), (f) => (f['unique-id'] = 'loans'))
-    renameSync(join(dir, 'docs/model/flows/borrow-book.json'), join(dir, 'docs/model/flows/loans.json'))
+    editJson(join(dir, 'drafted/model/flows/borrow-book.json'), (f) => (f['unique-id'] = 'loans'))
+    renameSync(join(dir, 'drafted/model/flows/borrow-book.json'), join(dir, 'drafted/model/flows/loans.json'))
     const { problems } = assembleProject(dir, { validateWithCalm: false })
-    assert.ok(problems.some((p) => /'loans' is already used by docs\/model\/nodes\/loans\.json/.test(p.message)))
+    assert.ok(problems.some((p) => /'loans' is already used by drafted\/model\/nodes\/loans\.json/.test(p.message)))
 })
 
 test('a dangling reference names the fragment that holds it', (t) => {
     const dir = copy(t)
-    editJson(join(dir, 'docs/model/relationships/loans-to-db.json'), (r) => {
+    editJson(join(dir, 'drafted/model/relationships/loans-to-db.json'), (r) => {
         r['relationship-type'].connects.destination.node = 'archive-db'
     })
-    editJson(join(dir, 'docs/model/flows/borrow-book.json'), (f) => {
+    editJson(join(dir, 'drafted/model/flows/borrow-book.json'), (f) => {
         f.transitions[0]['relationship-unique-id'] = 'patron-phones-library'
     })
     const { problems } = assembleProject(dir, { validateWithCalm: false })
-    assert.ok(problems.some((p) => p.file === 'docs/model/relationships/loans-to-db.json' && /'archive-db'/.test(p.message)))
-    assert.ok(problems.some((p) => p.file === 'docs/model/flows/borrow-book.json' && /'patron-phones-library'/.test(p.message)))
+    assert.ok(problems.some((p) => p.file === 'drafted/model/relationships/loans-to-db.json' && /'archive-db'/.test(p.message)))
+    assert.ok(problems.some((p) => p.file === 'drafted/model/flows/borrow-book.json' && /'patron-phones-library'/.test(p.message)))
 })
 
 test('a CALM schema error is reported against its fragment file', (t) => {
     const dir = copy(t)
-    editJson(join(dir, 'docs/model/nodes/loans.json'), (n) => delete n.name)
+    editJson(join(dir, 'drafted/model/nodes/loans.json'), (n) => delete n.name)
     const { problems } = assembleProject(dir)
-    assert.ok(problems.some((p) => p.severity === 'error' && p.file === 'docs/model/nodes/loans.json' && /'name'/.test(p.message)))
+    assert.ok(problems.some((p) => p.severity === 'error' && p.file === 'drafted/model/nodes/loans.json' && /'name'/.test(p.message)))
 })
 
 test('the command writes the assembled model and fails without writing on errors', async (t) => {
     const dir = copy(t)
     assert.equal(await main(['assemble', '--project', dir]), 0)
-    const out = join(dir, 'docs/architecture/calm/architecture.json')
+    const out = join(dir, 'generated/calm/architecture.json')
     assert.match(readFileSync(out, 'utf8'), /"unique-id": "library"/)
-    rmSync(join(dir, 'docs/model/architecture.json'))
+    rmSync(join(dir, 'drafted/model/architecture.json'))
     rmSync(out)
     assert.equal(await main(['assemble', '--project', dir]), 1)
     assert.throws(() => readFileSync(out))

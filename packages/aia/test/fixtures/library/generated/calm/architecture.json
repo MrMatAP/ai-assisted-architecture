@@ -120,7 +120,7 @@
     }
   ],
   "adrs": [
-    "docs/adr/0003-borrowing-needs-membership.md"
+    "drafted/adr/0003-borrowing-needs-membership.md"
   ],
   "relationships": [
     {

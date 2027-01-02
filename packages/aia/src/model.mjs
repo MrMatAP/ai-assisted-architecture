@@ -137,7 +137,7 @@ export function adrPaths(root) {
     return readdirSync(dir)
         .filter((f) => /^\d{4}-.+\.md$/.test(f))
         .sort()
-        .map((f) => `docs/adr/${f}`)
+        .map((f) => `drafted/adr/${f}`)
 }
 
 const byId = (a, b) => (a['unique-id'] < b['unique-id'] ? -1 : a['unique-id'] > b['unique-id'] ? 1 : 0)

@@ -41,7 +41,7 @@ test('an approval or a withdrawal re-runs the aia-pr check, and nothing else doe
     const stub = parse(readFileSync(new URL('aia-pr.yml', TEMPLATES), 'utf8'))
     assert.deepEqual(stub.on.pull_request.types, ['opened', 'synchronize', 'reopened', 'ready_for_review'])
     // Build pull requests change only the outputs; no run is started for them (#101).
-    assert.deepEqual(stub.on.pull_request['paths-ignore'], ['docs/architecture/**'])
+    assert.deepEqual(stub.on.pull_request['paths-ignore'], ['generated/**'])
     assert.deepEqual(stub.on.pull_request_review.types, ['submitted', 'edited', 'dismissed'])
     assert.deepEqual(stub.on.issue_comment.types, ['created', 'edited', 'deleted'])
     const job = stub.jobs.aia

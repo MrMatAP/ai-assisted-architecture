@@ -11,10 +11,10 @@ import { renderSite } from '../render/site.mjs'
 export const usage = `aia render [--project <dir>] [--out <dir>] [--version <x.y.z>] [--no-validate]
 
   Render index.md, the Arc42 sections, the engineering specs, the diagrams and the assembled model into --out
-  (default docs/architecture). Without --version the outputs are a preview: <major>.<minor>.dev0, marked PREVIEW.`
+  (default generated). Without --version the outputs are a preview: <major>.<minor>.dev0, marked PREVIEW.`
 
 // The folders render owns inside --out; files there that it no longer produces are removed.
-const OWNED = ['index.md', 'arc42', 'specs', 'diagrams', 'calm']
+const OWNED = ['index.md', 'architecture', 'specs', 'diagrams', 'calm']
 
 function walk(dir, base = dir) {
     if (!existsSync(dir)) return []
@@ -59,7 +59,7 @@ export async function run(args) {
         return 0
     }
     const { project, rest } = takeProject(args)
-    let out = 'docs/architecture'
+    let out = 'generated'
     let version = null
     let validateWithCalm = true
     for (let i = 0; i < rest.length; i++) {

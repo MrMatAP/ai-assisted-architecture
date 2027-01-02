@@ -1,4 +1,4 @@
-// Brands (ADR-13): the methodology's neutral default, overridden key by key by an instance's docs/brand/brand.json.
+// Brands (ADR-13): the methodology's neutral default, overridden key by key by an instance's src/brand/brand.json.
 // File references (fonts, logo, icons) resolve against the brand file that names them; "dejavu:<file>" names a font
 // shipped with the tooling.
 import { existsSync, readFileSync } from 'node:fs'
@@ -42,10 +42,10 @@ function readBrand(file) {
     return absolutise(JSON.parse(readFileSync(file, 'utf8')), dirname(file))
 }
 
-/** The brand for an instance: the default, merged with docs/brand/brand.json when it exists. */
+/** The brand for an instance: the default, merged with src/brand/brand.json when it exists. */
 export function loadBrand(root) {
     let brand = readBrand(join(DEFAULT_DIR, 'brand.json'))
-    const own = root ? join(root, 'docs', 'brand', 'brand.json') : null
+    const own = root ? join(root, 'src', 'brand', 'brand.json') : null
     if (own && existsSync(own)) brand = merge(brand, readBrand(own))
     const font = (file) => {
         const b = readFileSync(file)

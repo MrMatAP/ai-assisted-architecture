@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { SECTIONS, narrativeFile } from './arc42.mjs'
 import { stringify } from './json.mjs'
+import { migrateLayout } from './layout.mjs'
 import { SCHEMA } from './project.mjs'
 import { slug } from './structure.mjs'
 
@@ -27,13 +28,13 @@ const PROMPTS = {
     8: 'Overall principles and solution ideas relevant across several parts of the system. Controls and discipline labels follow from the model.',
     9: 'The ADR index follows from the ADRs. Add context that spans decisions here, if any.',
     10: 'Quality requirements as scenarios. Flow budgets follow from the flow specs.',
-    11: 'Known technical risks and technical debt, ordered by priority. Open deferrals follow from docs/deferrals.yml.',
+    11: 'Known technical risks and technical debt, ordered by priority. Open deferrals follow from src/deferrals.yml.',
     12: 'The glossary follows from GLOSSARY.md.'
 }
 
 export const DEFAULTS = {
     version: '0.1',
-    brand: 'docs/brand',
+    brand: 'src/brand',
     roles: { lead_architect: null, disciplines: {} },
     runtime_defaults: { ops_team: null, ops_head: null, hotline: null },
     build: { auto_merge: true },
@@ -98,8 +99,8 @@ export function migrateReview(config) {
 /** The current configuration, for the interview's defaults. */
 export function currentAnswers(root) {
     const config = migrateReview(readJson(join(root, 'aia.json')))
-    const header = readJson(join(root, 'docs', 'model', 'architecture.json'))
-    const brand = readJson(join(root, 'docs', 'brand', 'brand.json'))
+    const header = readJson(join(root, 'drafted', 'model', 'architecture.json'))
+    const brand = readJson(join(root, 'src', 'brand', 'brand.json'))
     return {
         exists: Boolean(config),
         name: header?.name ?? null,
@@ -203,7 +204,7 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     const next = merge(merge(DEFAULTS, config ?? {}), {
         version: answers.version,
         methodology: answers.methodology,
-        brand: 'docs/brand',
+        brand: 'src/brand',
         roles: answers.roles,
         runtime_defaults: answers.runtime_defaults,
         build: answers.build,
@@ -219,15 +220,15 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     own('aia.json', json(ordered))
 
     const header = { $schema: SCHEMA, 'unique-id': slug(answers.name), name: answers.name, description: answers.description }
-    const existingHeader = readJson(join(root, 'docs', 'model', 'architecture.json'))
-    own('docs/model/architecture.json', stringify(existingHeader ? { ...existingHeader, name: answers.name, description: answers.description } : header))
-    for (const d of ['docs/model/nodes', 'docs/model/relationships', 'docs/model/flows', 'docs/adr', 'docs/specs/components', 'docs/specs/flows', 'docs/views', 'docs/arc42/assets']) {
+    const existingHeader = readJson(join(root, 'drafted', 'model', 'architecture.json'))
+    own('drafted/model/architecture.json', stringify(existingHeader ? { ...existingHeader, name: answers.name, description: answers.description } : header))
+    for (const d of ['drafted/model/nodes', 'drafted/model/relationships', 'drafted/model/flows', 'drafted/adr', 'drafted/specs/components', 'drafted/specs/flows', 'drafted/views', 'src/architecture/assets']) {
         if (!existsSync(join(root, d)) || !readdirSync(join(root, d)).length) create(`${d}/.gitkeep`, '')
     }
     for (const s of SECTIONS) create(narrativeFile(s), narrative(s))
     create('GLOSSARY.md', `# Glossary\n\n<!-- Terms of ${answers.name}, one per entry: **Term**: definition. -->\n`)
-    const brand = merge(readJson(join(root, 'docs', 'brand', 'brand.json')) ?? {}, answers.brandOverrides ?? {})
-    own('docs/brand/brand.json', json(brand))
+    const brand = merge(readJson(join(root, 'src', 'brand', 'brand.json')) ?? {}, answers.brandOverrides ?? {})
+    own('src/brand/brand.json', json(brand))
 
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) own(`.github/workflows/${w}`, stub(w, answers.sha, answers.methodology))
     own('.github/ISSUE_TEMPLATE/aia-question.yml', issueForm(Object.keys(next.roles?.disciplines ?? {}).sort(), elementLabels))
@@ -241,7 +242,7 @@ export function plan(root, answers, { elementLabels = [] } = {}) {
     const missing = ['build/'].filter((l) => !ignore.split('\n').includes(l))
     if (missing.length) own('.gitignore', `${ignore}${ignore && !ignore.endsWith('\n') ? '\n' : ''}${missing.join('\n')}\n`)
 
-    for (const f of ['issue-tracker.md', 'triage-labels.md', 'domain.md']) create(`docs/agents/${f}`, readFileSync(join(TEMPLATES, 'agents', f), 'utf8'))
+    for (const f of ['issue-tracker.md', 'triage-labels.md', 'domain.md']) create(`.aia/agents/${f}`, readFileSync(join(TEMPLATES, 'agents', f), 'utf8'))
     for (const f of agentInstructions(root)) own(f.path, f.content)
     return files
 }
@@ -348,11 +349,13 @@ export function upgrade(root, { version, sha }) {
     if (config.methodology && compareVersions(version, config.methodology) < 0) {
         throw new Error(`v${version} is older than the pinned methodology v${config.methodology}; bootstrap does not downgrade`)
     }
+    // The layout of ADR-106 first, so every file below is written where the new release reads it.
+    const moved = migrateLayout(root)
     const files = [{ path: 'aia.json', content: json({ ...migrateReview(config), methodology: version }), mode: 'own' }]
     for (const w of ['aia-pr.yml', 'aia-main.yml', 'aia-notify.yml']) files.push({ path: `.github/workflows/${w}`, content: stub(w, sha, version), mode: 'own' })
     files.push({ path: '.github/ISSUE_TEMPLATE/aia-challenge.yml', content: challengeForm(), mode: 'own' })
     const claudePin = readJson(join(root, '.claude', 'settings.json'))
     if (claudePin) files.push({ path: '.claude/settings.json', content: json(settings(claudePin, version)), mode: 'own' })
     for (const f of agentInstructions(root)) files.push({ ...f, mode: 'own' })
-    return apply(root, files)
+    return [...moved.map(([from, to]) => `${from} → ${to}`), ...apply(root, files)]
 }

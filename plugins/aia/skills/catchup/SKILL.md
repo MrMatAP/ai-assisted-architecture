@@ -25,7 +25,7 @@ first, where `<skill>` is the folder of this file. `aia` means the launcher `nod
    that the branch is as it was.
 6. When every conflict is resolved: `git add` the files, `git commit --no-edit`, then
    `aia verify --base origin/main --branch <branch>`. Report the discrepancies the merge introduced.
-7. If the merge changed narrative files (`git diff --name-only <commit of step 2> HEAD -- docs/arc42/`), have
+7. If the merge changed narrative files (`git diff --name-only <commit of step 2> HEAD -- src/architecture/`), have
    `aia-narrative-reviewer` review them, with `<skill>/references/NARRATIVE-STYLE.md` and
    `<skill>/references/RULES.md` in its brief (ADR-100). Report its findings as advice, critical first; they never
    block. Do not push.

@@ -1,5 +1,5 @@
 // aia assemble [--project <dir>] [--out <file>] [--check] [--no-validate]
-// Assemble docs/model/ into one CALM architecture and validate it with the pinned CALM CLI.
+// Assemble drafted/model/ into one CALM architecture and validate it with the pinned CALM CLI.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -10,8 +10,8 @@ import { fileForPath, validate } from '../calm.mjs'
 
 export const usage = `aia assemble [--project <dir>] [--out <file>] [--check] [--no-validate]
 
-  Assemble the fragments in docs/model/ into one CALM architecture, by default
-  docs/architecture/calm/architecture.json, and validate it with the CALM CLI.
+  Assemble the fragments in drafted/model/ into one CALM architecture, by default
+  generated/calm/architecture.json, and validate it with the CALM CLI.
 
   --out <file>     write the architecture here instead
   --check          assemble and validate, but write nothing

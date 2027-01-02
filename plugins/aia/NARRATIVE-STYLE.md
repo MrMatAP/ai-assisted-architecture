@@ -1,6 +1,6 @@
 # Narrative style
 
-The rules for narrative documentation: the Arc42 sections in `docs/arc42/` and the user guide in `docs/user-guide/`.
+The rules for narrative documentation: the Arc42 sections in `src/architecture/` and the user guide in `docs/user-guide/`.
 The `aia-narrative-writer` follows them when drafting, and the `aia-narrative-reviewer` checks any narrative against
 them, whether an agent or a participant wrote it. The rules for every skill in `RULES.md` also apply.
 

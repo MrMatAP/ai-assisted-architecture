@@ -44,7 +44,7 @@ Component: loans and the portal
 
 ## Decisions
 
-- [ADR-3](../../../adr/0003-borrowing-needs-membership.md): Borrowing a book needs a valid membership
+- [ADR-3](../../../drafted/adr/0003-borrowing-needs-membership.md): Borrowing a book needs a valid membership
 
 ## Owners
 
@@ -55,7 +55,7 @@ Component: loans and the portal
 | Head of operations | Head of operations |
 | Hotline | +00 000 000 |
 
-Source: [docs/specs/components/lending.md](../../../specs/components/lending.md) · [Contents](../../index.md)
+Source: [drafted/specs/components/lending.md](../../../drafted/specs/components/lending.md) · [Contents](../../index.md)
 
 ---
 

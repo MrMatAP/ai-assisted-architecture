@@ -1,6 +1,7 @@
 // The little git the tooling needs. Every call runs in the instance's own repository.
 import { spawnSync } from 'node:child_process'
 import { realpathSync } from 'node:fs'
+import { movedPath } from './layout.mjs'
 
 function sameDir(a, b) {
     try {
@@ -40,7 +41,15 @@ export function currentBranch(root, env = process.env) {
 /** Files changed since the merge base with <base>, committed or not, including untracked files. */
 export function changedFiles(root, base) {
     const mergeBase = git(root, ['merge-base', base, 'HEAD']).trim()
-    const tracked = git(root, ['diff', '--name-only', mergeBase]).split('\n')
+    // A file only moved to the ADR-106 layout, unchanged, is not a change.
+    const tracked = git(root, ['diff', '--name-status', '-M', mergeBase])
+        .split('\n')
+        .filter(Boolean)
+        .flatMap((line) => {
+            const [status, a, b] = line.split('\t')
+            if (status === 'R100' && movedPath(a) === b) return []
+            return [b ?? a]
+        })
     const untracked = git(root, ['ls-files', '--others', '--exclude-standard']).split('\n')
     return { mergeBase, files: new Set([...tracked, ...untracked].filter(Boolean)) }
 }

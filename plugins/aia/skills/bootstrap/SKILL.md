@@ -46,8 +46,8 @@ Ask in numbered rounds, each question with its recommendation (the current value
 7. `feedback.repository`: where methodology issues go, `MrMatAP/ai-assisted-architecture` by default, an
    organisation's own tracker, or `none`.
 8. **Branding**: the neutral default, or the instance's colours, font files and logo. Overrides go into
-   `docs/brand/brand.json` key by key (`colours`, `font`, `logo`, `canvas`, `labelColours`, `nodeTypes`); file paths
-   are relative to `docs/brand/`, and the logo and fonts are copied there.
+   `src/brand/brand.json` key by key (`colours`, `font`, `logo`, `canvas`, `labelColours`, `nodeTypes`); file paths
+   are relative to `src/brand/`, and the logo and fonts are copied there.
 9. For an existing system: open the **baseline issue**? (Recommended when there is a system to bring in.)
 10. Open a **pull request** at the end? (Recommended: yes.)
 
@@ -65,10 +65,10 @@ Repeat the full set of answers back and wait for confirmation.
    and for each issue form the dropdown options it adds or removes. Show that list and go on only when the participant
    accepts it, so no form changes silently. Then `aia bootstrap apply --answers build/bootstrap-answers.json`. It writes only its own files: `aia.json`, the model
    header and empty source folders, the Arc42 narratives with their prompts (only when missing), `GLOSSARY.md` (only
-   when missing), `docs/brand/brand.json`, the three workflow stubs pinned by commit hash, the issue form,
+   when missing), `src/brand/brand.json`, the three workflow stubs pinned by commit hash, the issue form,
    `.claude/settings.json` (the marketplace at the release tag, the plugin enabled; on an existing instance only if
    present, since it may have deleted the pin, ADR-77), `build/` in `.gitignore`, and the
-   "Agent skills" section with `docs/agents/*.md`.
+   "Agent skills" section with `.aia/agents/*.md`.
 4. Labels: `aia bootstrap labels --apply --dry-run` lists the labels it would create or update; show the list, then
    `aia bootstrap labels --apply`. It creates the missing labels, updates colour and description where they differ,
    never deletes one, and changes nothing on a second run.
@@ -87,7 +87,9 @@ Repeat the full set of answers back and wait for confirmation.
 2. Branch: on `main`, `git switch -c aia/upgrade-<x.y.z>`; on any other branch, stay there. Then
    `aia bootstrap upgrade --to <x.y.z> --sha <commit>`. It moves the three pins together:
    `methodology` in `aia.json`, the commit hash in every workflow stub, and the marketplace `ref` in
-   `.claude/settings.json`. It also writes the challenge issue form (ADR-76). Then bring the labels in line as in step 3.4
+   `.claude/settings.json`. It also writes the challenge issue form (ADR-76). An instance still laid out under `docs/`
+   is moved to `src/`, `drafted/` and `generated/` with `git mv` first (ADR-106); list the moves it prints in the pull
+   request body. Then bring the labels in line as in step 3.4
    (safe to repeat), so the labels a release adds exist.
 3. `aia verify --base origin/main`; findings a new methodology release adds on existing content are warnings, not
    errors (ADR-7). Summarise them.

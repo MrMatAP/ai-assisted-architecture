@@ -49,7 +49,7 @@ expectation on GitHub before the next phase, and logs the phase on #42.
 
 ### 4. Build and release
 
-- **Expect:** after each merge, the build on `main` renders `docs/architecture/`, releases the architecture version and
+- **Expect:** after each merge, the build on `main` renders `generated/`, releases the architecture version and
   publishes or updates the engineering spec issues of handed-off elements.
 
 ### 5. Fix

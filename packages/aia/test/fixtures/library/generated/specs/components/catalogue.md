@@ -37,7 +37,7 @@ Component: the books
 
 ## Decisions
 
-- [ADR-3](../../../adr/0003-borrowing-needs-membership.md): Borrowing a book needs a valid membership
+- [ADR-3](../../../drafted/adr/0003-borrowing-needs-membership.md): Borrowing a book needs a valid membership
 
 ## Owners
 
@@ -48,7 +48,7 @@ Component: the books
 | Head of operations | Head of operations |
 | Hotline | +00 000 000 |
 
-Source: [docs/specs/components/catalogue.md](../../../specs/components/catalogue.md) · [Contents](../../index.md)
+Source: [drafted/specs/components/catalogue.md](../../../drafted/specs/components/catalogue.md) · [Contents](../../index.md)
 
 ---
 

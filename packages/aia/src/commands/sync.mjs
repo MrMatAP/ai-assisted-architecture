@@ -28,7 +28,7 @@ export async function run(args) {
     const { project, rest } = takeProject(args)
     let repo = null
     let sha = process.env.GITHUB_SHA ?? null
-    let outputs = 'docs/architecture'
+    let outputs = 'generated'
     let dry = false
     for (let i = 0; i < rest.length; i++) {
         if (rest[i] === '--repo') repo = rest[++i]

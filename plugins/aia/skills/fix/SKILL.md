@@ -10,7 +10,7 @@ means the launcher `node "<skill>/scripts/aia.mjs"`.
 
 1. Ask for a short description of the fix. It becomes the slug and the pull request title, `Fix: <description>`.
 2. `git fetch origin && git switch -c aia/fix-<slug> origin/main`.
-3. Make the changes the participant asks for, showing each before writing it. Never under `docs/architecture/`.
+3. Make the changes the participant asks for, showing each before writing it. Never under `generated/`.
 4. `aia verify --base origin/main --branch aia/fix-<slug>`. If it reports a structural change without an ADR
    (AIA-E003), **stop**: the change needs an issue and the full workflow (`/aia:discover`, `/aia:start`). Offer to open
    the issue, and leave the branch for the participant to delete.

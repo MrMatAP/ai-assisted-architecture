@@ -33,7 +33,7 @@ const draft = () => draftAdr({ issue: 42, title: 'Loans end after four weeks', d
 test('an ADR drafted from a resolution has the ADR-4 identity and front-matter', () => {
     const d = draft()
     assert.equal(d.id, 'ADR-42')
-    assert.equal(d.file, 'docs/adr/0042-loans-end-after-four-weeks.md')
+    assert.equal(d.file, 'drafted/adr/0042-loans-end-after-four-weeks.md')
     const { data, body } = splitFrontMatter(d.text)
     assert.deepEqual(data.contributors, ['carol-login', { name: 'Jane Example', via: 'carol-login' }])
     assert.deepEqual(data.changes, ['lending'])

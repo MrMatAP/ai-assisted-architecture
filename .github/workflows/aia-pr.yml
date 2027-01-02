@@ -121,7 +121,7 @@ jobs:
         git diff "origin/${BASE_REF}...HEAD" > build/change.diff
         npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" -p \
           --allowedTools "Read,Grep,Glob" \
-          "You give AI advice (ADR-7) on the change in build/change.diff to an AI-Assisted Architecture instance: ADR content versus the model in docs/model, Arc42 narratives versus the model, and requirements in docs/specs versus the ADRs they come from. List at most ten points as Markdown bullets, each starting with **AIA-A001**, naming the file. Advice never blocks. Print only the bullets, or 'No advice.'" \
+          "You give AI advice (ADR-7) on the change in build/change.diff to an AI-Assisted Architecture instance: ADR content versus the model in drafted/model, Arc42 narratives versus the model, and requirements in drafted/specs versus the ADRs they come from. List at most ten points as Markdown bullets, each starting with **AIA-A001**, naming the file. Advice never blocks. Print only the bullets, or 'No advice.'" \
           > build/advice.md || echo "AI advice failed; see the log." > build/advice.md
     - name: Comment on the pull request
       if: always() && env.SKIP != 'true'

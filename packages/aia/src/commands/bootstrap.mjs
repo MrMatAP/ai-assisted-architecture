@@ -36,7 +36,7 @@ export const CHECKLIST = `Repository settings for this instance (bootstrap chang
 Mark an item "by convention" where the plan does not support it.`
 
 function elementLabels(root) {
-    if (!existsSync(join(root, 'docs', 'model', 'architecture.json'))) return []
+    if (!existsSync(join(root, 'drafted', 'model', 'architecture.json'))) return []
     try {
         const i = loadInstance(root, { validateWithCalm: false })
         return derivedLabels(i.doc, i.classification)
@@ -118,7 +118,7 @@ export async function run(args) {
             return 0
         }
         const written = apply(project, files)
-        for (const w of written) console.log(`wrote ${w}`)
+        for (const w of written) console.log(w.includes(' → ') ? `moved ${w}` : `wrote ${w}`)
         console.log(`aia bootstrap: ${written.length ? `${written.length} file${written.length === 1 ? '' : 's'} written` : 'nothing to change'}`)
         return 0
     }
@@ -131,7 +131,7 @@ export async function run(args) {
         }
         try {
             const written = upgrade(project, { version: to, sha })
-            for (const w of written) console.log(`wrote ${w}`)
+            for (const w of written) console.log(w.includes(' → ') ? `moved ${w}` : `wrote ${w}`)
             console.log(`aia bootstrap: pinned to v${to}`)
             return 0
         } catch (e) {
